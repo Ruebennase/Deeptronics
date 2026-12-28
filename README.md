@@ -54,7 +54,7 @@ RUN
 |---|---|
 | Add a part | Double-click the canvas |
 | Wire | Drag from pin to pin |
-| Read a wire | Point at it. Its colour is the voltage, the moving dots are the current |
+| Read a wire | Point at it. Its colour is the voltage, the moving dots are the current. **Wires** shows a legend |
 | Change a value | Drag it up or down, or type it: `4k7`, `100n` |
 | Make a group | Select parts, then ⌘G (Ctrl-G) |
 | Open a part | **Look inside** in its ⋯ menu; **Close again** puts it back |

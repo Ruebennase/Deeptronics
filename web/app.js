@@ -1131,6 +1131,7 @@ function paintWires() {
   let top = 1;
   wireNow.v.forEach((v, i) => { if (!(wireNow.s[i] & 4) || Math.abs(v) <= 60 && !isBus(graph.wires[i])) top = Math.max(top, Math.abs(v)); });
   vref = top > vref ? top : vref + (top - vref) * 0.03;
+  legendVolts();
   flowing = [];
   for (const svg of [wiresEl, ...nodesEl.querySelectorAll('.miniwires')]) for (const g of svg.children) {
     const w = g.__wire, x = w && look(w);
@@ -1163,6 +1164,52 @@ function moveDots(t) {
 }
 $('#flowBtn').classList.toggle('on', flowOn);
 $('#flowBtn').onclick = e => { flowOn = !flowOn; localStorage.setItem('deeptronics.flow', flowOn ? '1' : '0'); e.currentTarget.classList.toggle('on', flowOn); paintWires(); };
+
+// The legend: what the wires' looks mean. The samples are drawn by the
+// same styles as the real wires; the scale shows the volts of now.
+const LEGEND = [
+  ['bus', 'Thick, turquoise', 'a bus: several wires that carry a number'],
+  ['flow', 'Moving dots', 'current, from plus to minus. One step faster is ten times as much'],
+  ['floating', 'Dashed', 'nothing drives this wire'],
+  ['fight', 'Red, flashing', 'two outputs fight: really a short circuit'],
+  ['off', 'Faint, dotted', 'a pin is cut off, so it carries nothing'],
+  ['dead', 'Red stub with ✕', 'a dead wire: its pin is gone, or the ends have different numbers of bits'],
+];
+function wireSample(kind) {
+  const svg = document.createElementNS(svgNS, 'svg'), g = document.createElementNS(svgNS, 'g');
+  svg.setAttribute('class', 'miniwires sample');
+  g.setAttribute('class', 'wire ' + kind);
+  g.append(svgPath(kind === 'dead' ? 'M4,8 H30 M36,4 l8,8 m0,-8 l-8,8' : 'M2,8 H46', kind === 'bus' ? 'bus' : ''));
+  if (kind === 'flow') g.append(svgPath('M2,8 H46', 'flow'));
+  if (kind === 'flow' || kind === 'floating' || kind === 'off') g.style.color = voltColor(vref * 0.7);
+  svg.append(g);
+  return svg;
+}
+let legend = null;
+function showLegend(on) {
+  localStorage.setItem('deeptronics.legend', on ? '1' : '0');
+  $('#legendBtn').classList.toggle('on', on);
+  legend?.remove(); legend = null;
+  if (!on) return;
+  const steps = Array.from({ length: 21 }, (_, i) => voltColor(vref * (i / 10 - 1)));
+  legend = h('div', { id: 'legend' },
+    h('div', { class: 'fhead' }, h('b', {}, 'What the wires show'), h('button', { onclick: () => showLegend(false) }, '✕')),
+    h('div', { class: 'scale' }, h('div', { class: 'ramp', style: `background: linear-gradient(90deg, ${steps.join(',')})` }),
+      h('div', { class: 'volts' }, h('span', {}), h('span', {}, '0 V'), h('span', {})),
+      h('div', { class: 'dim' }, 'The colour is the voltage; full colour is the highest in this circuit now. Digital: 0 is grey, 1 is warm.')),
+    ...LEGEND.map(([kind, looks, means]) => h('div', { class: 'row' }, wireSample(kind), h('span', {}, h('b', {}, looks + ':'), ' ' + means))),
+    h('div', { class: 'dim foot' }, 'Point at a wire to read its values.'));
+  // (the canvas below must not pan, zoom or add a part)
+  for (const t of ['pointerdown', 'mousedown', 'dblclick', 'wheel', 'contextmenu']) legend.addEventListener(t, e => e.stopPropagation());
+  canvas.append(legend);
+  legendVolts();
+}
+function legendVolts() {
+  if (!legend) return;
+  const [low, , high] = legend.querySelectorAll('.volts span'), top = eng(vref, 'V', 2);
+  setText(low, '−' + top); setText(high, '+' + top);
+}
+$('#legendBtn').onclick = e => { e.currentTarget.blur(); showLegend(!legend); };
 
 // The colour rings on the resistors, on or off (remembered here, in the
 // browser: a matter of taste, not part of the circuit).
@@ -4741,4 +4788,5 @@ function toast(msg) {
 }
 
 applyView();
+if (localStorage.getItem('deeptronics.legend') === '1') showLegend(true);
 connect();

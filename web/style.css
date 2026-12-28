@@ -485,6 +485,17 @@ g.wire.floating > path:not(.hit):not(.flow) { stroke-dasharray: 5 4; opacity: .7
 g.wire.fight { color: #ff3b3b !important; }
 g.wire.fight > path:not(.hit):not(.flow) { stroke: #ff3b3b !important; stroke-width: 4; animation: fight .5s steps(2) infinite; }
 @keyframes fight { 50% { opacity: .35; } }
+#legend { position: absolute; left: 12px; bottom: 12px; width: 310px; max-height: calc(100% - 50px); overflow: auto; z-index: 7; cursor: default; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 30px #000a; font-size: 12px; line-height: 1.35; padding-bottom: 8px; }
+#legend .scale, #legend .foot { padding: 2px 10px 6px; }
+#legend .ramp { height: 6px; border-radius: 3px; }
+#legend .volts { display: flex; justify-content: space-between; margin: 3px 0; font-variant-numeric: tabular-nums; }
+#legend .volts span { flex: 1; text-align: center; } #legend .volts span:first-child { text-align: left; } #legend .volts span:last-child { text-align: right; }
+#legend .row { display: flex; gap: 10px; align-items: flex-start; padding: 4px 10px; }
+#legend .sample { position: static; flex: none; width: 48px; height: 16px; }
+#legend .sample .flow { animation: legendflow .7s linear infinite; }
+#legend .sample .dead path { stroke: #ff4a4a; stroke-width: 2; }
+#legend .foot { padding: 6px 10px 0; }
+@keyframes legendflow { to { stroke-dashoffset: -14; } }
 #dragwire .tempwire { color: var(--warm); }
 #connectTo .ctitem { border-left: 3px solid var(--warm); }
 #probe { position: fixed; z-index: 900; pointer-events: none; padding: 3px 9px; border-radius: 6px; background: #070b0ef0; border: 1px solid var(--line); color: #ffe3b5; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: pre; }
@@ -561,6 +572,10 @@ svg.scope, .xyscope { display: block; }
 #faults { position: absolute; right: 12px; top: 12px; width: 330px; max-height: 60%; overflow: auto; z-index: 8; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 30px #000a; font-size: 12px; }
 .fhead { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; } .fault { padding: 7px 10px; border-top: 1px solid #ffffff10; cursor: pointer; line-height: 1.4; } .fault:hover { background: var(--node-hi); }
 header .group[hidden] { display: none; }
+/* A narrow window: the texts give way, no button may be cut off. */
+@media (max-width: 1620px) { header { gap: 10px; } header .group { gap: 4px; } #ringsBtn span { display: none; } #ringsBtn i:last-of-type { margin-right: 0; } }
+@media (max-width: 1480px) { #flowBtn span, header .logo { display: none; } #patchList { width: 120px; } #speedSel { width: 110px; } header button { padding-left: 6px; padding-right: 6px; } }
+@media (max-width: 1260px) { #simTime { display: none; } }
 #speedSel { width: 128px; }
 #patchList { max-width: 150px; }
 button:disabled { opacity: .4; }

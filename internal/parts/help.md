@@ -1406,6 +1406,9 @@ Switch the power off and on again: all capacitors empty, all memories cleared, t
 ### ui flow
 Show the current as moving dots. They move with the current's direction (plus to minus); more current, faster.
 
+### ui legend
+What the wires' colours, dashes and dots mean, with the volts of this circuit. Click again to close it.
+
 ### ui rings
 Show the resistors with their colour rings, as on real ones, or as plain symbols. Point at a resistor to read its rings.
 
@@ -1413,8 +1416,11 @@ Show the resistors with their colour rings, as on real ones, or as plain symbols
 What this wire carries now: its voltage against ground and the current through it.
 
 Colour: grey 0 V, warmer the higher the voltage, blue below ground. A
-digital wire is dark at 0 and bright green at 1. Dashed: nothing holds it
-at any voltage (it floats). Red: two outputs fight over it.
+digital wire is grey at 0 and warm at 1. Full colour is the highest voltage
+in the circuit now. Thick and turquoise: a bus. Dashed: nothing holds it at
+any voltage (it floats). Red and flashing: two outputs fight over it. Faint
+and dotted: one of its pins is cut off. The button **Wires** in the header
+shows all of this as a legend.
 
 ## cluster
 A circuit packed into one card with its own pins, like a chip.

@@ -127,6 +127,18 @@ await step('point at a wire: its volts', async () => {
   await mouse('mouseMoved', p.x + 1, p.y, { buttons: 0 }); await mouse('mouseMoved', p.x, p.y, { buttons: 0 }); await sleep(150);
   eq(await ev(`!!document.querySelector('#probe') && !document.querySelector('#probe').hidden && / m?V/.test(document.querySelector('#probe').innerText)`), true, 'a readout');
 });
+await step('the legend of the wires', async () => {
+  await ev(`if (legend) showLegend(false)`);
+  await click('#legendBtn'); await waitFor(`!!$('#legend')`, 'the legend');
+  eq(await ev(`$('#legend').querySelectorAll('.row').length`), await ev('LEGEND.length'), 'rows');
+  eq(await ev(`$('#legend .volts span:last-child').textContent === '+' + eng(vref, 'V', 2)`), true, 'the volts of now');
+  const c = await center('#legend'), at = await ev(`[graph.nodes.length, ...world.style.transform.match(/-?[\\d.]+/g).map(x => (+x).toFixed(2))].join(' ')`); // (center may pan)
+  await dbl(c.x, c.y); await sleep(150);
+  eq(await ev(`[graph.nodes.length, ...world.style.transform.match(/-?[\\d.]+/g).map(x => (+x).toFixed(2))].join(' ')`), at, 'the canvas below stays put');
+  eq(await ev('finder.hidden'), true, 'no finder');
+  if (pics) await shot(`${pics}/legend.png`);
+  await click('#legend .fhead button'); eq(await ev(`!!$('#legend')`), false, 'closed');
+});
 await step('pause, step, speed', async () => {
   await load('d1_counter_00_to_99');
   await ev(`document.activeElement.blur()`); await key('p', 'KeyP'); await sleep(250);
