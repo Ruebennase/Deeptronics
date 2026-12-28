@@ -17,7 +17,7 @@ type Fault struct {
 
 // pins that have a sensible meaning with nothing on them.
 var restful = map[string]bool{"en": true, "set": true, "clr": true, "load": true, "cs": true, "oe": true, "rdy": true, "irq": true,
-	"nmi": true, "cin": true, "down": true, "reset": true, "ser": true, "rw": true, "t": true, "ctrl": true, "d": true, "tap": true}
+	"nmi": true, "cin": true, "down": true, "reset": true, "ser": true, "rw": true, "t": true, "ctrl": true, "wait": true, "d": true, "tap": true}
 
 // Check looks for the usual mistakes: dead wires, inputs on nothing,
 // parts on one leg only, LEDs the wrong way round, outputs that fight,

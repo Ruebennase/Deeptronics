@@ -43,8 +43,7 @@ header button { white-space: nowrap; flex: none; }
 header > * { flex-shrink: 0; }
 header > .right { flex-shrink: 1; min-width: 0; overflow: hidden; } /* (the engine figures give way) */
 #engine { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-#patchName { max-width: 260px; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
-header > .group:not(.right) { flex: none; } header > .group:has(#patchName) { flex: 0 1 auto; min-width: 0; } /* (the name gives way first) */
+#patchName { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 #patchList { max-width: 200px; }
 /* A browse window: a saved patch shown read-only (see BROWSE in app.js).
    A clear frame and banner; nothing live, no controls that edit. */
@@ -573,10 +572,15 @@ svg.scope, .xyscope { display: block; }
 #faults { position: absolute; right: 12px; top: 12px; width: 330px; max-height: 60%; overflow: auto; z-index: 8; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 30px #000a; font-size: 12px; }
 .fhead { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; } .fault { padding: 7px 10px; border-top: 1px solid #ffffff10; cursor: pointer; line-height: 1.4; } .fault:hover { background: var(--node-hi); }
 header .group[hidden] { display: none; }
-/* A narrow window: the texts give way, no button may be cut off. */
-@media (max-width: 1620px) { header { gap: 10px; } header .group { gap: 4px; } #ringsBtn span { display: none; } #ringsBtn i:last-of-type { margin-right: 0; } }
-@media (max-width: 1480px) { #flowBtn span, header .logo { display: none; } #patchList { width: 120px; } #speedSel { width: 110px; } header button { padding-left: 6px; padding-right: 6px; } }
-@media (max-width: 1260px) { #simTime { display: none; } }
+/* Not enough room: fitHeader (app.js) takes one step after the other, so
+   that no button is ever cut off or covered. */
+header > .group { flex: none; }
+header.tight1 { gap: 10px; } .tight1 .group { gap: 4px; } .tight1 #ringsBtn span { display: none; } .tight1 #ringsBtn i:last-of-type { margin-right: 0; }
+.tight2 #flowBtn span, .tight2 #sound .bar { display: none; }
+.tight3 #patchName { display: none; }
+#patchList { max-width: 150px; } .tight4 #patchList { width: 120px; } .tight4 #speedSel { width: 110px; } .tight4 button { padding-left: 6px; padding-right: 6px; }
+.tight5 .logo { display: none; }
+.tight6 #simTime { display: none; }
 #speedSel { width: 128px; }
 #patchList { max-width: 150px; }
 button:disabled { opacity: .4; }

@@ -182,7 +182,9 @@ await step('look inside a counter, a flip-flop, a gate; close again', async () =
     if (pics) await shot(`${pics}/inside-${from}.png`);
     was = await ev(`graph.nodes.find(n => n.parent === '${g}' && n.type === '${next}')?.id`);
     if (!was) throw new Error('no ' + next + ' in the ' + from);
-    const r = await ev(`(() => { const r = nodeEl('${was}')?.getBoundingClientRect(); return r && r.width; })()`);
+    const wide = `(nodeEl('${was}')?.getBoundingClientRect().width || 0)`;
+    await waitFor(wide + ' > 20', 'the view inside', 6000).catch(() => {}); await sleep(400); await settled();
+    const r = await ev(wide);
     if (!(r > 20)) throw new Error(`the ${next} is ${r} px wide: the view did not go in`);
   }
   await ev('fitView()'); await sleep(500); await settled();
@@ -316,6 +318,18 @@ await step('the tutor knows the place, points and offers a circuit', async () =>
   await say('echo', `/get_patch again/.test(${last})`, 'the change is told');
   await click('#aiBtn');
 });
+await step('the synthesizer keeps up, and can be played', async () => {
+  await load('g1_synthesizer'); await sleep(1500);
+  eq(await ev(`/%/.test($('#simSlow').innerText)`), false, 'slower than real time');
+  await ev(`setParam(graph.nodes.find(n => n.label === 'you play').id, 'value', 1)`);
+  await sleep(2500);
+  const loud = () => ev(`wireNow.v[graph.wires.findIndex(w => w.from === graph.nodes.find(n => n.label === 'envelope').id && w.out === 'loudness')]`);
+  const before = await loud();
+  await click(node((await byType('keyboard'))[0]) + ' [tabindex]');
+  await key('g', 'KeyG');
+  await waitFor(`wireNow.v[graph.wires.findIndex(w => w.from === graph.nodes.find(n => n.label === 'envelope').id && w.out === 'loudness')] > ${before} + 3`, 'a note is struck');
+  if (pics) await shot(`${pics}/synth.png`);
+});
 await step('the X-Y scope draws, as a line and in dots', async () => {
   await load('c1_chaos');
   const x = (await byType('xyscope'))[0];
@@ -327,6 +341,20 @@ await step('the X-Y scope draws, as a line and in dots', async () => {
   if (pics) await shot(`${pics}/chaos.png`);
   await ev(`send({ op: 'set', node: '${x}', param: 'draw', value: 1 })`); await sleep(400);
   const few = await lit(); if (few > n / 2) throw new Error('dots without a clock at Z: still ' + few + ' fields lit');
+});
+await step('the header fits, whatever the window and the texts', async () => {
+  await load('a8_radio'); // (its loudspeaker brings the sound meter)
+  for (const w of [1900, 1500, 1440, 1280, 1180]) {
+    await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: 800, deviceScaleFactor: 1, mobile: false });
+    for (const name of ['', 'not saved yet']) {
+      await ev(`$('#patchName').textContent = '${name}'`); await sleep(120);
+      eq(await ev(`(() => { const r = [...header.querySelectorAll('button, select, input')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
+        return r.every((q, i) => q.right <= innerWidth && (!i || q.left >= r[i - 1].right - 1)); })()`), true, `${w} px, "${name}"`);
+    }
+  }
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 800, deviceScaleFactor: 1, mobile: false }); await sleep(120);
+  for (const slow of ['', '83 %']) eq(await ev(`($('#simSlow').textContent = '${slow}', fitHeader(), $('.logo').offsetWidth > 0)`), true, `the logo stays, "${slow}"`);
+  await cdp('Emulation.clearDeviceMetricsOverride');
 });
 await step('no JavaScript errors', async () => { eq([...errors, ...await ev('window.__viewErrors || []')].slice(0, 3), [], 'errors'); });
 console.log(failed ? failed + ' failed' : 'all passed');

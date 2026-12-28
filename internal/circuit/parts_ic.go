@@ -111,7 +111,7 @@ func (e *Comparator) th() float64 {
 	return e.hy / 2
 }
 func (e *Comparator) Cross(a *Island) float64 {
-	return crossFrac(a.V0(e.n[0])-a.V0(e.n[1]), a.V(e.n[0])-a.V(e.n[1]), e.th(), e.hy/20)
+	return crossFrac(a.V0(e.n[0])-a.V0(e.n[1]), a.V(e.n[0])-a.V(e.n[1]), e.th(), min(e.hy/20, 2e-3))
 }
 func (e *Comparator) Accept(a *Island) {
 	e.i = (a.V(e.n[2]) - e.now) / opOhms

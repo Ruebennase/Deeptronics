@@ -194,7 +194,7 @@ function handle(m) {
       renderPatchControls();
       break;
     case 'added': select({ kind: 'node', id: m.node }); break;
-    case 'opened': select({ kind: 'node', id: m.node }); whenLaidOut(() => zoomToCard(m.node)); break; // ("Look inside": go in)
+    case 'opened': select({ kind: 'node', id: m.node }); goInto(m.node); break; // ("Look inside")
     case 'duplicated': if (m.nodes?.length) select(m.nodes.length === 1 ? { kind: 'node', id: m.nodes[0] } : { kind: 'nodes', ids: m.nodes }); break;
     case 'saved': patchName = m.name; renderPatchControls(); break;
     case 'loaded':
@@ -1046,7 +1046,7 @@ function showSim(s) {
   // Too much to work out in time: say how fast it really goes.
   const slow = !s.paused && s.ratio > 0 && s.ratio < 0.85 * s.speed;
   if (!slow) slowSince = 0; else slowSince ||= performance.now();
-  const say = s.failing ? 'no solution: check the circuit' : slow && performance.now() - slowSince > 1000 ? `runs at ${+(s.ratio / s.speed * 100).toPrecision(2)} % of that` : '';
+  const say = s.failing ? 'no solution: check the circuit' : slow && performance.now() - slowSince > 1000 ? `${+(s.ratio / s.speed * 100).toPrecision(2)} %` : '';
   setText($('#simSlow'), say);
   $('#simSlow').classList.toggle('bad', !!s.failing);
   const vdd = $('#vddIn');
@@ -4241,7 +4241,22 @@ let finderAt = null, finderItems = [], finderIndex = 0;
 let zooming = false;
 // whenLaidOut runs f once the drawing has settled after a change.
 function whenLaidOut(f, tries = 60) {
-  setTimeout(() => (tries && (layingOut || anim || arrangeTimer || dirtyFrames.size || loadPending) ? whenLaidOut(f, tries - 1) : f()), tries === 60 ? 200 : 60);
+  setTimeout(() => (tries && (layingOut || anim || arrangeTimer || arrangeQueue.length || dirtyFrames.size || loadPending) ? whenLaidOut(f, tries - 1) : f()), tries === 60 ? 200 : 60);
+}
+// goInto zooms into a card that has only just appeared: on a busy computer
+// it may not be drawn yet, or still move. So it looks whether it got there,
+// and tries again, unless you have moved the view yourself meanwhile.
+let handsOn = 0; // when you last touched the canvas
+for (const t of ['wheel', 'pointerdown']) canvas.addEventListener(t, () => { handsOn = performance.now(); }, { capture: true, passive: true });
+function goInto(id, tries = 8, since = performance.now()) {
+  whenLaidOut(() => {
+    if (!tries || handsOn > since || !nodeById(id)) return;
+    const w = nodeEl(id)?.querySelector(':scope > .body > .mini')?.getBoundingClientRect().width || 0;
+    const r = canvas.getBoundingClientRect();
+    if (w > 0.4 * Math.min(r.width, r.height) && !zooming) return; // (it is there)
+    zoomToCard(id);
+    setTimeout(() => goInto(id, tries - 1, since), FOLD_MS + 200);
+  });
 }
 function zoomToCard(id) {
   const el = nodeEl(id), mini = el?.querySelector(':scope > .body > .mini');
@@ -4788,5 +4803,12 @@ function toast(msg) {
 }
 
 applyView();
+// fitHeader shortens the header's texts, step by step, until all of it fits.
+const header = $('header');
+function fitHeader() {
+  for (let i = 1; i <= 6; i++) header.classList.remove('tight' + i);
+  for (let i = 1; i <= 6 && header.scrollWidth > header.clientWidth; i++) header.classList.add('tight' + i);
+}
+{ const seen = new ResizeObserver(fitHeader); for (const el of [header, ...header.children]) seen.observe(el); }
 if (localStorage.getItem('deeptronics.legend') === '1') showLegend(true);
 connect();

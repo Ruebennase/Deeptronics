@@ -1090,7 +1090,7 @@ it (or the computer's screen) and type, or paste a whole program.
 
 Escape is 27, Return 13, the arrow to the left (or Backspace) 8, Control-C 3.
 ### in wait
-While this is 1, pasted text waits: wire it to the flip-flop that says "a key is waiting". Keys typed by hand don't wait.
+While this is 1, pasted text waits: wire it to the flip-flop that says "a key is waiting". Keys typed by hand don't wait. Not wired: pasted keys follow each other slowly, 25 a second.
 ### out key
 The character's code, 7 bits (ASCII).
 ### out new
@@ -1398,6 +1398,11 @@ parts at high frequencies are hard work).
 
 ### ui simtime
 How much time has passed in the circuit.
+
+### ui simslow
+The circuit is too much work for this computer at the speed you chose: it
+runs at this share of it. Pick a slower speed, or close groups opened with
+"Look inside". If it says "no solution", press Check.
 
 ### ui vdd
 The supply voltage of the digital parts: what a 1 is worth in volts. 5 V was usual in the days of the 6502; 3.3 V today; a watch has 1.5 V.
