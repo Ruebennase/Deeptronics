@@ -1,11 +1,11 @@
 {
- "name": "THAT coefficient",
+ "name": "Analog coefficient",
  "sim": {},
  "nodes": [
   {
    "id": "n1",
    "type": "cluster",
-   "label": "THAT coefficient",
+   "label": "Analog coefficient",
    "note": "Times a number between 0 and 1: turn the knob.",
    "x": 0,
    "y": 0

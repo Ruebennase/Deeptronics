@@ -1,11 +1,11 @@
 {
- "name": "THAT comparator",
+ "name": "Analog comparator",
  "sim": {},
  "nodes": [
   {
    "id": "n1",
    "type": "cluster",
-   "label": "THAT comparator",
+   "label": "Analog comparator",
    "note": "Chooses: if a + b is above 0, out is what is at \"\u003e0\", otherwise what is at \"\u003c0\".",
    "x": 0,
    "y": 0

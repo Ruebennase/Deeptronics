@@ -1,11 +1,11 @@
 {
- "name": "THAT control",
+ "name": "Analog control",
  "sim": {},
  "nodes": [
   {
    "id": "n1",
    "type": "cluster",
-   "label": "THAT control",
+   "label": "Analog control",
    "note": "Starts all integrators (net label IC): one hundredth of the time they are set to their starting values, then they compute. The button starts again at once.",
    "x": 0,
    "y": 0

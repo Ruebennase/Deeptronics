@@ -6,7 +6,7 @@ Deeptronics is under the MIT licence (`LICENSE`), except for the parts named her
 
 - **Microsoft BASIC for the 6502**, version 1.1, © Microsoft Corporation, MIT licence. Source: <https://github.com/microsoft/BASIC-M6502>. It is in `tools/msbasic/m6502.asm` (licence beside it); the finished ROM is `internal/demos/basic.hex` and part of the circuit "e6 home computer 1977". Our changes and additional commands are in `tools/msbasic/changes.go`.
 - **elkjs** 0.12.2, the Eclipse Layout Kernel in JavaScript, Eclipse Public License 2.0. Source: <https://github.com/kieler/elkjs>. Unchanged, in `web/vendor/` (licence beside it). It arranges the circuits.
-- **THE ANALOG THING**, an open analog computer, © 2022 Anabrid GmbH, BSD 3-Clause licence (below). Source: <https://github.com/anabrid/the-analog-thing>. Our analog computing elements (`internal/demos/that.go`, the groups in `parts/` and the circuits "f") are drawn after its schematics, with their values.
+- **THE ANALOG THING**, an open analog computer, © 2022 Anabrid GmbH, BSD 3-Clause licence (below). Source: <https://github.com/anabrid/the-analog-thing>. The circuits and values of our integrator, summer, inverter, coefficient and comparator (`internal/demos/computing.go`, the "Analog" groups in `parts/`, used in the circuits "f") follow its schematics. The simulation, the drawings and the texts are our own. Deeptronics is not connected with anabrid and does not replace the real device.
 
 ## Fetched by Go when building
 

@@ -1,11 +1,11 @@
 {
- "name": "THAT summer",
+ "name": "Analog summer",
  "sim": {},
  "nodes": [
   {
    "id": "n1",
    "type": "cluster",
-   "label": "THAT summer",
+   "label": "Analog summer",
    "note": "Adds, with the sign turned: out = −(1a + 1b + 1c + 1d + 10·(10a + 10b + 10c)).",
    "x": 0,
    "y": 0

@@ -544,12 +544,12 @@ func TestHearIt(t *testing.T) {
 	}
 }
 
-// The elements of THE ANALOG THING do the sums they promise.
-func TestThatElements(t *testing.T) {
+// The analog computing elements do the sums they promise.
+func TestAnalogElements(t *testing.T) {
 	// build wires an element's pins to voltages and returns the lab.
 	build := func(t *testing.T, name string, in map[string]float32) lab {
 		d, err := Make(Demo{name, func(b *B) {
-			id := thatParts[name](b, "it")
+			id := analogParts[name](b, "it")
 			for pin, v := range in {
 				b.net(b.part("supply", "", V{"volts": v}, nil)+".+", id+"."+pin)
 			}
@@ -566,17 +566,17 @@ func TestThatElements(t *testing.T) {
 		in   map[string]float32
 		want float64
 	}{
-		{"THAT summer", map[string]float32{"1a": 1, "1d": 2, "10a": 0.5, "10c": -0.1}, -7},
-		{"THAT inverter", map[string]float32{"in": 4}, -4},
-		{"THAT coefficient", map[string]float32{"in": -6}, -3},
-		{"THAT comparator", map[string]float32{"a": 2, "b": -1, ">0": 7, "<0": -5}, 7},
-		{"THAT comparator", map[string]float32{"a": 1, "b": -2, ">0": 7, "<0": -5}, -5},
+		{"Analog summer", map[string]float32{"1a": 1, "1d": 2, "10a": 0.5, "10c": -0.1}, -7},
+		{"Analog inverter", map[string]float32{"in": 4}, -4},
+		{"Analog coefficient", map[string]float32{"in": -6}, -3},
+		{"Analog comparator", map[string]float32{"a": 2, "b": -1, ">0": 7, "<0": -5}, 7},
+		{"Analog comparator", map[string]float32{"a": 1, "b": -2, ">0": 7, "<0": -5}, -5},
 	} {
 		l := build(t, c.name, c.in)
 		l.run(0.01)
 		l.want(c.name, float64(l.volts("result")[0]), c.want, 0.02)
 	}
-	l := build(t, "THAT integrator", map[string]float32{"1b": 1, "10a": -0.2})
+	l := build(t, "Analog integrator", map[string]float32{"1b": 1, "10a": -0.2})
 	r := l.measure("result", "+", 0.5)                  // −(1 − 2) V, 9.901 a second
 	l.want("integrator", r.Max-r.Min, 0.45*9.901, 0.02) // (the first tenth isn't counted)
 }

@@ -23,7 +23,7 @@ var Library = []struct{ Name, from, label string }{ // (THAT's elements are adde
 // MakeGroup takes library group i out of its circuit.
 func MakeGroup(i int) (graph.Doc, error) {
 	l := Library[i]
-	if build := thatParts[l.Name]; build != nil {
+	if build := analogParts[l.Name]; build != nil {
 		b := &B{rt: graph.NewRuntime(48000), y: map[string]float64{}}
 		defer b.rt.Close()
 		id := build(b, l.Name)

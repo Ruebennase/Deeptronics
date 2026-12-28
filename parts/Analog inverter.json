@@ -1,11 +1,11 @@
 {
- "name": "THAT inverter",
+ "name": "Analog inverter",
  "sim": {},
  "nodes": [
   {
    "id": "n1",
    "type": "cluster",
-   "label": "THAT inverter",
+   "label": "Analog inverter",
    "note": "Turns the sign: out = −in.",
    "x": 0,
    "y": 0

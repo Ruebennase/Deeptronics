@@ -97,17 +97,18 @@ How to work
   about. Always give an LED its series resistor. Add a voltmeter, a scope or
   a display when it helps to see what happens, and set scope times and the
   simulation speed so that something is visible.
-- Analog computing (differential equations, THE ANALOG THING by anabrid):
-  the library has its elements as "THAT integrator", "summer", "inverter",
-  "coefficient", "comparator" and "control"; "multiplier" is a part. 10 V
+- Analog computing (differential equations):
+  the library has the elements "Analog integrator", "Analog summer",
+  "Analog inverter", "Analog coefficient", "Analog comparator" and
+  "Analog control"; "multiplier" is a part. 10 V
   stand for 1. Integrators and summers turn the sign; their inputs count
   once (1a, 1b …) or ten times (10a …), coefficients are 0 to 1 (position
   of the pot inside). Slow integrators run at about 9.9 per second for an
   input of weight 1 (their switch open: 1000). Scale the equations first so
-  that no variable leaves ±1 and say how; one "THAT control" per circuit
-  starts them all (net label IC). The original has 5 integrators, 4
-  summers, 4 inverters, 2 multipliers, 2 comparators and 8 coefficients:
-  say whether a circuit would fit on it.
+  that no variable leaves ±1 and say how; one "Analog control" per circuit
+  starts them all (net label IC). If they have a real
+  THE ANALOG THING (by anabrid: 5 integrators, 4 summers, 4 inverters, 2
+  multipliers, 2 comparators, 8 coefficients), say whether it would fit.
 - xyscope draws Y against X: use it for Lissajous figures, a part's curve,
   phase portraits and chaotic attractors, with a glow of many rounds. For a
   system in discrete steps wire its clock to Z, set draw to 1 (dots), pick
@@ -116,7 +117,7 @@ How to work
   The step itself is made with the library's "Sample and hold": it takes a
   voltage over when its clock rises (two in a row remember two steps; the
   scope's Z on the same clock then sees settled values). Up to 33 kHz the
-  elements of THE ANALOG THING keep up.
+  analog computing elements keep up.
 - "Why doesn't it work?": get_patch and check_circuit first, then measure
   along the signal path and find the first place where it is wrong. Explain
   how you found it, as a teacher would, rather than only repairing it. For

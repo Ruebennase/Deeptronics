@@ -1,11 +1,11 @@
 {
- "name": "THAT integrator",
+ "name": "Analog integrator",
  "sim": {},
  "nodes": [
   {
    "id": "n1",
    "type": "cluster",
-   "label": "THAT integrator",
+   "label": "Analog integrator",
    "note": "Adds up over time, with the sign turned: out = −∫ (1a + 1b + 1c + 10·(10a + 10b)) dt. While IC is on, out goes to −(the IC pin) and waits there.\n\nSlow: 1 is reached from 1 in 0.1 s. Open the switch for 1 ms.",
    "x": 0,
    "y": 0

@@ -8,7 +8,7 @@
   {
    "id": "n1",
    "type": "note",
-   "note": "THE BUTTERFLY\nIn 1963 the weather researcher Edward Lorenz found three short equations for rising warm air whose future can't be foretold: the smallest change at the start ends up somewhere quite different.\n\nx' = 10·(y − x)\ny' = x·(28 − z) − y\nz' = x·y − 8/3·z\n\nEach integrator holds one of the three, the knobs hold the numbers (scaled so that everything stays within ±10 V), the multipliers make the products. It fits on one real THE ANALOG THING.\n\nPress \"restart\", or turn a knob a little.",
+   "note": "THE BUTTERFLY\nIn 1963 the weather researcher Edward Lorenz found three short equations for rising warm air whose future can't be foretold: the smallest change at the start ends up somewhere quite different.\n\nx' = 10·(y − x)\ny' = x·(28 − z) − y\nz' = x·y − 8/3·z\n\nEach integrator holds one of the three, the knobs hold the numbers (scaled so that everything stays within ±10 V), the multipliers make the products.\n\nPress \"restart\", or turn a knob a little.",
    "x": 0,
    "y": 120
   },

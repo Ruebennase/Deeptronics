@@ -6,20 +6,20 @@ import (
 	"github.com/Ruebennase/Deeptronics/internal/graph"
 )
 
-// The computing elements of THE ANALOG THING, an analog computer with open
-// schematics (github.com/anabrid/the-analog-thing, V1.2), with the values
-// of its resistors and capacitors. 10 V stand for 1. As in the original,
-// integrators and summers change the sign, and one line sets all
+// The usual computing elements of an analog computer, made of op-amps. Their
+// circuits and values follow the open schematics of THE ANALOG THING by
+// anabrid (github.com/anabrid/the-analog-thing, V1.2; see CREDITS.md). 10 V
+// stand for 1. As there, integrators and summers change the sign, and one line sets all
 // integrators to their starting values at once: here the net label "IC".
-var thatParts = map[string]func(b *B, label string) string{
-	"THAT integrator": integrator, "THAT summer": summer, "THAT inverter": negate,
-	"THAT coefficient": func(b *B, l string) string { return coefficient(b, l, 0.5) },
-	"THAT comparator":  compare, "THAT control": func(b *B, l string) string { return control(b, l, 60) },
-	"Sample and hold": sampleHold, // (not in the original: Bernd Ulmann's addition to it)
+var analogParts = map[string]func(b *B, label string) string{
+	"Analog integrator": integrator, "Analog summer": summer, "Analog inverter": negate,
+	"Analog coefficient": func(b *B, l string) string { return coefficient(b, l, 0.5) },
+	"Analog comparator":  compare, "Analog control": func(b *B, l string) string { return control(b, l, 60) },
+	"Sample and hold": sampleHold, // (after Bernd Ulmann, see below)
 }
 
 func init() {
-	for _, n := range []string{"THAT integrator", "THAT summer", "THAT inverter", "THAT coefficient", "THAT comparator", "THAT control", "Sample and hold"} {
+	for _, n := range []string{"Analog integrator", "Analog summer", "Analog inverter", "Analog coefficient", "Analog comparator", "Analog control", "Sample and hold"} {
 		Library = append(Library, struct{ Name, from, label string }{Name: n})
 	}
 	add("f1_analog_computer_spring", analogSpring)
@@ -130,7 +130,7 @@ func compare(b *B, label string) string {
 	})
 }
 
-// control: the switch of the original for all integrators: first to their
+// control: one switch for all integrators: first to their
 // starting values, then computing, and again every so many seconds.
 func control(b *B, label string, every float32) string {
 	return b.group(label, "Starts all integrators (net label IC): one hundredth of the time they are set to their starting values, then they compute. The button starts again at once.", func() {
@@ -167,7 +167,9 @@ A weight on a spring: the spring pulls back (stiffness × position), the frictio
 
 Exactly this is wired here: two integrators in a circle. Nothing is counted, the voltages simply move as the weight would. 10 V stand for 1.
 
-Turn the knobs: more stiffness swings faster, no friction never stops. The parts are those of THE ANALOG THING, an analog computer with open plans: zoom in.`)
+Turn the knobs: more stiffness swings faster, no friction never stops. Each element is made of op-amps, resistors and capacitors: zoom in.
+
+Their circuits follow the open schematics of THE ANALOG THING, a real analog computer by anabrid. This simulation is not connected with anabrid.`)
 	control(b, "start", 30)
 	k := coefficient(b, "stiffness", 0.4)
 	d := coefficient(b, "friction", 0.05)
@@ -201,7 +203,7 @@ x' = 10·(y − x)
 y' = x·(28 − z) − y
 z' = x·y − 8/3·z
 
-Each integrator holds one of the three, the knobs hold the numbers (scaled so that everything stays within ±10 V), the multipliers make the products. It fits on one real THE ANALOG THING.
+Each integrator holds one of the three, the knobs hold the numbers (scaled so that everything stays within ±10 V), the multipliers make the products.
 
 Press "restart", or turn a knob a little.`)
 	control(b, "start", 600)

@@ -5,7 +5,7 @@
   {
    "id": "n1",
    "type": "note",
-   "note": "COMPUTING WITHOUT NUMBERS\nA weight on a spring: the spring pulls back (stiffness × position), the friction brakes (friction × speed). That gives the acceleration; added up over time it is the speed, added up once more the position.\n\nExactly this is wired here: two integrators in a circle. Nothing is counted, the voltages simply move as the weight would. 10 V stand for 1.\n\nTurn the knobs: more stiffness swings faster, no friction never stops. The parts are those of THE ANALOG THING, an analog computer with open plans: zoom in.",
+   "note": "COMPUTING WITHOUT NUMBERS\nA weight on a spring: the spring pulls back (stiffness × position), the friction brakes (friction × speed). That gives the acceleration; added up over time it is the speed, added up once more the position.\n\nExactly this is wired here: two integrators in a circle. Nothing is counted, the voltages simply move as the weight would. 10 V stand for 1.\n\nTurn the knobs: more stiffness swings faster, no friction never stops. Each element is made of op-amps, resistors and capacitors: zoom in.\n\nTheir circuits follow the open schematics of THE ANALOG THING, a real analog computer by anabrid. This simulation is not connected with anabrid.",
    "x": 0,
    "y": 120
   },
