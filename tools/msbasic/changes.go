@@ -1,0 +1,445 @@
+package main
+
+import (
+	"log"
+	"strings"
+)
+
+// change makes the published source fit the circuit e6. Everything else in
+// the ROM is as Microsoft wrote it.
+func change(s string) string {
+	s = strings.ReplaceAll(s, "REALIO!LONGI", "0") // (the questions, see below)
+	for _, c := range [][2]string{
+		// It goes into a ROM at $D000, programs begin at $0800.
+		{"\tROMLOC=^O4000\n", "\tROMLOC=^O150000\n"},
+		{"\tRAMLOC=^O25000\t", "\tRAMLOC=^O4000\t"},
+		{"\tORG\tROMLOC\n", "\tORG\tROMLOC\n\tJMP\tINIT\n\tJMP\tWARM\n"},
+		// A line is read without a prompt and without going to a new line.
+		{"CQINLN==^O176547", "CQINLN==^O176557"},
+		{"NOCHR:\tLDAI\t0\n", "NOCHR:\tLDAI\t0\n\tSTA\tTRMPOS\n"},
+		// The published source branches the wrong way here: every line kept
+		// its Return, and that is a syntax error.
+		{"\tCPXI\tBUFLEN-1\n\tBCS\tGDBUFS\t", "\tCPXI\tBUFLEN-1\n\tBCC\tGDBUFS\t"},
+		// And here it compares with 128 more than INCHR gives: Control-C
+		// was taken and then forgotten.
+		{"JSR\tINCHR\n\tCMPI\t^O203>", "JSR\tINCHR\n\tCMPI\t3>"},
+		// A new line is one character, not two.
+		{"DEFINE ACRLF,<\n\t13\n\t10>", "DEFINE ACRLF,<\n\t13>"},
+		{"\tLDAI\t10\n\tJSR\tOUTDO\nCRFIN:", "CRFIN:"},
+		// Negative addresses count from the top, as people wrote them then:
+		// POKE -16336,0 is POKE 49200,0.
+		{"GETADR: LDA\tFACSGN\t\t;EXAMINE SIGN.\n\tBMI\tGOFUC\t\t;FUNCTION CALL ERROR.\n", "GETADR:\n"},
+		// The new commands (new, below) are looked for where an assignment
+		// without LET would begin: the table of words has no room left.
+		{"\tDCI\"OR\"\n", "\tDCI\"OR\"\n\tORTK=Q\n"},
+		{"\tBCC\tGLET\n", "\tBCC\tGNEW\n"},
+		{"GLET:\tJMP\tLET", "GNEW:\tJMP\tNEWCOM\nGLET:\tJMP\tLET"},
+		// LOAD and SAVE would need the cassette recorder. (Without the words
+		// SAVE would be a variable, and a syntax error.)
+		{"\tNULCMD==0\n\tGETCMD==1\n\tCQINLN", "\tNULCMD==0\n\tDISKO==1\n\tGETCMD==1\n\tCQINLN"},
+		{"\tADR(LOAD-1)\n\tADR(SAVE-1)", "\tADR(NOTAPE-1)\n\tADR(NOTAPE-1)"},
+		// No questions about memory and width: it is always the same.
+		{"\tLDWDI\t16190>\t\t;A STRANGE NUMBER.", "\tLDWDI\t^O140000>\t;$C000: 48 KB."},
+		{"DT\"APPLE BASIC V1.1\"", "DT\"MICROSOFT BASIC V1.1\""},
+		{"LASTWR::\n\tBLOCK\t100\t", newCommands + "LASTWR::\n\tBLOCK\t0\t"},
+	} {
+		if strings.Count(s, c[0]) != 1 {
+			log.Fatalf("%d places for %q", strings.Count(s, c[0]), c[0])
+		}
+		s = strings.Replace(s, c[0], c[1], 1)
+	}
+	return s
+}
+
+// newCommands is ours, in the language of the source: text and graphics
+// commands with the names Apple's own BASIC had.
+const newCommands = `
+	0
+NOTAPE:	LDWDI	NOTTXT
+	JSR	STROUT
+	RTS
+NOTTXT:	DT"NO CASSETTE RECORDER HERE"
+	13
+	0
+
+WARM:	LDXI	STKEND-256	;RESET: THE PROGRAM IS STILL THERE.
+	TXS
+	LDXI	255
+	STX	CURLIN+1
+	JSR	STKINI
+	LDAI	0
+	STA	TRMPOS
+	JMP	READY
+
+; LOOK FOR ONE OF OUR WORDS AT [TXTPTR]; WORDS END WITH A 1.
+NEWCOM:	LDXI	0
+NEWWRD:	LDYI	0
+NEWCHA:	LDA	NEWTAB,X
+	BEQ	NEWNON
+	CMPI	1
+	BEQ	NEWHIT
+	CMPDY	TXTPTR
+	BNE	NEWSKP
+	INX
+	INY
+	BNE	NEWCHA
+NEWSKP:	INX
+	LDA	NEWTAB,X
+	CMPI	1
+	BNE	NEWSKP
+	INX
+	INX
+	INX
+	BNE	NEWWRD
+NEWNON:	JMP	LET
+NEWHIT:	LDA	NEWTAB+2,X
+	PHA
+	LDA	NEWTAB+1,X
+	PHA
+	DEY
+	TYA
+	CLC
+	ADC	TXTPTR
+	STA	TXTPTR
+	BCC	NEWGO
+	INC	TXTPTR+1
+NEWGO:	JMP	CHRGET		;"RETURNS" TO THE COMMAND.
+
+NEWTAB:	DT"HOME"
+	1
+	ADR(XHOME-1)
+	DT"TEXT"
+	1
+	ADR(XTEXT-1)
+	DT"GR"
+	1
+	ADR(XGR-1)
+	DT"COL"
+	EXP	ORTK
+	EXP	EQULTK
+	1
+	ADR(XCOLOR-1)
+	DT"PLOT"
+	1
+	ADR(XPLOT-1)
+	DT"HGR"
+	1
+	ADR(XHGR-1)
+	DT"HCOL"
+	EXP	ORTK
+	EXP	EQULTK
+	1
+	ADR(XHCOL-1)
+	DT"HPLOT"
+	1
+	ADR(XHPLOT-1)
+	DT"HTAB"
+	1
+	ADR(XHTAB-1)
+	DT"VTAB"
+	1
+	ADR(XVTAB-1)
+	DT"CALL"
+	1
+	ADR(XCALL-1)
+	DT"INVERSE"
+	1
+	ADR(XINV-1)
+	DT"N"
+	EXP	ORTK
+	DT"MAL"
+	1
+	ADR(XNORM-1)
+	DT"FLASH"
+	1
+	ADR(XFLASH-1)
+	0
+
+XHOME:	LDAI	0
+	STA	TRMPOS
+	JMP	^O176130	;FC58
+XTEXT:	JMP	^O175471	;FB39
+XGR:	LDAI	0
+	STA	TRMPOS
+	JMP	^O175500	;FB40
+XCOLOR:	JSR	GETBYT
+	TXA
+	JMP	^O174144	;F864
+XPLOT:	JSR	GETBYT
+	CPXI	40
+	BCS	XBAD
+	STX	HXT
+	JSR	COMBYT
+	CPXI	48
+	BCS	XBAD
+	TXA
+	LDY	HXT
+	JMP	^O174000	;F800
+XBAD:	JMP	FCERR
+XHTAB:	JSR	GETBYT
+	DEX
+	CPXI	40
+	BCS	XBAD
+	STX	^O44
+	STX	TRMPOS
+	RTS
+XVTAB:	JSR	GETBYT
+	DEX
+	CPXI	24
+	BCS	XBAD
+	STX	^O45
+	JMP	^O176042	;FC22
+XCALL:	JSR	FRMNUM
+	JSR	GETADR
+	JMPD	POKER
+XINV:	LDXI	63
+	SKIP2
+XFLASH:	LDXI	127
+	SKIP2
+XNORM:	LDXI	255
+	STX	^O62
+	RTS
+
+; ---- FINE GRAPHICS: 280 X 192. PAGE ZERO FROM $E0 IS FREE.
+HX=^D224
+HY=HX+2
+HTX=HX+3
+HTY=HX+5
+HDX=HX+6
+HDY=HX+8
+HN=HX+10
+HAX=HX+12
+HAY=HX+14
+HCNT=HX+16
+HSX=HX+18
+HSY=HX+19
+HC=HX+20
+HPAT=HX+21
+HXT=HX+22
+HGB=HX+24
+
+XHGR:	JSR	^O175500	;AS GR: FOUR LINES OF TEXT BELOW,
+	LDA	^O140127	;BUT FINE.
+	LDAI	32
+	STA	HGB+1
+	LDAI	0
+	STA	HGB
+	STA	TRMPOS
+	TAY
+	LDXI	32
+XHGR1:	STADY	HGB
+	INY
+	BNE	XHGR1
+	INC	HGB+1
+	DEX
+	BNE	XHGR1
+	RTS
+XHCOL:	JSR	GETBYT
+	CPXI	8
+	BCS	XBAD
+	STX	HC
+	RTS
+
+XHPLOT:	CMPI	TOTK		;"HPLOT TO": ON FROM THE LAST POINT
+	BEQ	XHPTO
+	JSR	XHPOS
+	LDWX	HTX
+	STWX	HX
+	LDA	HTY
+	STA	HY
+	JSR	XPOINT
+XHPNXT:	JSR	CHRGOT
+	CMPI	TOTK
+	BEQ	XHPTO
+	RTS
+XHPTO:	JSR	CHRGET
+	JSR	XHPOS
+	JSR	XLINE
+	JMP	XHPNXT
+
+XHPOS:	JSR	FRMNUM		;X, Y INTO HTX, HTY
+	JSR	GETADR
+	LDA	POKER
+	LDX	POKER+1
+	STWX	HTX
+	BEQ	XHPOS1
+	DEX
+	BNE	XHBAD
+	CMPI	24
+	BCS	XHBAD
+XHPOS1:	JSR	COMBYT
+	CPXI	192
+	BCS	XHBAD
+	STX	HTY
+	RTS
+XHBAD:	JMP	FCERR
+
+; A LINE FROM HX, HY TO HTX, HTY: AS MANY STEPS AS THE LONGER WAY HAS
+; POINTS; IN EACH, A COUNTER PER DIRECTION SAYS WHETHER TO MOVE.
+XLINE:	LDXI	1		;ACROSS: LENGTH INTO HDX, STEP INTO HSX
+	SEC
+	LDA	HTX
+	SBC	HX
+	STA	HDX
+	LDA	HTX+1
+	SBC	HX+1
+	STA	HDX+1
+	BPL	XLIN1
+	LDXI	255
+	SEC
+	LDAI	0
+	SBC	HDX
+	STA	HDX
+	LDAI	0
+	SBC	HDX+1
+	STA	HDX+1
+XLIN1:	STX	HSX
+	LDXI	1		;DOWN
+	SEC
+	LDA	HTY
+	SBC	HY
+	BCS	XLIN2
+	LDXI	255
+	EORI	255
+	ADCI	1
+XLIN2:	STA	HDY
+	STX	HSY
+	LDXI	0
+	STX	HDY+1
+	LDX	HDX+1		;HN = THE LONGER ONE
+	BNE	XLIN3
+	CMP	HDX
+	BCS	XLIN4
+XLIN3:	LDA	HDX
+XLIN4:	STWX	HN
+	STWX	HCNT
+	ORA	HN+1
+	BEQ	XLINR		;NO WAY TO GO
+	LDA	HN+1		;BOTH COUNTERS START HALF FULL
+	LSR	A,
+	STA	HAX+1
+	STA	HAY+1
+	LDA	HN
+	ROR	A,
+	STA	HAX
+	STA	HAY
+XLIN5:	LDXI	0		;ACROSS?
+	JSR	XSTEP
+	BCC	XLIN6
+	LDA	HSX
+	BMI	XLINL
+	INC	HX
+	BNE	XLIN6
+	INC	HX+1
+	BNE	XLIN6
+XLINL:	LDA	HX
+	BNE	XLINM
+	DEC	HX+1
+XLINM:	DEC	HX
+XLIN6:	LDXI	2		;DOWN?
+	JSR	XSTEP
+	BCC	XLIN7
+	CLC
+	LDA	HY
+	ADC	HSY
+	STA	HY
+XLIN7:	JSR	XPOINT
+	LDA	HCNT
+	BNE	XLIN8
+	DEC	HCNT+1
+XLIN8:	DEC	HCNT
+	LDA	HCNT
+	ORA	HCNT+1
+	BNE	XLIN5
+XLINR:	RTS
+
+; COUNTER X = COUNTER + LENGTH; IF IT REACHES HN TAKE THAT OFF, CARRY SET
+XSTEP:	CLC
+	LDA	HAX,X
+	ADC	HDX,X
+	STA	HAX,X
+	LDA	HAX+1,X
+	ADC	HDX+1,X
+	STA	HAX+1,X
+	SEC
+	LDA	HAX,X
+	SBC	HN
+	TAY
+	LDA	HAX+1,X
+	SBC	HN+1
+	BCC	XSTEPR
+	STA	HAX+1,X
+	STY	HAX,X
+XSTEPR:	RTS
+
+; ONE POINT AT HX, HY. THE LINES ARE NOT IN ORDER IN MEMORY:
+; $2000 + $400*(Y AND 7) + $80*(Y/8 AND 7) + $28*(Y/64)
+XPOINT:	LDA	HY
+	ANDI	7
+	ASL	A,
+	ASL	A,
+	ORAI	32
+	STA	HGB+1
+	LDA	HY
+	ANDI	56
+	LSR	A,
+	LSR	A,
+	LSR	A,
+	LSR	A,
+	PHP
+	ORA	HGB+1
+	STA	HGB+1
+	LDAI	0
+	PLP
+	ROR	A,
+	STA	HGB
+	LDA	HY
+	ANDI	192
+	LSR	A,
+	PHA
+	LSR	A,
+	LSR	A,
+	ORA	HGB
+	STA	HGB
+	PLA
+	CLC
+	ADC	HGB
+	STA	HGB
+	LDYI	0		;Y = X / 7, A = THE REST
+	LDA	HX
+	LDX	HX+1
+	BEQ	XPT1
+	LDYI	36		;256 = 36 * 7 + 4
+	CLC
+	ADCI	4
+XPT1:	CMPI	7
+	BCC	XPT2
+	SBCI	7
+	INY
+	BNE	XPT1
+XPT2:	PHA
+	LDX	HC		;THE COLOUR'S DOTS; IN ODD BYTES THE
+	LDA	XPATS,X		;OTHER HALF OF THEM
+	STA	HPAT
+	TYA
+	LSR	A,
+	BCC	XPT3
+	TXA
+	ANDI	3
+	BEQ	XPT3
+	CMPI	3
+	BEQ	XPT3
+	LDA	HPAT
+	EORI	127
+	STA	HPAT
+XPT3:	PLA
+	TAX
+	LDADY	HGB		;CHANGE THIS DOT ONLY (AND BIT 7)
+	EOR	HPAT
+	AND	XMASKS,X
+	EORDY	HGB
+	STADY	HGB
+	RTS
+XPATS:	EXP	0,42,85,127,128,170,213,255
+XMASKS:	EXP	129,130,132,136,144,160,192
+`

@@ -1,0 +1,483 @@
+{
+ "name": "e3_processor_from_parts",
+ "sim": {
+  "speed": 1,
+  "vdd": 5
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "A PROCESSOR YOU CAN UNDERSTAND\nThe program counter says which line is next. The ROM gives that line: 8 bits that switch things on, and a number. The ALU calculates with A and that number (or a cell of the RAM), and A keeps the result. That is all a processor does.\n\nThe program works out 1, 1, 2, 3, 5, 8, 13 … (Fibonacci) in the RAM's first cells.\n\nThe left digits of each line, bit by bit: 7 jump only if not zero · 6 jump · 5 A into the RAM · 4 result into A · 3 take RAM, not number · 2–0 what the ALU does (0 add, 1 subtract, 7 just pass on).\n\nWatch it slowly: clock 1 Hz. The next one, e4, is a real processor from 1975.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "clock",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "hertz": 4
+   }
+  },
+  {
+   "id": "n3",
+   "type": "counter",
+   "label": "program counter",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n4",
+   "type": "rom",
+   "label": "program",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "addr": "8",
+    "bits": "16",
+    "language": "hex",
+    "text": "1700  ; 0: A = 0\n2000  ; 1: cell 0 = A\n1701  ; 2: A = 1\n2001  ; 3: cell 1 = A\n1F00  ; 4: A = cell 0      \u003c- again from here\n1801  ; 5: A = A + cell 1\n2002  ; 6: cell 2 = A\n1F01  ; 7: A = cell 1\n2000  ; 8: cell 0 = A\n1F02  ; 9: A = cell 2\n2001  ; A: cell 1 = A\n4004  ; B: go to 4"
+   }
+  },
+  {
+   "id": "n5",
+   "type": "split",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "16",
+    "each": "8"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "split",
+   "label": "what to do",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n7",
+   "type": "join",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "3",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "mux",
+   "label": "RAM or number",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "8",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n9",
+   "type": "ram",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "addr": "8",
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "tristate",
+   "label": "A to RAM",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n11",
+   "type": "alu",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "register",
+   "label": "A",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "register",
+   "label": "zero?",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n14",
+   "type": "not",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n15",
+   "type": "not",
+   "label": "second half",
+   "note": "The RAM writes in the second half of each beat. In the first half its address is still changing: it would write into the wrong cell.",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n16",
+   "type": "hexdisplay",
+   "label": "A",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n17",
+   "type": "cluster",
+   "label": "jump?",
+   "note": "Jumps if the line says so, unless it says \"only if not zero\" and A is zero.",
+   "x": 0,
+   "y": 2040
+  },
+  {
+   "id": "n18",
+   "type": "nand",
+   "parent": "n17",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n19",
+   "type": "and",
+   "parent": "n17",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n20",
+   "type": "cin",
+   "label": "if not zero",
+   "parent": "n17",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n21",
+   "type": "cin",
+   "label": "zero",
+   "parent": "n17",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n22",
+   "type": "cin",
+   "label": "jump",
+   "parent": "n17",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n23",
+   "type": "cout",
+   "label": "yes",
+   "parent": "n17",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n20",
+   "out": "out",
+   "to": "n18",
+   "in": "a"
+  },
+  {
+   "from": "n21",
+   "out": "out",
+   "to": "n18",
+   "in": "b"
+  },
+  {
+   "from": "n22",
+   "out": "out",
+   "to": "n19",
+   "in": "a"
+  },
+  {
+   "from": "n18",
+   "out": "y",
+   "to": "n19",
+   "in": "b"
+  },
+  {
+   "from": "n19",
+   "out": "y",
+   "to": "n23",
+   "in": "in"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n3",
+   "in": "clk"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n12",
+   "in": "clk"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n13",
+   "in": "clk"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n15",
+   "out": "y",
+   "to": "n9",
+   "in": "clk"
+  },
+  {
+   "from": "n3",
+   "out": "q",
+   "to": "n4",
+   "in": "addr"
+  },
+  {
+   "from": "n4",
+   "out": "d",
+   "to": "n5",
+   "in": "bus"
+  },
+  {
+   "from": "n5",
+   "out": "7..0",
+   "to": "n8",
+   "in": "0"
+  },
+  {
+   "from": "n5",
+   "out": "7..0",
+   "to": "n9",
+   "in": "addr"
+  },
+  {
+   "from": "n5",
+   "out": "7..0",
+   "to": "n3",
+   "in": "d"
+  },
+  {
+   "from": "n5",
+   "out": "15..8",
+   "to": "n6",
+   "in": "bus"
+  },
+  {
+   "from": "n6",
+   "out": "0",
+   "to": "n7",
+   "in": "0"
+  },
+  {
+   "from": "n6",
+   "out": "1",
+   "to": "n7",
+   "in": "1"
+  },
+  {
+   "from": "n6",
+   "out": "2",
+   "to": "n7",
+   "in": "2"
+  },
+  {
+   "from": "n6",
+   "out": "0",
+   "to": "n11",
+   "in": "cin"
+  },
+  {
+   "from": "n7",
+   "out": "bus",
+   "to": "n11",
+   "in": "op"
+  },
+  {
+   "from": "n6",
+   "out": "3",
+   "to": "n8",
+   "in": "sel"
+  },
+  {
+   "from": "n6",
+   "out": "4",
+   "to": "n12",
+   "in": "load"
+  },
+  {
+   "from": "n6",
+   "out": "4",
+   "to": "n13",
+   "in": "load"
+  },
+  {
+   "from": "n6",
+   "out": "5",
+   "to": "n14",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "5",
+   "to": "n10",
+   "in": "en"
+  },
+  {
+   "from": "n14",
+   "out": "y",
+   "to": "n9",
+   "in": "rw"
+  },
+  {
+   "from": "n6",
+   "out": "6",
+   "to": "n17",
+   "in": "jump"
+  },
+  {
+   "from": "n6",
+   "out": "7",
+   "to": "n17",
+   "in": "if not zero"
+  },
+  {
+   "from": "n17",
+   "out": "yes",
+   "to": "n3",
+   "in": "load"
+  },
+  {
+   "from": "n9",
+   "out": "d",
+   "to": "n8",
+   "in": "1"
+  },
+  {
+   "from": "n10",
+   "out": "y",
+   "to": "n8",
+   "in": "1"
+  },
+  {
+   "from": "n8",
+   "out": "y",
+   "to": "n11",
+   "in": "b"
+  },
+  {
+   "from": "n11",
+   "out": "y",
+   "to": "n12",
+   "in": "d"
+  },
+  {
+   "from": "n11",
+   "out": "zero",
+   "to": "n13",
+   "in": "d"
+  },
+  {
+   "from": "n13",
+   "out": "q",
+   "to": "n17",
+   "in": "zero"
+  },
+  {
+   "from": "n12",
+   "out": "q",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "q",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "q",
+   "to": "n16",
+   "in": "a"
+  }
+ ]
+}

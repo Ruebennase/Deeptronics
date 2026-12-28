@@ -1,0 +1,91 @@
+{
+ "name": "a9_two_waves_one_picture",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "TWO WAVES, ONE PICTURE\nOne wave moves the light point sideways, the other up and down. Two swings against three make this figure (Jules Lissajous drew them with tuning forks and mirrors in 1857).\n\nIt turns slowly because 3.02 is not quite 3. Before digital counters, this was how two frequencies were compared: when the picture stands still, they fit exactly.\n\nTry \"hertz\" of the second wave: 2.02 is a line that opens into a circle and closes again, 4.02 an eight, 6.02 …?",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "generator",
+   "label": "sideways",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "hertz": 2,
+    "volts": 1
+   }
+  },
+  {
+   "id": "n3",
+   "type": "generator",
+   "label": "up and down",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "hertz": 3.02,
+    "volts": 1
+   }
+  },
+  {
+   "id": "n4",
+   "type": "xyscope",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "glow": 1
+   }
+  },
+  {
+   "id": "n5",
+   "type": "ground",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n6",
+   "type": "junction",
+   "x": -120,
+   "y": 420,
+   "settings": {
+    "bits": "1"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n4",
+   "in": "X"
+  },
+  {
+   "from": "n3",
+   "out": "+",
+   "to": "n4",
+   "in": "Y"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n5",
+   "in": "0V"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n2",
+   "in": "-"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n3",
+   "in": "-"
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+{
+ "name": "Watch motor driver",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n34",
+   "type": "cluster",
+   "label": "Watch motor driver",
+   "note": "Turns every second into a pulse of 8 thousandths of a second, one way and then the other. A flip-flop halves 1 Hz: high for a second, low for a second. A second one follows it one beat of 128 Hz later. While they differ, there is a pulse.",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n35",
+   "type": "tff",
+   "label": "which way",
+   "parent": "n34",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n36",
+   "type": "dff",
+   "label": "a moment later",
+   "parent": "n34",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n37",
+   "type": "not",
+   "parent": "n34",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n38",
+   "type": "not",
+   "parent": "n34",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n39",
+   "type": "and",
+   "parent": "n34",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n40",
+   "type": "and",
+   "parent": "n34",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n41",
+   "type": "cin",
+   "label": "1 Hz",
+   "parent": "n34",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n42",
+   "type": "cin",
+   "label": "128 Hz",
+   "parent": "n34",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n43",
+   "type": "cout",
+   "label": "one way",
+   "parent": "n34",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n44",
+   "type": "cout",
+   "label": "the other",
+   "parent": "n34",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n41",
+   "out": "out",
+   "to": "n35",
+   "in": "clk"
+  },
+  {
+   "from": "n42",
+   "out": "out",
+   "to": "n36",
+   "in": "clk"
+  },
+  {
+   "from": "n35",
+   "out": "q",
+   "to": "n36",
+   "in": "d"
+  },
+  {
+   "from": "n35",
+   "out": "q",
+   "to": "n39",
+   "in": "a"
+  },
+  {
+   "from": "n35",
+   "out": "q",
+   "to": "n37",
+   "in": "a"
+  },
+  {
+   "from": "n36",
+   "out": "q",
+   "to": "n38",
+   "in": "a"
+  },
+  {
+   "from": "n36",
+   "out": "q",
+   "to": "n40",
+   "in": "a"
+  },
+  {
+   "from": "n38",
+   "out": "y",
+   "to": "n39",
+   "in": "b"
+  },
+  {
+   "from": "n37",
+   "out": "y",
+   "to": "n40",
+   "in": "b"
+  },
+  {
+   "from": "n39",
+   "out": "y",
+   "to": "n43",
+   "in": "in"
+  },
+  {
+   "from": "n40",
+   "out": "y",
+   "to": "n44",
+   "in": "in"
+  }
+ ]
+}

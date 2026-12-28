@@ -1,0 +1,319 @@
+{
+ "name": "e5_computer_6502_video",
+ "sim": {
+  "speed": 1,
+  "vdd": 5
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "A COMPUTER WITH A PICTURE\nThe 6502 again, now with video RAM: the screen is a memory. The program writes a number, and a pixel has that colour. All home computers and game consoles made their pictures this way.\n\nClick the screen. The arrows move the pen, space rubs out, Enter starts again. The ball bounces off whatever you draw.\n\nTHE MAP (the decoder looks at the two highest address bits)\n$0000-$0FFF  RAM, 4 KB ($0100-$01FF: the stack)\n$4000-$4FFF  the screen: $4000 + 64 * y + x, one byte per pixel, colours 0 to 15\n$8000        the game pad, one bit per key: 0 W, 1 S, 2 up, 3 down, 4 left, 5 right, 6 space, 7 Enter\n$F000-$FFFF  ROM, 4 KB: the program\n\n60 times a second \"frame\" interrupts the processor (NMI, address at $FFFA). That is the beat of the game: about 8000 clock cycles for each picture.\n\n\"Edit contents\" on the ROM shows the program. It has all that a game of Pong needs: a ball, a frame, keys. Ask the tutor to write one!",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "clock",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "hertz": 500000
+   }
+  },
+  {
+   "id": "n3",
+   "type": "key",
+   "label": "reset",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n4",
+   "type": "cpu6502",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n5",
+   "type": "split",
+   "label": "address",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "16",
+    "each": "4"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "split",
+   "label": "highest bits",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "4",
+    "each": "2"
+   }
+  },
+  {
+   "id": "n7",
+   "type": "join",
+   "label": "low 12 bits",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "12",
+    "each": "4"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "decoder",
+   "label": "who answers?",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "2"
+   }
+  },
+  {
+   "id": "n9",
+   "type": "rom",
+   "label": "program",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "addr": "12",
+    "bits": "8",
+    "language": "6502",
+    "text": "; A ball bounces off everything that isn't black. You draw the walls.\n; Click the screen: arrows move the pen, space rubs out, Enter starts again.\nSCREEN = $4000        ; 64 x 64 bytes: SCREEN + 64*y + x is the pixel (x, y)\nPAD    = $8000        ; the keys held, one bit each:\nUP     = %00000100\nDOWN   = %00001000\nLEFT   = %00010000\nRIGHT  = %00100000\nRUB    = %01000000\nAGAIN  = %10000000\n\nBLACK  = 0            ; some of the 16 colours\nWHITE  = 1\nGREEN  = 5\nYELLOW = 7\nBLUE   = 14\n\nbeat = $10            ; counts the frames, 60 a second\nptr  = $11            ; (and $12) the address of a row on the screen\nbx   = $13            ; the ball\nby   = $14\ndx   = $15            ; its direction: 1 or $FF (that is -1)\ndy   = $16\npx   = $17            ; the pen\npy   = $18\nkeys = $19\n\nstart:  LDX #$FF\n        TXS           ; the stack\n\n; ---- an empty screen with a frame\n        LDA #0\n        STA ptr\n        LDA #\u003eSCREEN\n        STA ptr+1\n        LDX #16       ; 16 pages of 256 bytes\n        LDY #0\n        LDA #BLACK\nclear:  STA (ptr),Y\n        INY\n        BNE clear\n        INC ptr+1\n        DEX\n        BNE clear\n\n        LDX #63\ntop:    LDA #BLUE\n        STA SCREEN,X\n        STA SCREEN+$FC0,X\n        DEX\n        BPL top\n        LDA #62\n        STA by\nsides:  LDX #0\n        LDY by\n        LDA #BLUE\n        JSR plot\n        LDX #63\n        LDY by\n        LDA #BLUE\n        JSR plot\n        DEC by\n        BNE sides\n\n        LDA #20\n        STA bx\n        LDA #33\n        STA by\n        LDA #1\n        STA dx\n        STA dy\n        LDA #32\n        STA px\n        LDA #50\n        STA py\n\n; ---- once per frame\ngame:   LDA beat\nwait:   CMP beat      ; tick (below) changes it\n        BEQ wait\n        LDA PAD\n        STA keys\n        BMI start     ; the highest bit is Enter\n        JSR ball\n        JSR pen\n        JMP game\n\n; ---- the ball: rub it out, move it, draw it\nball:   LDX bx\n        LDY by\n        LDA #BLACK\n        JSR plot\n        LDA bx        ; sideways\n        CLC\n        ADC dx\n        TAX\n        LDY by\n        JSR peek\n        BNE turnx\n        STX bx        ; free: go there\n        JMP updown\nturnx:  LDA dx\n        EOR #$FE      ; 1 becomes $FF, $FF becomes 1\n        STA dx\nupdown: LDA by\n        CLC\n        ADC dy\n        TAY\n        LDX bx\n        JSR peek\n        BNE turny\n        LDA by\n        CLC\n        ADC dy\n        STA by\n        JMP show\nturny:  LDA dy\n        EOR #$FE\n        STA dy\nshow:   LDX bx\n        LDY by\n        LDA #YELLOW\n        JMP plot\n\n; ---- the pen: white, and leaves green behind it\npen:    LDA beat      ; it moves in every second frame\n        LSR\n        BCS dot\n        LDA keys\n        AND #UP+DOWN+LEFT+RIGHT\n        BEQ dot       ; no arrow is held\n        LDX px\n        LDY py\n        LDA keys\n        AND #RUB\n        BEQ paint\n        LDA #BLACK\n        BEQ trail     ; (always: BLACK is 0)\npaint:  LDA #GREEN\ntrail:  JSR plot\n        LDX px\n        LDY py\n        LDA keys\n        AND #UP\n        BEQ no1\n        CPY #1\n        BEQ no1\n        DEY\nno1:    LDA keys\n        AND #DOWN\n        BEQ no2\n        CPY #62\n        BEQ no2\n        INY\nno2:    LDA keys\n        AND #LEFT\n        BEQ no3\n        CPX #1\n        BEQ no3\n        DEX\nno3:    LDA keys\n        AND #RIGHT\n        BEQ no4\n        CPX #62\n        BEQ no4\n        INX\nno4:    STX px\n        STY py\ndot:    LDX px\n        LDY py\n        LDA #WHITE    ; (goes on into plot)\n\n; plot: gives the pixel at (X, Y) the colour in A\nplot:   PHA\n        JSR row\n        PLA\n        STA (ptr),Y\n        RTS\n\n; peek: the colour at (X, Y) into A\npeek:   JSR row\n        LDA (ptr),Y\n        RTS\n\n; row: ptr = SCREEN + 64 * Y, then Y = X\nrow:    TYA\n        LSR\n        LSR\n        CLC\n        ADC #\u003eSCREEN\n        STA ptr+1\n        TYA\n        ASL\n        ASL\n        ASL\n        ASL\n        ASL\n        ASL\n        STA ptr\n        TXA\n        TAY\n        RTS\n\n; tick: the screen calls this 60 times a second (its \"frame\" is wired to NMI)\ntick:   INC beat\n        RTI\n\n        .org $FFFA\n        .word tick    ; where NMI goes\n"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "ram",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "addr": "12",
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n11",
+   "type": "video",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "side": "64"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "gamepad",
+   "x": 0,
+   "y": 1440
+  },
+  {
+   "id": "n13",
+   "type": "and",
+   "note": "The pad speaks only when the processor reads.",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n14",
+   "type": "tristate",
+   "label": "pad to bus",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n15",
+   "type": "junction",
+   "x": 260,
+   "y": 780,
+   "settings": {
+    "bits": "8"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n4",
+   "in": "clk"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n10",
+   "in": "clk"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n11",
+   "in": "clk"
+  },
+  {
+   "from": "n3",
+   "out": "y",
+   "to": "n4",
+   "in": "reset"
+  },
+  {
+   "from": "n11",
+   "out": "frame",
+   "to": "n4",
+   "in": "nmi"
+  },
+  {
+   "from": "n4",
+   "out": "addr",
+   "to": "n5",
+   "in": "bus"
+  },
+  {
+   "from": "n5",
+   "out": "15..12",
+   "to": "n6",
+   "in": "bus"
+  },
+  {
+   "from": "n6",
+   "out": "3..2",
+   "to": "n8",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "3..0",
+   "to": "n7",
+   "in": "3..0"
+  },
+  {
+   "from": "n5",
+   "out": "7..4",
+   "to": "n7",
+   "in": "7..4"
+  },
+  {
+   "from": "n5",
+   "out": "11..8",
+   "to": "n7",
+   "in": "11..8"
+  },
+  {
+   "from": "n7",
+   "out": "bus",
+   "to": "n9",
+   "in": "addr"
+  },
+  {
+   "from": "n7",
+   "out": "bus",
+   "to": "n10",
+   "in": "addr"
+  },
+  {
+   "from": "n7",
+   "out": "bus",
+   "to": "n11",
+   "in": "addr"
+  },
+  {
+   "from": "n4",
+   "out": "rw",
+   "to": "n10",
+   "in": "rw"
+  },
+  {
+   "from": "n4",
+   "out": "rw",
+   "to": "n11",
+   "in": "rw"
+  },
+  {
+   "from": "n4",
+   "out": "rw",
+   "to": "n13",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "y0",
+   "to": "n10",
+   "in": "cs"
+  },
+  {
+   "from": "n8",
+   "out": "y1",
+   "to": "n11",
+   "in": "cs"
+  },
+  {
+   "from": "n8",
+   "out": "y2",
+   "to": "n13",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "y3",
+   "to": "n9",
+   "in": "cs"
+  },
+  {
+   "from": "n13",
+   "out": "y",
+   "to": "n14",
+   "in": "en"
+  },
+  {
+   "from": "n12",
+   "out": "y",
+   "to": "n14",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "d",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "d",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "d",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n11",
+   "out": "d",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n14",
+   "out": "y",
+   "to": "n15",
+   "in": "a"
+  }
+ ]
+}

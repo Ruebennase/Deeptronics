@@ -1,0 +1,573 @@
+:root {
+  --bg: #0f151b;
+  --grid: #1b242d;
+  --panel: #172029;
+  --node: #1d2832;
+  --node-hi: #2a3945;
+  --line: #33434f;
+  --field: #111a21;
+  --text: #dfe7ec;
+  --dim: #8799a6;
+  --ink: #cfdbe2;     /* symbols */
+  --warm: #ffa53a;    /* plus volts, things that are on */
+  --bus: #62d6c4;     /* buses and numbers */
+  --select: #ffffff;
+  --error: #ff6666;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overflow: clip; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 13px/1.3 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  display: flex; flex-direction: column;
+  /* Safari understands only the prefixed form: without it every label
+     on the canvas gets selected while dragging. */
+  -webkit-user-select: none; user-select: none;
+  -webkit-user-drag: none;
+}
+/* Fields you type into stay selectable. */
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
+
+header {
+  display: flex; align-items: center; gap: 18px;
+  padding: 6px 12px; background: var(--panel); border-bottom: 1px solid #000;
+}
+header .logo { font-weight: 700; letter-spacing: .5px; }
+header .group { display: flex; align-items: center; gap: 6px; }
+/* One line, always: the buttons never wrap, the status texts (patch name,
+   engine figures) are cut short instead. (A header that grew a line when
+   its texts got longer made the canvas jump.) */
+header { white-space: nowrap; min-width: 0; overflow: hidden; }
+header button { white-space: nowrap; flex: none; }
+header > * { flex-shrink: 0; }
+header > .right { flex-shrink: 1; min-width: 0; overflow: hidden; } /* (the engine figures give way) */
+#engine { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#patchName { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+#patchList { max-width: 200px; }
+/* A browse window: a saved patch shown read-only (see BROWSE in app.js).
+   A clear frame and banner; nothing live, no controls that edit. */
+body.browse header { background: #4a3510; }
+body.browse #patchName { color: #ffc861; font-weight: 600; }
+body.browse #canvas { outline: 3px solid #e0a030; outline-offset: -3px; }
+body.browse header .sim, body.browse #ai, body.browse #aiBtn { display: none !important; }
+body.browse .node input, body.browse .node select, body.browse .node textarea, body.browse .node button { pointer-events: none; }
+body.browse #liveBtn { background: #e0a030; color: #000; font-weight: 600; }
+header .right { margin-left: auto; }
+.dim { color: var(--dim); }
+button, select, input {
+  font: inherit; color: var(--text); background: var(--node);
+  border: 1px solid var(--line); border-radius: 4px; padding: 2px 7px;
+}
+button:hover { background: var(--node-hi); }
+.bar { display: inline-block; width: 90px; height: 8px; background: #111; border-radius: 2px; overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3fb950 70%, #e3b341 88%, #f85149); }
+.clip { color: #000; background: var(--error); border-radius: 3px; padding: 0 4px; font-weight: 700; font-size: 11px; visibility: hidden; }
+.conn { color: var(--error); }
+.conn.ok { color: #3fb950; }
+
+#main { flex: 1; display: flex; min-height: 0; }
+#canvas {
+  /* clip, not hidden: a hidden overflow can still be scrolled, and the
+     browser does so to show an element that gets focus (the finder's
+     box near the edge), which shifts the whole canvas off its maths. */
+  flex: 1; position: relative; overflow: hidden; overflow: clip; cursor: grab;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, #2b3843 1.2px, transparent 1.6px);
+}
+#canvas.panning { cursor: grabbing; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#wires { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+#wires path { fill: none; stroke-width: 2.5; }
+#wires path.hit { stroke: transparent; stroke-width: 12; cursor: pointer; pointer-events: stroke; }
+#wires path.selected { stroke: var(--select); }
+#wires circle.junction { stroke: none; pointer-events: none; }
+/* No route yet (dragging, or before the layout): straight and dimmed. */
+.wire.temp { opacity: 0.4; }
+/* Wire focus: the hovered or selected wire on top and bright, others dimmed */
+#wires g.wire path:not(.hit) { transition: opacity 0.12s, stroke-width 0.12s; }
+#wires.focus g.wire:not(.hover):not(.selected) path:not(.hit),
+#wires.focus circle.junction { opacity: 0.3; }
+#wires g.wire.hover path:not(.hit) { stroke-width: 3.5; filter: drop-shadow(0 0 3px currentColor); }
+#wires g.wire.selected path:not(.hit) { stroke-width: 3.5; }
+.port.lit .dot { box-shadow: 0 0 0 3px var(--select); }
+#wires path.temp { stroke: var(--select); stroke-dasharray: 4 4; }
+
+.node {
+  position: absolute; min-width: 140px;
+  background: var(--node); border: 1px solid #000; border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / var(--shade)); cursor: default;
+}
+/* Repaint after zooming (repaintSoon): the shadow's darkness changes by
+   an invisible 0.001, so every card is painted again. */
+#world { --shade: 0.533; }
+#world.rp { --shade: 0.534; }
+/* A miniature's contents are a layer of their own (scaled by their own
+   transform): a browser keeps that as a picture at the size it had when
+   that transform last changed, so zooming in left it blurred. An
+   invisible shift of it after zooming has it drawn again, sharp: set by
+   repaintSoon, 0.001 px on screen whatever the zoom (a fixed 0.01 px in
+   the group's own units grew with the zoom: 100 px at 10 000×). */
+.node.selected { outline: 2px solid var(--select); }
+/* Every height in a card is fixed: the card's size is worked out from
+   its data (nodeSize in app.js) and must match what is drawn here. */
+.node .title {
+  height: 25px; padding: 4px 8px; background: var(--node-hi); border-radius: 6px 6px 0 0;
+  font-weight: 600; cursor: move; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.node .title .type { color: var(--dim); font-weight: 400; margin-left: 4px; }
+/* A port switched off: red and glowing, so it can't be missed; its wires
+   stay, thin, dashed and faint (they carry nothing). */
+.port.off .dot { background: #ff2a2a; border-color: #5a0000; box-shadow: 0 0 6px 3px #ff2a2acc; animation: portoff 1.6s ease-in-out infinite; }
+.port.off > .name { color: #ff6a6a; }
+@keyframes portoff { 50% { box-shadow: 0 0 11px 5px #ff2a2a88; } }
+#wires g.wire.off path:not(.hit), .miniwires g.wire.off path:not(.hit) { opacity: 0.3; stroke-dasharray: 3 5; }
+.port .dot:hover, .port .dot.target { box-shadow: 0 0 0 3px #fff6; }
+/* A dead wire (in the patch, but a port it named is gone): a short red
+   dashed stub off the end that's still there, ✕ at its tip; click it to
+   delete. Outside the card, so it changes no size or layout. */
+.deadstub { position: absolute; top: 4px; width: 26px; height: 10px; cursor: pointer; z-index: 3;
+  background: linear-gradient(90deg, #ff4a4a 50%, transparent 0) 0 50% / 6px 2px repeat-x; }
+.port.in > .deadstub { right: 100%; margin-right: 6px; } /* (from the dot, which sticks out 6 px) */
+.port.out > .deadstub { left: 100%; margin-left: 6px; }
+.deadstub::after { content: '✕'; position: absolute; top: -4px; font-size: 11px; line-height: 1; color: #ff5a5a; font-weight: bold; }
+.port.in > .deadstub::after { left: -9px; }
+.port.out > .deadstub::after { right: -9px; }
+.deadstub:hover { filter: brightness(1.4) drop-shadow(0 0 3px #ff2a2a); }
+.deadstub[data-n]::before { content: attr(data-n); position: absolute; top: -12px; left: 8px; font-size: 9px; color: #ff8a8a; }
+.deadbadge { position: absolute; top: -9px; right: 8px; font-size: 10px; padding: 0 5px; border-radius: 7px; background: #5a0000; color: #ffb0b0; border: 1px solid #ff4a4a; cursor: pointer; z-index: 3; }
+.cmnote.why { max-width: 300px; white-space: normal; color: #ffb0b0; }
+.node .body { padding: 4px 8px 8px; position: relative; overflow: hidden; overflow: clip; }
+.node[data-type="cluster"] > .body { overflow: visible; }
+.node .body:empty { display: none; }
+#finder {
+  position: absolute; z-index: 10; width: 280px;
+  background: var(--panel); border: 1px solid #000; border-radius: 6px; box-shadow: 0 4px 16px #000a;
+}
+#finder input { width: 100%; border: 0; border-bottom: 1px solid #000; border-radius: 6px 6px 0 0; padding: 6px 8px; background: var(--node); }
+#finderList { max-height: 300px; overflow-y: auto; }
+#finderList div { padding: 4px 8px; cursor: pointer; }
+#finderList div.active, #finderList div:hover { background: var(--node-hi); }
+#finderList .cat { color: var(--dim); font-size: 11px; float: right; }
+#finderList .doc { color: var(--dim); font-size: 11px; }
+
+#toast {
+  position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+  background: #5a1d1d; color: #fff; padding: 6px 12px; border-radius: 4px; max-width: 70%;
+}
+/* Tooltips: short on hover, full with Shift (see app.js) */
+#tip {
+  position: fixed; z-index: 1000; max-width: 340px; pointer-events: none;
+  background: #0f1116; color: var(--text); border: 1px solid #454b58; border-radius: 6px;
+  padding: 6px 9px; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 16px #0008;
+  -webkit-user-select: none; user-select: none;
+}
+#tip[hidden] { display: none; }
+#tip.long { max-width: 440px; max-height: 75vh; overflow: hidden; padding: 8px 11px; }
+#tip .tt { font-weight: 700; margin-bottom: 2px; }
+#tip.long .ts { font-weight: 600; margin-bottom: 4px; }
+#tip p { margin: 5px 0 0; }
+#tip ul { margin: 4px 0 0; padding-left: 18px; }
+#tip .tf { color: var(--dim); font-size: 11px; margin-top: 5px; }
+#tip code { background: #23262e; padding: 0 3px; border-radius: 3px; }
+
+/* AI copilot panel */
+#ai { width: 400px; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid #000; -webkit-user-select: text; user-select: text; }
+#ai[hidden] { display: none; }
+.aihead { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid #000; }
+#aiModel { flex: 1; min-width: 0; }
+#aiLog { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.aimsg { padding: 6px 9px; border-radius: 6px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aimsg.user { background: #2f4a6b; align-self: flex-end; max-width: 90%; }
+.aimsg.assistant { background: var(--node); }
+.aimsg.error { background: #5a1d1d; }
+.aimsg.info { color: var(--dim); font-size: 12px; white-space: normal; }
+.aimsg code { background: #1b1e25; padding: 0 3px; border-radius: 3px; }
+.aitool { font-size: 11px; color: var(--dim); padding: 0 4px; }
+.aitool.bad { color: var(--error); }
+#aiAbout { padding: 5px 10px 0; font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #000; }
+#aiAbout b { color: var(--text); font-weight: 600; }
+#aiLog button { align-self: flex-start; text-align: left; }
+.node.pointed { outline: 4px solid var(--warm) !important; outline-offset: 4px; box-shadow: 0 0 30px 8px var(--warm); animation: pointed 1s ease-in-out infinite; }
+@keyframes pointed { 50% { box-shadow: 0 0 8px 2px var(--warm); outline-offset: 8px; } }
+.aiinput { display: flex; gap: 6px; padding: 8px; padding-top: 5px; }
+#aiText { flex: 1; resize: none; font: inherit; color: var(--text); background: var(--node); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; }
+#aiBtn.on { background: #4a3d1c; border-color: #d0a040; }
+.aithinking { color: var(--dim); font-size: 12px; animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity: .4; } }
+footer { padding: 3px 12px; font-size: 11px; color: var(--dim); background: var(--panel); border-top: 1px solid #000; }
+
+
+/* Clusters: the path bar, the selection box, cluster and port nodes */
+#crumbs { position: absolute; left: 10px; top: 8px; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--dim); z-index: 5; }
+#crumbs .groupbtn { margin-left: 0; }
+#band { position: absolute; border: 1px dashed var(--select); background: #ffffff10; pointer-events: none; }
+.node[data-type="cluster"] { border: 1px solid #000; box-shadow: 0 0 0 3px var(--node), 0 0 0 4px rgb(0 0 0 / calc(var(--shade) * 1.25)); }
+.node[data-type="cluster"] .title { background: #26404a; }
+.node[data-type="cin"] .title, .node[data-type="cout"] .title { background: #26343f; }
+/* A cluster card's miniature: its contents scaled to fit (a frame of its
+   own, see layoutFrames in app.js). Not clickable yet. */
+.mini { position: relative; overflow: hidden; overflow: clip; margin-bottom: 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.25); }
+.mini.open { background: rgba(0, 0, 0, 0.12); outline: 1px dashed #ffffff22; outline-offset: -1px; }
+.foldbtn { display: inline-block; width: 18px; height: 16px; margin: 0 5px 0 -3px; vertical-align: -3px; cursor: pointer; border-radius: 3px; }
+.foldbtn svg { width: 18px; height: 16px; display: block; transition: transform 150ms ease; }
+.foldbtn path { fill: none; stroke: var(--dim); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.foldbtn:hover path { stroke: var(--text); }
+.foldbtn.open svg { transform: rotate(90deg); }
+/* A group's menu button: at the title's right end, on hover or selected. */
+.node[data-type="cluster"] > .title { position: relative; padding-right: 26px; }
+.cmenu { position: absolute; right: 4px; top: 3px; width: 18px; height: 18px; line-height: 16px; text-align: center; border-radius: 3px;
+  color: var(--dim); font-weight: 400; cursor: pointer; visibility: hidden; }
+.node:hover > .title > .cmenu, .node.selected > .title > .cmenu { visibility: visible; }
+.cmenu:hover { color: var(--text); background: #ffffff14; }
+#cmenu { position: fixed; z-index: 50; min-width: 180px; padding: 4px 0; background: var(--node); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 6px 20px #0008; font-size: 13px; }
+.cmitem { display: flex; justify-content: space-between; gap: 16px; padding: 4px 12px; cursor: pointer; }
+.cmitem:hover { background: var(--node-hi); }
+.cmnote { padding: 4px 12px 2px; font-size: 11px; border-top: 1px solid #ffffff12; margin-top: 4px; }
+/* A cluster's implicit ports (wires crossing its edge): dots on the
+   card's edges, placed from app.js; hidden while unfolded (the wire
+   just crosses the border there). */
+.iports { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 1; }
+.port.implicit { position: absolute; top: 0; height: 18px; pointer-events: none; } /* only its dot: the rest of the row lies over the box's contents */
+.port.implicit .dot { pointer-events: auto; }
+.port.implicit.in { left: 0; }
+.port.implicit.out { right: 0; }
+.port.implicit .dot { cursor: crosshair; } /* (draws a wire, as a card's dot) */
+/* (unfolded too, every edge row keeps its dot, on the border where its
+   wires cross: square loose ones as well, so their menu can fix them) */
+/* A declared port on the edge: its name (and an unwired input's value)
+   between its dot and the box; a fixed one drags up or down by its name
+   or grip, its right-click menu lets it go again. */
+.port.implicit.named .name { font-size: 11px; color: var(--text); pointer-events: auto; cursor: ns-resize; }
+.port.implicit.named:not(.pinned) .name { cursor: default; } /* (a loose port doesn't move: its menu fixes it) */
+.port.implicit.in.named { left: 0; gap: 4px; }
+.port.implicit .val { pointer-events: auto; }
+/* A group's edge dot: loose (the layout places it) square; fixed in its
+   place (dragged there, or from the library) round, as a card's ports. */
+.port.implicit .dot { border-radius: 2px; }
+.port.implicit.pinned .dot { border-radius: 50%; }
+/* An opaque group: a wire running straight to a node inside gets a row
+   too, named after the port it reaches, dim. */
+.port.straight .name { color: var(--dim, #8b93a1); font-style: italic; }
+.mini { overflow: visible !important; }
+.miniframe { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.miniwires { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+.miniwires path { fill: none; stroke-width: 2.5; }
+.miniwires circle.junction { stroke: none; pointer-events: none; }
+.cportw { display: flex; gap: 6px; align-items: center; font-size: 11px; }
+
+
+/* Shown when a device change muted the output */
+#muted { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: #7a1d16; color: #fff; font-size: 13px; }
+#muted[hidden] { display: none; }
+#callmode { padding: 6px 12px; background: #5a4a12; color: #fff; font-size: 13px; }
+#callmode[hidden] { display: none; }
+#muted button { background: #fff; color: #7a1d16; border: 0; font-weight: 700; }
+
+
+/* Spoken commands */
+.aibtns { display: flex; flex-direction: column; gap: 4px; }
+#aiMic { touch-action: none; -webkit-user-select: none; user-select: none; white-space: nowrap; }
+#aiMic.on { background: #b23a3a; border-color: #e05555; color: #fff; }
+#aiMic.busy { opacity: 0.7; }
+#aiAuto { font-size: 11px; padding: 2px 4px; }
+#aiAuto.on { background: var(--warm); color: #000; }
+
+
+/* Level of detail (app.js DETAIL): too small to read, a node is a plain
+   box in its colours (its dots stay where they are, hidden, so wires
+   still end on them). */
+.node.lod-box * { visibility: hidden; }
+.node.lod-box > .body > * { display: none; } /* its widgets (and a group's miniature) aren't even laid out: the card's size comes from data */
+.node.lod-box > .title { visibility: visible; color: transparent; }
+/* Too small for some edits (app.js ACT): pins take no wires, fields no
+   typing (the pointer goes to the card: it can still be moved). */
+.node.nowire .dot { pointer-events: none; }
+.node.notype :is(input, textarea, select, [contenteditable]) { pointer-events: none; }
+
+/* A folded card's resize grip (bottom right of the miniature). */
+.minigrip {
+  position: absolute; right: -4px; bottom: -4px; width: 12px; height: 12px;
+  cursor: nwse-resize; pointer-events: auto; z-index: 2;
+  background: linear-gradient(135deg, transparent 50%, #ffffff55 50%, #ffffff55 62%, transparent 62%, transparent 75%, #ffffff55 75%);
+}
+.mini.open > .minigrip { display: none; }
+
+/* A live status line (app.js setLine): one line of fixed height that
+   adds nothing to the node's width (width 0, then stretched to the
+   node's), so changing text never resizes the node. */
+.line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  height: 1.4em; line-height: 1.4em; width: 0; min-width: 100%; }
+
+/* Editing inside a group (app.js updateDetail): when its contents are
+   big enough on screen, the box shows the canvas grid at their scale and
+   an accent border, fading in, and clicks go to what's inside. */
+/* (An outline around the box, not inside it: it covers nothing of the
+   miniature.) */
+.mini { transition: outline-color 150ms ease, background-color 150ms ease; }
+.mini.editable {
+  outline: 1.5px solid var(--select); outline-offset: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at calc(var(--gs, 1) * 1px) calc(var(--gs, 1) * 1px), #2b3843 calc(var(--gs, 1) * 1.2px), transparent calc(var(--gs, 1) * 1.6px));
+  cursor: grab;
+}
+.mini.editable > .miniframe { pointer-events: auto; }
+.miniwires path.hit { stroke: transparent; stroke-width: 12; fill: none; pointer-events: none; cursor: pointer; }
+.mini.editable > .miniframe > .miniwires path.hit { pointer-events: stroke; }
+.miniwires path.selected { stroke: var(--select); }
+/* Dragging cards: the group they'd go into if let go now, or the level
+   you're at when they'd leave their group. */
+.node.droptarget { outline: 3px dashed var(--select); outline-offset: 3px; }
+#canvas.dropout { box-shadow: inset 0 0 0 3px var(--select); }
+
+/* Notes: at the bottom of a card (only when it has one), or a Note
+   card's whole body. Lines come wrapped from the layout: never rewrapped. */
+.cardnote { box-sizing: border-box; padding: 5px 5px; border-top: 1px solid #ffffff14; font-size: 11px; line-height: 14px;
+  color: #c9c3a8; white-space: pre; overflow: hidden; background: #ffffff06; cursor: text; }
+.notecard { font-size: 11px; line-height: 14px; color: #e8e2c4; white-space: pre; overflow: hidden; cursor: text; }
+.notecard.empty { color: #888; font-style: italic; }
+.node[data-type="note"] { background: #3a3523; }
+#noteEdit { position: fixed; z-index: 60; box-sizing: border-box; min-height: 60px; padding: 6px 8px; font: 12px/16px system-ui, sans-serif;
+  color: #eee; background: var(--field); border: 1px solid var(--select); border-radius: 4px; resize: none; overflow: auto; outline: none;
+  box-shadow: 0 4px 18px #0008; }
+/* Every card's ⋯ (groups: in its own space): over the title's end, on hover. */
+.cmenu.over { background: var(--node); }
+.cmsep { height: 1px; background: #ffffff1a; margin: 3px 0; }
+/* A frame (app.js isFrameCard): a tinted area that keeps nodes together
+   for the eye. Its title bar in its tint, a light wash of it behind the
+   nodes, no double border, no editing cue (it is always editable where
+   its level is). Sizes stay the group's (nodeSize). */
+.node.framecard { background: color-mix(in srgb, var(--tint) 10%, var(--bg)); border-color: color-mix(in srgb, var(--tint) 55%, #000);
+  box-shadow: 0 2px 8px rgb(0 0 0 / var(--shade)); }
+.node.framecard > .title { background: color-mix(in srgb, var(--tint) 45%, #2a2d35); }
+.node.framecard > .body > .mini, .node.framecard > .body > .mini.open { background: none; outline: none; }
+.node.framecard > .body > .mini.editable { background-image: none; outline: none; cursor: default; }
+#cmenu .tints { display: flex; gap: 6px; padding: 6px 12px; }
+#cmenu .tint { width: 16px; height: 16px; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px #0006; }
+#cmenu .tint.on { outline: 2px solid var(--text); outline-offset: 1px; }
+/* A wire waiting for its other end (click, then click). */
+#canvas.wiring, #canvas.wiring * { cursor: crosshair; }
+/* Connect to…: a search over the ports a wire could reach. */
+#connectTo { position: fixed; z-index: 55; width: 320px; background: var(--node); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 6px 20px #0008; font-size: 13px; }
+#connectTo input { width: 100%; box-sizing: border-box; padding: 6px 8px; background: var(--field); color: var(--text); border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 6px 6px 0 0; outline: none; font-size: 13px; }
+#connectTo .ctlist { max-height: 280px; overflow: auto; padding: 3px 0; }
+#connectTo .ctitem { padding: 3px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid transparent; }
+#connectTo .ctitem.active, #connectTo .ctitem:hover { background: var(--node-hi); }
+#connectTo .ctnone { padding: 4px 10px; }
+/* A fixed edge row, named or not: the same grip beside its dot while
+   hovered, to move the port (the dot itself draws wires). Outside the card, beyond
+   the dot (inside it would cover the contents' own ports), touching it
+   so the pointer can cross over; it takes the pointer only while shown. */
+.port.implicit .grip { position: absolute; top: 50%; transform: translateY(-50%); box-sizing: border-box; width: 16px; height: 20px; text-align: center;
+  font-size: 13px; line-height: 18px; color: var(--text); background: var(--node-hi); border: 1px solid #5a6170; border-radius: 4px;
+  cursor: ns-resize; pointer-events: none; opacity: 0; transition: opacity 0.12s; }
+.port.implicit.in .grip { left: -21px; }
+.port.implicit.out .grip { right: -21px; }
+.port.implicit:hover .grip, .port.implicit .grip:hover { opacity: 1; pointer-events: auto; }
+/* Inside a group's box, a hovered wire lights up as on the canvas. */
+.miniwires g.wire path:not(.hit) { transition: opacity 0.12s, stroke-width 0.12s; }
+.miniwires.focus g.wire:not(.hover):not(.selected) path:not(.hit), .miniwires.focus circle.junction { opacity: 0.3; }
+.miniwires g.wire.hover path:not(.hit) { stroke-width: 3.5; filter: drop-shadow(0 0 3px currentColor); }
+/* The wire being drawn: over the canvas, above every card (app.js
+   dragWireEl, in screen pixels), never in the way of the pointer. */
+#dragwire { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: 4; pointer-events: none; }
+/* (its kind's colour; drawn in screen pixels, so the same size at any
+   zoom; the dashes flow toward the pointer) */
+#dragwire .tempwire { color: var(--select); }
+#dragwire .line { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round;
+  stroke-dasharray: 10 7; animation: wireflow 0.5s linear infinite; }
+#dragwire .head { fill: currentColor; stroke: #000; stroke-width: 1.5; stroke-linejoin: round; }
+@keyframes wireflow { to { stroke-dashoffset: -17; } }
+@media (prefers-reduced-motion: reduce) { #dragwire .line { animation: none; } }
+
+/* Show on card: widgets of nodes inside, on a folded group's card below
+   its miniature (app.js facesStrip), each under its node's name. */
+.faces { display: flex; flex-direction: column; margin-top: 6px; }
+.node.opaque > .body > .faces { margin-top: 0; }
+.face { display: flex; flex-direction: column; }
+.facehead { height: 16px; line-height: 14px; font-size: 11px; color: var(--dim, #8b93a1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.facebody { position: relative; }
+
+
+/* ------------------------------------------------ parts and circuits */
+
+header { gap: 14px; }
+header .logo { font-weight: 400; letter-spacing: .3px; font-size: 14px; }
+header .logo b { color: var(--warm); }
+button.on { background: #3a3122; border-color: #7a5a24; color: #ffc982; }
+#playBtn { min-width: 78px; }
+#simTime { min-width: 76px; font-variant-numeric: tabular-nums; }
+#simSlow { color: var(--warm); font-size: 11px; }
+#simSlow.bad { color: var(--error); }
+#simSlow:empty { display: none; }
+#vddIn { width: 48px; }
+#flowBtn:not(.on), #ringsBtn:not(.on) { color: var(--dim); }
+#ringsBtn i { display: inline-block; width: 3px; height: 10px; margin-right: 2px; vertical-align: -1px; background: currentColor; }
+#ringsBtn.on i:nth-child(1) { background: #f5d327; }
+#ringsBtn.on i:nth-child(2) { background: #a65ad2; }
+#ringsBtn.on i:nth-child(3) { background: #e0372e; }
+#ringsBtn.on i:nth-child(4) { background: #c99a35; }
+
+/* A card: its title is a quiet line, the drawing is what counts. */
+.node { border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.node:not([data-type="cluster"]) > .title { background: none; font-size: 12px; font-weight: 600; color: var(--dim); text-align: center; padding: 5px 6px 0; }
+.node:not([data-type="cluster"]):not(.lod-box) > .title:hover { color: var(--text); }
+.node.lod-box > .title { background: #2a3b47 !important; }
+.node.bare { background: none; border-color: transparent; box-shadow: none; cursor: move; border-radius: 6px; }
+.node.bare:hover { border-color: var(--line); }
+.node.bare > .title { height: 0; padding: 0; overflow: visible; }
+.node.bare > .title > .cmenu { top: -9px; right: -9px; }
+.node.trouble { border-color: #b04a3a; box-shadow: 0 0 0 1px #b04a3a, 0 0 14px #c0392b55; }
+.node > .title { position: relative; }
+
+.node .ports { position: relative; }
+.port { position: absolute; display: flex; align-items: center; gap: 4px; height: 18px; white-space: nowrap; font-size: 11px; color: var(--dim); pointer-events: none; z-index: 1; }
+.port .dot, .port .name { pointer-events: auto; }
+.port.in { left: 0; }
+.port.out { right: 0; }
+.port .dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--bg); background: #93a5b1; cursor: crosshair; flex: none; }
+.port.in .dot { margin-left: -6px; }
+.port.out .dot { margin-right: -6px; }
+.port.bus .dot { background: var(--bus); border-radius: 3px; }
+.port.blank .dot { background: #5d6b75; }
+.port.noname .name { display: none; }
+.leads { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.lead { fill: none; stroke: #54626f; stroke-width: 2; }
+.lead.bus { stroke: var(--bus); stroke-width: 3.5; }
+.mid, .facemid { position: absolute; }
+.facemid { position: relative; margin: 0 auto; }
+.press { cursor: pointer; touch-action: none; }
+
+.sym { position: absolute; top: 0; overflow: visible; color: var(--ink); }
+.sym path, .sym circle, .sym rect { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sym .fill { fill: #14202a; }
+.sym.ringed .fill { fill: #dcc296; }
+.sym .rings rect { stroke: #3a2c18; stroke-width: 0.5; } /* (an edge: silver and gold are hard to see on beige) */
+.sym .ink { fill: currentColor; stroke: none; }
+.sym .thick { stroke-width: 3; }
+.sym .thin { stroke-width: 1.2; }
+.sym .hot { stroke: var(--warm); }
+.sym .lever { stroke: var(--warm); stroke-width: 2.6; }
+.sym.press:hover { filter: brightness(1.25); }
+.sym .glow { stroke: none; fill: #ffd98a; opacity: 0; filter: blur(5px); }
+.sym .bulb { fill: none; }
+.sym .waves { stroke: var(--warm); opacity: 0; }
+.chipmark { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-weight: 600; color: var(--ink); opacity: .75; white-space: nowrap; pointer-events: none; }
+.reading { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; line-height: 14px; display: flex; justify-content: center; gap: 9px; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; color: #ffc27a; }
+.reading .r1 { color: #9fd8ff; }
+
+.vals { padding: 0 6px 4px 8px; font-size: 11px; }
+.vrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 21px; white-space: nowrap; color: var(--dim); }
+.vals .val { width: 84px; height: 18px; padding: 0 5px; font-size: 11px; text-align: right; cursor: ns-resize; background: var(--field); border-color: var(--line); color: var(--text); }
+.vals .val:focus { cursor: text; border-color: var(--warm); outline: none; }
+.vals select { height: 18px; padding: 0 2px; font-size: 11px; background: var(--field); border-color: var(--line); }
+.more { height: 15px; line-height: 14px; text-align: center; color: #64767f; cursor: pointer; font-size: 10px; }
+.more:hover { color: var(--text); }
+.warn { position: absolute; left: 0; top: 100%; margin-top: 5px; width: max-content; max-width: 260px; z-index: 6; padding: 3px 7px; border-radius: 5px; background: #5a241c; border: 1px solid #b04a3a; color: #ffd9cf; font-size: 11px; line-height: 1.35; white-space: normal; }
+.warn[hidden] { display: none; }
+.node.lod-still > .warn, .node.lod-box > .warn { display: none; }
+.knob { width: 100%; height: 16px; margin: 2px 0; accent-color: var(--warm); display: block; }
+.volrow { display: flex; align-items: center; gap: 4px; }
+
+/* wires */
+#wires path, .miniwires path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+#wires g.wire, .miniwires g.wire { color: #54626f; }
+#wires path.bus, .miniwires path.bus { stroke: var(--bus); stroke-width: 4.5; }
+#wires path.hit, .miniwires path.hit { stroke: transparent; stroke-width: 12; }
+#wires path.selected, .miniwires path.selected { stroke: var(--select); }
+#wires path.flow, .miniwires path.flow { stroke: #fff6d8; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.1 13.9; pointer-events: none; opacity: .9; }
+#wires circle.junction, .miniwires circle.junction { fill: currentColor; color: #54626f; }
+#wires circle.junction.bus, .miniwires circle.junction.bus { color: var(--bus); fill: var(--bus); }
+g.wire.floating > path:not(.hit):not(.flow) { stroke-dasharray: 5 4; opacity: .75; }
+g.wire.fight { color: #ff3b3b !important; }
+g.wire.fight > path:not(.hit):not(.flow) { stroke: #ff3b3b !important; stroke-width: 4; animation: fight .5s steps(2) infinite; }
+@keyframes fight { 50% { opacity: .35; } }
+#dragwire .tempwire { color: var(--warm); }
+#connectTo .ctitem { border-left: 3px solid var(--warm); }
+#probe { position: fixed; z-index: 900; pointer-events: none; padding: 3px 9px; border-radius: 6px; background: #070b0ef0; border: 1px solid var(--line); color: #ffe3b5; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: pre; }
+#probe[hidden] { display: none; }
+
+/* displays */
+.numdisp, .meterw, .cpuw, .memw, .term, .scope, .xyscope { background: #091014; border: 1px solid #000; border-radius: 5px; box-shadow: inset 0 1px 6px #000a; }
+.numdisp { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.hexv { font: 600 19px/20px ui-monospace, Menlo, monospace; color: #ffb75e; text-shadow: 0 0 8px #ff9a2a66; }
+.decv { font-size: 10px; line-height: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.lamps { display: flex; gap: 2px; }
+.lamps i { width: 7px; height: 7px; border-radius: 50%; background: #33241a; flex: none; }
+.lamps i.nib:not(:last-child) { margin-right: 4px; }
+.lamps i.on { background: #ff9d3c; box-shadow: 0 0 5px #ff9d3c; }
+.meterw { height: 100%; text-align: center; padding-top: 6px; font-variant-numeric: tabular-nums; }
+.mbig { font-size: 20px; line-height: 23px; font-weight: 600; white-space: nowrap; }
+.mv .mbig { color: #ffc27a; } .ma .mbig { color: #9fd8ff; }
+.msub { font-size: 10px; line-height: 13px; height: 13px; color: var(--dim); white-space: nowrap; }
+svg.scope, .xyscope { display: block; }
+.scope path { fill: none; vector-effect: non-scaling-stroke; }
+.scope .grid { stroke: #17262c; stroke-width: 1; }
+.scope .zero { stroke: #35505a; stroke-width: 1; }
+.scope .trace { stroke-width: 1.4; stroke-linejoin: round; }
+.scinfo { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; font-size: 11px; line-height: 14px; margin-top: 2px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.scinfo .r2 { width: 100%; color: #ffd257; }
+.watchface .rim { fill: #a87c3a; } .watchface .dial { fill: #f4efe2; }
+.watchface .tick { stroke: #6b6452; stroke-width: 1; } .watchface .tick.big { stroke: #2a261d; stroke-width: 2.4; }
+.watchface text { font-size: 7.5px; letter-spacing: 1.2px; text-anchor: middle; fill: #5d533c; } .watchface text.q { font-size: 6px; }
+.watchface .hand { stroke: #1f1d18; stroke-linecap: round; } .watchface .hour { stroke-width: 5; } .watchface .min { stroke-width: 3.4; } .watchface .sec { stroke: #c33a2a; stroke-width: 1.4; transition: transform 90ms cubic-bezier(.3,2.2,.6,.9); }
+.watchface .hub { fill: #c33a2a; }
+.clockw { display: block; }
+.clockw path { fill: none; stroke: var(--warm); stroke-width: 2.4; }
+.clockw.off path { stroke: #5a6872; }
+.clst { text-align: center; font-size: 10px; color: var(--dim); }
+.bigbit, .bitrow b { display: grid; place-items: center; background: #1a2229; border: 1px solid #41525e; color: #7f929e; font: 600 13px ui-monospace, Menlo, monospace; border-radius: 5px; }
+.bigbit { width: 40px; height: 36px; margin: 2px auto 0; font-size: 20px; }
+.bigbit.on, .bitrow b.on { background: #ff9d3c; border-color: #ffc27a; color: #241503; box-shadow: 0 0 9px #ff9d3c77; }
+.bitrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 1px; }
+.bitrow b { width: 18px; height: 22px; font-size: 12px; }
+.numin { width: 100%; margin-top: 3px; height: 19px; font-size: 11px; text-align: center; background: var(--field); border-color: var(--line); }
+.cap { width: 38px; height: 38px; margin: 1px auto; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #e2604f, #9b2c20); border: 2px solid #4a1611; box-shadow: 0 3px 0 #4a1611; }
+.cap.on { transform: translateY(3px); box-shadow: 0 0 10px #ff6d5a; }
+.seven { background: #0b0a0a; border-radius: 6px; }
+.seven path { fill: #2a1512; } .seven path.on { fill: #ff4b33; filter: drop-shadow(0 0 3px #ff4b33aa); }
+.aluop { position: absolute; inset: 14px 0 0; text-align: center; font: 600 13px ui-monospace, Menlo, monospace; color: #ffb75e; pointer-events: none; }
+.memw { height: 100%; padding: 4px 6px; font: 11px/14px ui-monospace, Menlo, monospace; color: #7fb8ad; white-space: nowrap; overflow: hidden; overflow: clip; }
+.memw span { margin-right: 5px; } .memw .ma { color: #55666f; margin-right: 8px; }
+.memw .mr { color: #0b1a17; background: #7be0cc; } .memw .mw { color: #241503; background: #ff9d3c; }
+.progbtn { width: 100%; font-size: 11px; }
+.cpuw { height: 100%; padding: 10px; }
+.cpuop { font: 700 26px/28px ui-monospace, Menlo, monospace; color: #ffb75e; text-align: center; }
+.cpur { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 8px 0; }
+.cpur span { display: flex; justify-content: space-between; font: 600 14px ui-monospace, Menlo, monospace; } .cpur i { color: var(--dim); font-style: normal; font-weight: 400; }
+.cpur span:first-child { grid-column: 1 / 3; }
+.cpuf { display: flex; justify-content: space-between; margin: 6px 0; }
+.cpuf i { font: 600 11px/17px ui-monospace, Menlo, monospace; width: 17px; text-align: center; border-radius: 3px; background: #1a2229; color: #56666f; } .cpuf i.on { background: #ff9d3c; color: #241503; } .cpuf i.none { visibility: hidden; }
+.cpuc { text-align: center; font-size: 11px; font-variant-numeric: tabular-nums; }
+.term { width: 100%; height: 100%; margin: 0; padding: 6px 8px; font: 11.5px/13.6px ui-monospace, Menlo, monospace; color: #8dff9a; overflow: hidden; overflow: clip; outline: none; text-shadow: 0 0 6px #39ff5a55; cursor: text; }
+.video { display: block; width: 100%; height: 100%; image-rendering: pixelated; background: #000; border: 1px solid #000; border-radius: 5px; outline: none; cursor: pointer; box-sizing: border-box; }
+.video:focus, .pad:focus { border-color: #4a9d58; }
+.pad { position: relative; width: 100%; height: 100%; box-sizing: border-box; background: #091014; border: 1px solid #000; border-radius: 5px; outline: none; }
+.pad b { position: absolute; height: 22px; box-sizing: border-box; border: 1px solid #3b4a55; border-radius: 4px; background: #1b262d; color: #b9c6d0; font: 600 11px/20px system-ui, sans-serif; text-align: center; user-select: none; }
+.pad b.on { background: #ffb347; border-color: #ffd08a; color: #201400; }
+.keysw { display: flex; align-items: center; gap: 10px; padding: 0 8px; cursor: text; color: #8fa0ad; font-size: 11.5px; }
+.keysw b.keycap { position: static; min-width: 30px; height: 26px; line-height: 24px; font-size: 13px; }
+.term:focus { border-color: #4a9d58; }
+.netname { width: calc(100% - 8px); margin: 1px 4px; height: 22px; text-align: center; font-weight: 600; background: #13262b; border: 1px solid #2f6d68; color: #9be8dc; border-radius: 11px; padding: 0 4px; }
+.node[data-type="junction"] .port { z-index: 2; }
+
+#progEdit { position: fixed; z-index: 70; left: 50%; top: 9vh; transform: translateX(-50%); width: min(640px, 90vw); padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 16px 60px #000b; }
+#progEdit textarea { width: 100%; height: 60vh; margin-top: 8px; font: 13px/1.45 ui-monospace, Menlo, monospace; background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px; resize: vertical; tab-size: 2; }
+.proghead { display: flex; gap: 12px; align-items: baseline; } .progbtns { display: flex; gap: 8px; margin-top: 8px; } .primary { background: #7a4d14; border-color: #b5782a; }
+.progerr { color: var(--error); min-height: 18px; font-size: 12px; margin-top: 4px; white-space: pre-wrap; }
+#faults { position: absolute; right: 12px; top: 12px; width: 330px; max-height: 60%; overflow: auto; z-index: 8; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 30px #000a; font-size: 12px; }
+.fhead { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; } .fault { padding: 7px 10px; border-top: 1px solid #ffffff10; cursor: pointer; line-height: 1.4; } .fault:hover { background: var(--node-hi); }
+header .group[hidden] { display: none; }
+#speedSel { width: 128px; }
+#patchList { max-width: 150px; }
+button:disabled { opacity: .4; }
+header .right { flex: 1 0 auto !important; justify-content: flex-end; }
+#conn.ok { display: none; } /* (only worth saying when it isn't) */
+.node[data-type="ground"] > .title, .node[data-type="junction"] > .title { color: transparent !important; font-size: 0; }
+.node[data-type="label"] > .title { font-size: 0; }
+header .right { position: sticky; right: 0; background: var(--panel); padding-left: 8px; }
+.node[data-type=junction] .port.free .dot { opacity: 0.15; } /* (the end nothing is wired to) */
+.node[data-type=junction]:hover .port .dot { opacity: 1; }

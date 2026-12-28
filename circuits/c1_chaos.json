@@ -1,0 +1,412 @@
+{
+ "name": "c1_chaos",
+ "sim": {
+  "speed": 0.01,
+  "vdd": 5
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "CHAOS\nLeon Chua's circuit (1983), the simplest that is chaotic: it never repeats, though nothing in it is random. The coil and the capacitors swing; the two op-amps are a resistor turned round, which gives energy instead of taking it.\n\nThe picture is one capacitor's voltage against the other's. The point circles one of two centres and changes sides when nobody expects it: the \"double scroll\".\n\nTurn \"the knob\" (R) and restart: at 2.1 kΩ it comes to rest, at 1.95 kΩ it goes round in one loop, at 1.9 kΩ in loops within loops on one side, and from 1.85 kΩ down it wanders between both. Shown 100 times slower than real.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "inductor",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "henries": 0.018,
+    "ohms": 1
+   }
+  },
+  {
+   "id": "n3",
+   "type": "capacitor",
+   "label": "C2",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "farads": 1e-7
+   }
+  },
+  {
+   "id": "n4",
+   "type": "capacitor",
+   "label": "C1",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "farads": 1e-8,
+    "start": 0.1
+   }
+  },
+  {
+   "id": "n5",
+   "type": "resistor",
+   "label": "the knob",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "ohms": 1750
+   }
+  },
+  {
+   "id": "n6",
+   "type": "cluster",
+   "label": "negative resistor",
+   "note": "Push current in and the voltage falls instead of rising. Each op-amp makes one; they reach the end of their supply at different voltages, which bends the line, and without that bend there is no chaos.",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n7",
+   "type": "opamp",
+   "parent": "n6",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n8",
+   "type": "resistor",
+   "parent": "n6",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "ohms": 220
+   }
+  },
+  {
+   "id": "n9",
+   "type": "resistor",
+   "parent": "n6",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 220
+   }
+  },
+  {
+   "id": "n10",
+   "type": "resistor",
+   "parent": "n6",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 2200
+   }
+  },
+  {
+   "id": "n11",
+   "type": "junction",
+   "parent": "n6",
+   "x": 260,
+   "y": 180,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "junction",
+   "parent": "n6",
+   "x": -120,
+   "y": 420,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "ground",
+   "parent": "n6",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n14",
+   "type": "opamp",
+   "parent": "n6",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n15",
+   "type": "resistor",
+   "parent": "n6",
+   "x": 0,
+   "y": 840,
+   "params": {
+    "ohms": 22000
+   }
+  },
+  {
+   "id": "n16",
+   "type": "resistor",
+   "parent": "n6",
+   "x": 0,
+   "y": 960,
+   "params": {
+    "ohms": 22000
+   }
+  },
+  {
+   "id": "n17",
+   "type": "resistor",
+   "parent": "n6",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "ohms": 3300
+   }
+  },
+  {
+   "id": "n18",
+   "type": "junction",
+   "parent": "n6",
+   "x": 260,
+   "y": 780,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n19",
+   "type": "junction",
+   "parent": "n6",
+   "x": -120,
+   "y": 1020,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n20",
+   "type": "ground",
+   "parent": "n6",
+   "x": 0,
+   "y": 1200
+  },
+  {
+   "id": "n21",
+   "type": "cin",
+   "label": "in",
+   "parent": "n6",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n22",
+   "type": "xyscope",
+   "label": "double scroll",
+   "x": 0,
+   "y": 840,
+   "params": {
+    "glow": 0.05
+   }
+  },
+  {
+   "id": "n23",
+   "type": "junction",
+   "x": -120,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n24",
+   "type": "ground",
+   "x": 0,
+   "y": 960
+  },
+  {
+   "id": "n25",
+   "type": "ground",
+   "x": 0,
+   "y": 1080
+  },
+  {
+   "id": "n26",
+   "type": "ground",
+   "x": 0,
+   "y": 1200
+  }
+ ],
+ "wires": [
+  {
+   "from": "n7",
+   "out": "out",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "b",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "b",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "b",
+   "to": "n9",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "b",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "b",
+   "to": "n7",
+   "in": "-"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n13",
+   "in": "0V"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n18",
+   "in": "a"
+  },
+  {
+   "from": "n15",
+   "out": "b",
+   "to": "n18",
+   "in": "a"
+  },
+  {
+   "from": "n16",
+   "out": "b",
+   "to": "n18",
+   "in": "a"
+  },
+  {
+   "from": "n19",
+   "out": "b",
+   "to": "n16",
+   "in": "a"
+  },
+  {
+   "from": "n19",
+   "out": "b",
+   "to": "n17",
+   "in": "a"
+  },
+  {
+   "from": "n19",
+   "out": "b",
+   "to": "n14",
+   "in": "-"
+  },
+  {
+   "from": "n17",
+   "out": "b",
+   "to": "n20",
+   "in": "0V"
+  },
+  {
+   "from": "n21",
+   "out": "out",
+   "to": "n7",
+   "in": "+"
+  },
+  {
+   "from": "n21",
+   "out": "out",
+   "to": "n8",
+   "in": "a"
+  },
+  {
+   "from": "n21",
+   "out": "out",
+   "to": "n14",
+   "in": "+"
+  },
+  {
+   "from": "n21",
+   "out": "out",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n23",
+   "out": "b",
+   "to": "n2",
+   "in": "a"
+  },
+  {
+   "from": "n23",
+   "out": "b",
+   "to": "n3",
+   "in": "a"
+  },
+  {
+   "from": "n23",
+   "out": "b",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n23",
+   "out": "b",
+   "to": "n22",
+   "in": "Y"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n6",
+   "in": "in"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n22",
+   "in": "X"
+  },
+  {
+   "from": "n2",
+   "out": "b",
+   "to": "n24",
+   "in": "0V"
+  },
+  {
+   "from": "n3",
+   "out": "b",
+   "to": "n25",
+   "in": "0V"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n26",
+   "in": "0V"
+  }
+ ]
+}

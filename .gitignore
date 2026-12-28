@@ -1,0 +1,5 @@
+/deeptronics
+.DS_Store
+# the program's own copy of what is open now, and files half written
+_autosave.json
+*.tmp

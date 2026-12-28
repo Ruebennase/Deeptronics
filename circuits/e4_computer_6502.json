@@ -1,0 +1,441 @@
+{
+ "name": "e4_computer_6502",
+ "sim": {
+  "speed": 1,
+  "vdd": 5
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "A COMPUTER FROM 1975\nThe 6502: the processor of the Apple II, the Commodore 64 and the first Nintendo. It asks for a byte at an address, ROM, RAM or the screen answers on the shared bus, and so on, 100 000 times a second here (the original: a million).\n\nThe gates at the top decide who answers: addresses from $8000 on are the ROM, from $4000 the screen, below that the RAM.\n\nClick the screen and type. \"Edit contents\" on the ROM shows the program: change it! Set the speed to 1/100 or pause and use \"Step\" to follow single steps.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "clock",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "hertz": 100000
+   }
+  },
+  {
+   "id": "n3",
+   "type": "cpu6502",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n4",
+   "type": "key",
+   "label": "reset",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n5",
+   "type": "split",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "16",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "join",
+   "label": "low 8 bits",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n7",
+   "type": "rom",
+   "label": "program",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "addr": "8",
+    "bits": "8",
+    "language": "6502",
+    "text": "; The 6502 greets you, lists the primes below 100,\n; and then types back what you type (click the screen first).\nSCREEN = $4000        ; writing here prints; reading takes a key\nKEY    = $4001        ; 1 while a key is waiting\nn      = $10\nd      = $11\n\nstart:  LDX #$FF\n        TXS           ; the stack\n        LDX #0\ngreet:  LDA text,X\n        BEQ primes\n        STA SCREEN\n        INX\n        BNE greet\n\nprimes: LDA #2\n        STA n\nnext:   LDA #2        ; try every divisor from 2\n        STA d\ntry:    LDA d\n        CMP n\n        BEQ prime     ; none found below n\n        LDA n\n        SEC\nsub:    SBC d         ; n - d - d ... until 0 or below\n        BEQ more      ; no rest: not a prime\n        BCS sub\n        INC d\n        JMP try\nprime:  LDA n\n        JSR number\n        LDA #' '\n        STA SCREEN\nmore:   INC n\n        LDA n\n        CMP #100\n        BNE next\n        LDA #13\n        STA SCREEN\n        LDA #'\u003e'\n        STA SCREEN\n\necho:   LDA KEY\n        BEQ echo\n        LDA SCREEN\n        STA SCREEN\n        JMP echo\n\n; number: prints A (0 to 99) in decimal\nnumber: LDX #0\ntens:   CMP #10\n        BCC units\n        SBC #10\n        INX\n        BNE tens\nunits:  PHA\n        TXA\n        BEQ skip\n        CLC\n        ADC #'0'\n        STA SCREEN\nskip:   PLA\n        CLC\n        ADC #'0'\n        STA SCREEN\n        RTS\n\ntext:   .byte \"HELLO! I AM A 6502.\", 13, \"PRIMES: \", 0\n"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "ram",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "addr": "8",
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n9",
+   "type": "terminal",
+   "x": 0,
+   "y": 1080
+  },
+  {
+   "id": "n10",
+   "type": "cluster",
+   "label": "who answers?",
+   "note": "Looks at the two highest address bits.",
+   "x": 0,
+   "y": 1200
+  },
+  {
+   "id": "n11",
+   "type": "not",
+   "parent": "n10",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "not",
+   "parent": "n10",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "and",
+   "parent": "n10",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n14",
+   "type": "and",
+   "parent": "n10",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n15",
+   "type": "junction",
+   "parent": "n10",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n16",
+   "type": "cin",
+   "label": "A15",
+   "parent": "n10",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n17",
+   "type": "cin",
+   "label": "A14",
+   "parent": "n10",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n18",
+   "type": "cout",
+   "label": "ROM",
+   "parent": "n10",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n19",
+   "type": "cout",
+   "label": "screen",
+   "parent": "n10",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n20",
+   "type": "cout",
+   "label": "RAM",
+   "parent": "n10",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n21",
+   "type": "junction",
+   "x": 260,
+   "y": 600,
+   "settings": {
+    "bits": "8"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n16",
+   "out": "out",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n16",
+   "out": "out",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n17",
+   "out": "out",
+   "to": "n13",
+   "in": "b"
+  },
+  {
+   "from": "n17",
+   "out": "out",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n11",
+   "out": "y",
+   "to": "n13",
+   "in": "a"
+  },
+  {
+   "from": "n11",
+   "out": "y",
+   "to": "n14",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "y",
+   "to": "n14",
+   "in": "b"
+  },
+  {
+   "from": "n15",
+   "out": "b",
+   "to": "n18",
+   "in": "in"
+  },
+  {
+   "from": "n13",
+   "out": "y",
+   "to": "n19",
+   "in": "in"
+  },
+  {
+   "from": "n14",
+   "out": "y",
+   "to": "n20",
+   "in": "in"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n3",
+   "in": "clk"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n8",
+   "in": "clk"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n9",
+   "in": "clk"
+  },
+  {
+   "from": "n4",
+   "out": "y",
+   "to": "n3",
+   "in": "reset"
+  },
+  {
+   "from": "n3",
+   "out": "addr",
+   "to": "n5",
+   "in": "bus"
+  },
+  {
+   "from": "n5",
+   "out": "15",
+   "to": "n10",
+   "in": "A15"
+  },
+  {
+   "from": "n5",
+   "out": "14",
+   "to": "n10",
+   "in": "A14"
+  },
+  {
+   "from": "n3",
+   "out": "rw",
+   "to": "n8",
+   "in": "rw"
+  },
+  {
+   "from": "n3",
+   "out": "rw",
+   "to": "n9",
+   "in": "rw"
+  },
+  {
+   "from": "n10",
+   "out": "ROM",
+   "to": "n7",
+   "in": "cs"
+  },
+  {
+   "from": "n10",
+   "out": "RAM",
+   "to": "n8",
+   "in": "cs"
+  },
+  {
+   "from": "n10",
+   "out": "screen",
+   "to": "n9",
+   "in": "cs"
+  },
+  {
+   "from": "n5",
+   "out": "0",
+   "to": "n9",
+   "in": "addr"
+  },
+  {
+   "from": "n5",
+   "out": "0",
+   "to": "n6",
+   "in": "0"
+  },
+  {
+   "from": "n5",
+   "out": "1",
+   "to": "n6",
+   "in": "1"
+  },
+  {
+   "from": "n5",
+   "out": "2",
+   "to": "n6",
+   "in": "2"
+  },
+  {
+   "from": "n5",
+   "out": "3",
+   "to": "n6",
+   "in": "3"
+  },
+  {
+   "from": "n5",
+   "out": "4",
+   "to": "n6",
+   "in": "4"
+  },
+  {
+   "from": "n5",
+   "out": "5",
+   "to": "n6",
+   "in": "5"
+  },
+  {
+   "from": "n5",
+   "out": "6",
+   "to": "n6",
+   "in": "6"
+  },
+  {
+   "from": "n5",
+   "out": "7",
+   "to": "n6",
+   "in": "7"
+  },
+  {
+   "from": "n6",
+   "out": "bus",
+   "to": "n7",
+   "in": "addr"
+  },
+  {
+   "from": "n6",
+   "out": "bus",
+   "to": "n8",
+   "in": "addr"
+  },
+  {
+   "from": "n3",
+   "out": "d",
+   "to": "n21",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "d",
+   "to": "n21",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "d",
+   "to": "n21",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "d",
+   "to": "n21",
+   "in": "a"
+  }
+ ]
+}

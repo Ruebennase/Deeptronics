@@ -1,0 +1,146 @@
+{
+ "name": "Decimal digit",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n4",
+   "type": "cluster",
+   "label": "Decimal digit",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n5",
+   "type": "counter",
+   "label": "0 … 9",
+   "parent": "n4",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "modulo": 10
+   },
+   "settings": {
+    "bits": "4"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "sevendecoder",
+   "parent": "n4",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n7",
+   "type": "seven",
+   "parent": "n4",
+   "oncard": true,
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n8",
+   "type": "cin",
+   "label": "clk",
+   "parent": "n4",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n9",
+   "type": "cin",
+   "label": "en",
+   "parent": "n4",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n4",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n5",
+   "out": "q",
+   "to": "n6",
+   "in": "n"
+  },
+  {
+   "from": "n6",
+   "out": "a",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n7",
+   "in": "b"
+  },
+  {
+   "from": "n6",
+   "out": "c",
+   "to": "n7",
+   "in": "c"
+  },
+  {
+   "from": "n6",
+   "out": "d",
+   "to": "n7",
+   "in": "d"
+  },
+  {
+   "from": "n6",
+   "out": "e",
+   "to": "n7",
+   "in": "e"
+  },
+  {
+   "from": "n6",
+   "out": "f",
+   "to": "n7",
+   "in": "f"
+  },
+  {
+   "from": "n6",
+   "out": "g",
+   "to": "n7",
+   "in": "g"
+  },
+  {
+   "from": "n8",
+   "out": "out",
+   "to": "n5",
+   "in": "clk"
+  },
+  {
+   "from": "n9",
+   "out": "out",
+   "to": "n5",
+   "in": "en"
+  },
+  {
+   "from": "n5",
+   "out": "carry",
+   "to": "n10",
+   "in": "in"
+  }
+ ]
+}

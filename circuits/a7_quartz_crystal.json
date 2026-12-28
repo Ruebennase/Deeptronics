@@ -1,0 +1,229 @@
+{
+ "name": "a7_quartz_crystal",
+ "sim": {
+  "speed": 0.0001,
+  "vdd": 5
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "THE HEART OF THE WATCH, 10 000 TIMES SLOWED DOWN\nA tiny tuning fork cut from quartz. Quartz bends when a voltage pulls at it, and makes a voltage when it bends. Two transistors push it at every swing, as you push a child on a swing: just enough, at the right moment.\n\nIt has to start by itself: the first swings are far too small to see. Set the speed to \"real time\" for a few seconds, then back to \"100 µs per second\" to watch it.\n\nIt always finds 32 768 = 2^15 swings a second. Halve that 15 times and you have one second: see d2_quartz_watch.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "supply",
+   "label": "battery",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "volts": 3
+   }
+  },
+  {
+   "id": "n3",
+   "type": "pmos",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "gain": 0.00001,
+    "gate": 1e-13,
+    "threshold": 0.8
+   }
+  },
+  {
+   "id": "n4",
+   "type": "nmos",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "gain": 0.00001,
+    "gate": 1e-13,
+    "threshold": 0.8
+   }
+  },
+  {
+   "id": "n5",
+   "type": "resistor",
+   "label": "wakes it up",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "ohms": 10000000
+   }
+  },
+  {
+   "id": "n6",
+   "type": "resistor",
+   "label": "gently",
+   "x": 0,
+   "y": 720,
+   "params": {
+    "ohms": 330000
+   }
+  },
+  {
+   "id": "n7",
+   "type": "crystal",
+   "label": "quartz",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n8",
+   "type": "capacitor",
+   "x": 0,
+   "y": 960,
+   "params": {
+    "farads": 1.2e-11
+   }
+  },
+  {
+   "id": "n9",
+   "type": "capacitor",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "farads": 1.2e-11
+   }
+  },
+  {
+   "id": "n10",
+   "type": "junction",
+   "x": 260,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n11",
+   "type": "ground",
+   "x": 0,
+   "y": 1200
+  },
+  {
+   "id": "n12",
+   "type": "ground",
+   "x": 0,
+   "y": 1320
+  },
+  {
+   "id": "n13",
+   "type": "ground",
+   "x": 0,
+   "y": 1440
+  },
+  {
+   "id": "n14",
+   "type": "scope",
+   "label": "A out, B at the quartz",
+   "x": 0,
+   "y": 1560,
+   "params": {
+    "level": 1.5,
+    "time/div": 0.00001
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "s",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "d",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "d",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "d",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n8",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n9",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n3",
+   "in": "g"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n4",
+   "in": "g"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n9",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "s",
+   "to": "n11",
+   "in": "0V"
+  },
+  {
+   "from": "n8",
+   "out": "b",
+   "to": "n12",
+   "in": "0V"
+  },
+  {
+   "from": "n9",
+   "out": "b",
+   "to": "n13",
+   "in": "0V"
+  },
+  {
+   "from": "n3",
+   "out": "d",
+   "to": "n14",
+   "in": "A"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n14",
+   "in": "B"
+  }
+ ]
+}

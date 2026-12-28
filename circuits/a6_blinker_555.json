@@ -1,0 +1,189 @@
+{
+ "name": "a6_blinker_555",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "THE BLINKER\nThe 555 fills its capacitor through both resistors until it reaches ⅔ of the supply, then empties it through one of them down to ⅓. Over and over.\n\nf = 1.44 / ((R1 + 2·R2) · C) ≈ 1.4 Hz.\n\nTry C = 100n: now it is a tone. Wire a loudspeaker with 100 Ω in front of it from \"out\" to ground and listen.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "supply",
+   "label": "+9 V",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "volts": 9
+   }
+  },
+  {
+   "id": "n3",
+   "type": "timer555",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n4",
+   "type": "resistor",
+   "label": "R1",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 10000
+   }
+  },
+  {
+   "id": "n5",
+   "type": "resistor",
+   "label": "R2",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "ohms": 47000
+   }
+  },
+  {
+   "id": "n6",
+   "type": "capacitor",
+   "label": "C",
+   "x": 0,
+   "y": 720,
+   "params": {
+    "farads": 0.00001
+   }
+  },
+  {
+   "id": "n7",
+   "type": "resistor",
+   "x": 0,
+   "y": 840,
+   "params": {
+    "ohms": 470
+   }
+  },
+  {
+   "id": "n8",
+   "type": "led",
+   "x": 0,
+   "y": 960
+  },
+  {
+   "id": "n9",
+   "type": "scope",
+   "label": "A capacitor, B out",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "level": 4.5,
+    "time/div": 0.2
+   }
+  },
+  {
+   "id": "n10",
+   "type": "ground",
+   "x": 0,
+   "y": 1200
+  },
+  {
+   "id": "n11",
+   "type": "ground",
+   "x": 0,
+   "y": 1320
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n3",
+   "in": "vcc"
+  },
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n3",
+   "in": "reset"
+  },
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "disch",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n3",
+   "in": "trig"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n3",
+   "in": "thres"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n9",
+   "in": "A"
+  },
+  {
+   "from": "n3",
+   "out": "out",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "out",
+   "to": "n9",
+   "in": "B"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n8",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "k",
+   "to": "n10",
+   "in": "0V"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n11",
+   "in": "0V"
+  },
+  {
+   "from": "n8",
+   "out": "k",
+   "to": "n3",
+   "in": "gnd"
+  }
+ ]
+}

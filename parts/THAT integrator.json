@@ -1,0 +1,464 @@
+{
+ "name": "THAT integrator",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "cluster",
+   "label": "THAT integrator",
+   "note": "Adds up over time, with the sign turned: out = −∫ (1a + 1b + 1c + 10·(10a + 10b)) dt. While IC is on, out goes to −(the IC pin) and waits there.\n\nSlow: 1 is reached from 1 in 0.1 s. Open the switch for 1 ms.",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n2",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n3",
+   "type": "cin",
+   "label": "1a",
+   "parent": "n1",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n4",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n5",
+   "type": "cin",
+   "label": "1b",
+   "parent": "n1",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n7",
+   "type": "cin",
+   "label": "1c",
+   "parent": "n1",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 840,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n9",
+   "type": "cin",
+   "label": "10a",
+   "parent": "n1",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n11",
+   "type": "cin",
+   "label": "10b",
+   "parent": "n1",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "analogswitch",
+   "label": "compute",
+   "parent": "n1",
+   "x": 0,
+   "y": 1320,
+   "params": {
+    "closed": 1
+   }
+  },
+  {
+   "id": "n13",
+   "type": "analogswitch",
+   "label": "set the start",
+   "parent": "n1",
+   "x": 0,
+   "y": 1440
+  },
+  {
+   "id": "n14",
+   "type": "opamp",
+   "parent": "n1",
+   "x": 0,
+   "y": 1560,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n15",
+   "type": "capacitor",
+   "parent": "n1",
+   "x": 0,
+   "y": 1680,
+   "params": {
+    "farads": 1e-9
+   }
+  },
+  {
+   "id": "n16",
+   "type": "capacitor",
+   "parent": "n1",
+   "x": 0,
+   "y": 1800,
+   "params": {
+    "farads": 1e-7
+   }
+  },
+  {
+   "id": "n17",
+   "type": "switch",
+   "label": "slow",
+   "parent": "n1",
+   "oncard": true,
+   "x": 0,
+   "y": 1920,
+   "params": {
+    "closed": 1
+   }
+  },
+  {
+   "id": "n18",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 2040,
+   "params": {
+    "ohms": 10000
+   }
+  },
+  {
+   "id": "n19",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 2160,
+   "params": {
+    "ohms": 10000
+   }
+  },
+  {
+   "id": "n20",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 2280,
+   "params": {
+    "ohms": 5100
+   }
+  },
+  {
+   "id": "n21",
+   "type": "label",
+   "parent": "n1",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "bits": "1",
+    "name": "IC"
+   }
+  },
+  {
+   "id": "n22",
+   "type": "cin",
+   "label": "IC",
+   "parent": "n1",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n23",
+   "type": "junction",
+   "parent": "n1",
+   "x": 260,
+   "y": 1620,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n24",
+   "type": "junction",
+   "parent": "n1",
+   "x": -120,
+   "y": 1860,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n25",
+   "type": "ground",
+   "parent": "n1",
+   "x": 0,
+   "y": 2640
+  },
+  {
+   "id": "n26",
+   "type": "junction",
+   "parent": "n1",
+   "x": -120,
+   "y": 2100,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n27",
+   "type": "cout",
+   "label": "out",
+   "parent": "n1",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n3",
+   "out": "out",
+   "to": "n2",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "out",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "out",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "out",
+   "to": "n8",
+   "in": "a"
+  },
+  {
+   "from": "n11",
+   "out": "out",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n2",
+   "out": "b",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "b",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n22",
+   "out": "out",
+   "to": "n18",
+   "in": "a"
+  },
+  {
+   "from": "n18",
+   "out": "b",
+   "to": "n19",
+   "in": "a"
+  },
+  {
+   "from": "n18",
+   "out": "b",
+   "to": "n13",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "b",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "b",
+   "to": "n16",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "b",
+   "to": "n20",
+   "in": "a"
+  },
+  {
+   "from": "n13",
+   "out": "b",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n20",
+   "out": "b",
+   "to": "n14",
+   "in": "-"
+  },
+  {
+   "from": "n16",
+   "out": "b",
+   "to": "n17",
+   "in": "a"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n23",
+   "in": "a"
+  },
+  {
+   "from": "n15",
+   "out": "b",
+   "to": "n23",
+   "in": "a"
+  },
+  {
+   "from": "n17",
+   "out": "b",
+   "to": "n23",
+   "in": "a"
+  },
+  {
+   "from": "n19",
+   "out": "b",
+   "to": "n23",
+   "in": "a"
+  },
+  {
+   "from": "n24",
+   "out": "b",
+   "to": "n21",
+   "in": "a"
+  },
+  {
+   "from": "n24",
+   "out": "b",
+   "to": "n12",
+   "in": "on"
+  },
+  {
+   "from": "n24",
+   "out": "b",
+   "to": "n13",
+   "in": "on"
+  },
+  {
+   "from": "n26",
+   "out": "b",
+   "to": "n25",
+   "in": "0V"
+  },
+  {
+   "from": "n26",
+   "out": "b",
+   "to": "n14",
+   "in": "+"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n27",
+   "in": "in"
+  }
+ ]
+}

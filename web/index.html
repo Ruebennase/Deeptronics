@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deeptronics</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header data-help-type="app">
+  <span class="logo"><b>Deep</b>tronics</span>
+
+  <span class="group">
+    <select id="patchList" data-help="ui:patches"></select>
+    <button id="loadBtn" data-help="ui:load">Load</button>
+    <button id="browseBtn" data-help="ui:browse">Browse</button>
+    <button id="liveBtn" data-help="ui:backlive" hidden>Back to live</button>
+    <button id="saveBtn" data-help="ui:save">Save as…</button>
+    <button id="clearBtn" data-help="ui:new">New</button>
+    <button id="undoBtn" data-help="ui:undopatch" disabled>↶</button>
+    <button id="redoBtn" data-help="ui:redopatch" disabled>↷</button>
+    <button id="tidyBtn" data-help="ui:tidy">Tidy up</button>
+    <button id="fitBtn" data-help="ui:fit">Fit</button>
+    <span id="patchName" class="dim"></span>
+  </span>
+
+  <span class="group sim">
+    <button id="playBtn" data-help="ui:play">⏸ Pause</button>
+    <button id="stepBtn" data-help="ui:step" disabled>Step</button>
+    <button id="restartBtn" data-help="ui:restart">⏮</button>
+    <select id="speedSel" data-help="ui:speed"></select>
+    <span id="simTime" data-help="ui:simtime"></span>
+    <span id="simSlow"></span>
+  </span>
+
+  <span class="group">
+    <label class="dim" data-help="ui:vdd">logic <input id="vddIn" spellcheck="false"></label>
+    <button id="flowBtn" data-help="ui:flow">•••&nbsp;Current</button>
+    <button id="ringsBtn" data-help="ui:rings"><i></i><i></i><i></i><i></i> Rings</button>
+    <button id="checkBtn" data-help="ui:check">Check</button>
+  </span>
+
+  <span class="group" id="sound" data-help="ui:meters" hidden>
+    <span class="dim">🔊</span><span class="bar"><span id="outBar"></span></span>
+    <span id="clip" class="clip" data-help="ui:clip">CLIP</span>
+  </span>
+
+  <span class="group right">
+    <span id="conn" class="conn">connecting…</span>
+    <button id="aiBtn" data-help="ui:ai">✦ Tutor</button>
+  </span>
+</header>
+
+<div id="callmode" data-help="ui:callmode" data-help-type="app" hidden>
+  <span>🎧 The mic runs at <span id="callRate"></span> Hz: a Bluetooth headset in call mode. Sound in both directions is low quality, and Bluetooth adds about 0.2 s of delay. Use wired headphones, or the built-in mic (System Settings → Sound → Input).</span>
+</div>
+
+<div id="muted" data-help="ui:muted" data-help-type="app" hidden>
+  <span>🔇 Audio devices changed<span id="mutedDevices"></span>. Output muted, so the mic can't howl through the speakers.</span>
+  <button id="unmuteBtn">Unmute</button>
+</div>
+
+<div id="main">
+<div id="canvas">
+  <div id="world">
+    <svg id="wires"></svg>
+    <div id="nodes"></div>
+  </div>
+  <svg id="dragwire"></svg>
+  <div id="crumbs"></div>
+</div>
+
+<aside id="ai" hidden data-help-type="app">
+  <div class="aihead">
+    <select id="aiProvider" data-help="ui:provider"></select>
+    <input id="aiModel" list="aiModels" placeholder="model" spellcheck="false" data-help="ui:model">
+    <datalist id="aiModels"></datalist>
+    <button id="aiReset" data-help="ui:newchat">New chat</button>
+  </div>
+  <div id="aiLog"></div>
+  <div id="aiAbout" data-help="ui:about"></div>
+  <div class="aiinput">
+    <textarea id="aiText" data-help="ui:prompt" rows="3" placeholder="Ask about the circuit, or say what to build. Enter sends, Shift+Enter: a new line"></textarea>
+    <div class="aibtns">
+      <button id="aiSend" data-help="ui:send">Send</button>
+      <button id="aiMic" data-help="ui:mic" hidden>🎤 Talk</button>
+      <button id="aiAuto" data-help="ui:autosend" hidden>⏎ auto</button>
+    </div>
+  </div>
+</aside>
+</div>
+
+<div id="finder" hidden>
+  <input id="finderInput" placeholder="Which part? resistor, NAND, counter …" autocomplete="off" spellcheck="false">
+  <div id="finderList"></div>
+</div>
+
+<div id="toast" hidden></div>
+
+<footer>
+  <b>Double-click</b> the canvas: add a part · Drag from a <b>pin</b> to a pin: wire · Point at a wire: its volts and amperes · Drag a value up or down, or click it and type <b>4k7</b>, <b>100n</b> ·
+  <b>P</b>: pause, <b>.</b>: step · <b>Space</b>: tidy up · ⌘G: make a group, double-click it to dive in · Delete: remove · ⌘Z: undo · Hover: what is it? <b>Shift</b>: all about it
+</footer>
+
+<script src="vendor/elk.bundled.js"></script>
+<script src="parts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

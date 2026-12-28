@@ -1,0 +1,112 @@
+{
+ "name": "default",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "FIRST LIGHT\nClick the switch. The dots are the current: it leaves the battery at +, lights the LED and comes back at −. A circuit is a circle.\n\nPoint at a wire to see its voltage. The resistor takes the volts the LED leaves over: (9 V − 2 V) / 470 Ω ≈ 15 mA.\n\nTry: drag \"ohms\" down until the LED complains. Double-click the canvas to add a part, ask the tutor (top right) anything.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "battery",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "volts": 9
+   }
+  },
+  {
+   "id": "n3",
+   "type": "switch",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n4",
+   "type": "resistor",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 470
+   }
+  },
+  {
+   "id": "n5",
+   "type": "led",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n6",
+   "type": "ammeter",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n7",
+   "type": "voltmeter",
+   "label": "over the LED",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n8",
+   "type": "ground",
+   "x": 0,
+   "y": 960
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n3",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "b",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n7",
+   "in": "+"
+  },
+  {
+   "from": "n5",
+   "out": "k",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "k",
+   "to": "n7",
+   "in": "-"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n2",
+   "in": "-"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n8",
+   "in": "0V"
+  }
+ ]
+}

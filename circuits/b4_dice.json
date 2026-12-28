@@ -1,0 +1,209 @@
+{
+ "name": "b4_dice",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "AN ELECTRONIC DIE\nWhile you hold the button the counter races through 1 to 6 a thousand times a second. Where it stops is chance: your finger is the randomness.\n\nIt counts 0 to 5 (modulo 6); the adder adds 1.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "key",
+   "label": "hold to roll",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n3",
+   "type": "clock",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "hertz": 1000
+   }
+  },
+  {
+   "id": "n4",
+   "type": "counter",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "modulo": 6
+   },
+   "settings": {
+    "bits": "3"
+   }
+  },
+  {
+   "id": "n5",
+   "type": "input",
+   "label": "one",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "value": 1
+   },
+   "settings": {
+    "bits": "3"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "adder",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "3"
+   }
+  },
+  {
+   "id": "n7",
+   "type": "input",
+   "label": "zero",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "join",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "4",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n9",
+   "type": "split",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "3",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "sevendecoder",
+   "x": 0,
+   "y": 1200
+  },
+  {
+   "id": "n11",
+   "type": "seven",
+   "x": 0,
+   "y": 1320
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "y",
+   "to": "n4",
+   "in": "en"
+  },
+  {
+   "from": "n3",
+   "out": "clk",
+   "to": "n4",
+   "in": "clk"
+  },
+  {
+   "from": "n4",
+   "out": "q",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "y",
+   "to": "n6",
+   "in": "b"
+  },
+  {
+   "from": "n6",
+   "out": "sum",
+   "to": "n9",
+   "in": "bus"
+  },
+  {
+   "from": "n9",
+   "out": "0",
+   "to": "n8",
+   "in": "0"
+  },
+  {
+   "from": "n9",
+   "out": "1",
+   "to": "n8",
+   "in": "1"
+  },
+  {
+   "from": "n9",
+   "out": "2",
+   "to": "n8",
+   "in": "2"
+  },
+  {
+   "from": "n7",
+   "out": "y",
+   "to": "n8",
+   "in": "3"
+  },
+  {
+   "from": "n8",
+   "out": "bus",
+   "to": "n10",
+   "in": "n"
+  },
+  {
+   "from": "n10",
+   "out": "a",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n11",
+   "in": "b"
+  },
+  {
+   "from": "n10",
+   "out": "c",
+   "to": "n11",
+   "in": "c"
+  },
+  {
+   "from": "n10",
+   "out": "d",
+   "to": "n11",
+   "in": "d"
+  },
+  {
+   "from": "n10",
+   "out": "e",
+   "to": "n11",
+   "in": "e"
+  },
+  {
+   "from": "n10",
+   "out": "f",
+   "to": "n11",
+   "in": "f"
+  },
+  {
+   "from": "n10",
+   "out": "g",
+   "to": "n11",
+   "in": "g"
+  }
+ ]
+}

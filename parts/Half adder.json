@@ -1,0 +1,122 @@
+{
+ "name": "Half adder",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n10",
+   "type": "cluster",
+   "label": "Half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n11",
+   "type": "xor",
+   "parent": "n10",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "and",
+   "parent": "n10",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "cin",
+   "label": "a",
+   "parent": "n10",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n14",
+   "type": "cin",
+   "label": "b",
+   "parent": "n10",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n15",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n10",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n16",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n10",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n13",
+   "out": "out",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n13",
+   "out": "out",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n11",
+   "in": "b"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n12",
+   "in": "b"
+  },
+  {
+   "from": "n11",
+   "out": "y",
+   "to": "n15",
+   "in": "in"
+  },
+  {
+   "from": "n12",
+   "out": "y",
+   "to": "n16",
+   "in": "in"
+  }
+ ]
+}

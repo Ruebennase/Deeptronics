@@ -1,0 +1,162 @@
+{
+ "name": "THAT inverter",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "cluster",
+   "label": "THAT inverter",
+   "note": "Turns the sign: out = −in.",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n2",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n3",
+   "type": "cin",
+   "label": "in",
+   "parent": "n1",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n4",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n5",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 5100
+   }
+  },
+  {
+   "id": "n6",
+   "type": "opamp",
+   "parent": "n1",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n7",
+   "type": "junction",
+   "parent": "n1",
+   "x": 260,
+   "y": 480,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "ground",
+   "parent": "n1",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n9",
+   "type": "junction",
+   "parent": "n1",
+   "x": -120,
+   "y": 660,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "cout",
+   "label": "out",
+   "parent": "n1",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n3",
+   "out": "out",
+   "to": "n2",
+   "in": "a"
+  },
+  {
+   "from": "n2",
+   "out": "b",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n2",
+   "out": "b",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n6",
+   "in": "-"
+  },
+  {
+   "from": "n6",
+   "out": "out",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "b",
+   "to": "n8",
+   "in": "0V"
+  },
+  {
+   "from": "n9",
+   "out": "b",
+   "to": "n6",
+   "in": "+"
+  },
+  {
+   "from": "n6",
+   "out": "out",
+   "to": "n10",
+   "in": "in"
+  }
+ ]
+}

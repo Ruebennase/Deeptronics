@@ -1,0 +1,2552 @@
+{
+ "name": "f3_hourglass_attractor",
+ "sim": {
+  "speed": 0.02,
+  "vdd": 5
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "THE HOURGLASS\nA chain of numbers, each made from the two before it:\n\nnext = x · (1.85 − before²)\n\nEasy to work out, impossible to foretell. Draw each number against the one before it, and the dots fall into an hourglass.\n\nHere the numbers are voltages (halved, so that they stay within ±10 V). Two sample and holds are the memory: at each tick x moves on to \"before\", and the new value becomes x. In between, multipliers and summers work out the next one.\n\nFrom exactly 0 nothing would ever start. So a tiny voltage is added, the two knobs \"tiny\".\n\nTry: turn the knob 0.925 down. At 0.8 the cloud has become a ring, below 0.75 a single dot: rest. Or raise the clock: above about 100 kHz the voltages have too little time to settle, and the picture falls apart.\n\nAfter Bernd Ulmann, \"The hourglass attractor\", 25 December 2026, ulmann-labs.org.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "clock",
+   "label": "tick",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "hertz": 33000
+   }
+  },
+  {
+   "id": "n3",
+   "type": "cluster",
+   "label": "x",
+   "note": "Remembers a voltage: each time the clock rises, out takes the value in has at that moment, and keeps it until the clock rises again.\n\nTwo memories in a row, like a lock on a canal: one gate is always shut, so nothing runs straight through.",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n4",
+   "type": "cluster",
+   "label": "first: follows while the clock is 0",
+   "note": "One memory (the chip LF398 with its capacitor): while \"follow\" is 1 the capacitor is charged to the input, then the switch opens and the charge stays. The op-amps see to it that nobody drains it.",
+   "parent": "n3",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n5",
+   "type": "opamp",
+   "parent": "n4",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n6",
+   "type": "opamp",
+   "parent": "n4",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n7",
+   "type": "analogswitch",
+   "parent": "n4",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 200
+   }
+  },
+  {
+   "id": "n8",
+   "type": "capacitor",
+   "parent": "n4",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "farads": 4.7e-9
+   }
+  },
+  {
+   "id": "n9",
+   "type": "cin",
+   "label": "in",
+   "parent": "n4",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "cin",
+   "label": "follow",
+   "parent": "n4",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n11",
+   "type": "ground",
+   "parent": "n4",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n12",
+   "type": "cout",
+   "label": "out",
+   "parent": "n4",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "cluster",
+   "label": "second: follows while it is 1",
+   "note": "One memory (the chip LF398 with its capacitor): while \"follow\" is 1 the capacitor is charged to the input, then the switch opens and the charge stays. The op-amps see to it that nobody drains it.",
+   "parent": "n3",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n14",
+   "type": "opamp",
+   "parent": "n13",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n15",
+   "type": "opamp",
+   "parent": "n13",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n16",
+   "type": "analogswitch",
+   "parent": "n13",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 200
+   }
+  },
+  {
+   "id": "n17",
+   "type": "capacitor",
+   "parent": "n13",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "farads": 4.7e-9
+   }
+  },
+  {
+   "id": "n18",
+   "type": "cin",
+   "label": "in",
+   "parent": "n13",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n19",
+   "type": "cin",
+   "label": "follow",
+   "parent": "n13",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n20",
+   "type": "ground",
+   "parent": "n13",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n21",
+   "type": "cout",
+   "label": "out",
+   "parent": "n13",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n22",
+   "type": "not",
+   "parent": "n3",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n23",
+   "type": "not",
+   "parent": "n3",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n24",
+   "type": "resistor",
+   "parent": "n3",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n25",
+   "type": "cin",
+   "label": "in",
+   "parent": "n3",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n26",
+   "type": "ground",
+   "parent": "n3",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n27",
+   "type": "cin",
+   "label": "clock",
+   "parent": "n3",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n28",
+   "type": "cout",
+   "label": "out",
+   "parent": "n3",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n29",
+   "type": "cluster",
+   "label": "before",
+   "note": "Remembers a voltage: each time the clock rises, out takes the value in has at that moment, and keeps it until the clock rises again.\n\nTwo memories in a row, like a lock on a canal: one gate is always shut, so nothing runs straight through.",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n30",
+   "type": "cluster",
+   "label": "first: follows while the clock is 0",
+   "note": "One memory (the chip LF398 with its capacitor): while \"follow\" is 1 the capacitor is charged to the input, then the switch opens and the charge stays. The op-amps see to it that nobody drains it.",
+   "parent": "n29",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n31",
+   "type": "opamp",
+   "parent": "n30",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n32",
+   "type": "opamp",
+   "parent": "n30",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n33",
+   "type": "analogswitch",
+   "parent": "n30",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 200
+   }
+  },
+  {
+   "id": "n34",
+   "type": "capacitor",
+   "parent": "n30",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "farads": 4.7e-9
+   }
+  },
+  {
+   "id": "n35",
+   "type": "cin",
+   "label": "in",
+   "parent": "n30",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n36",
+   "type": "cin",
+   "label": "follow",
+   "parent": "n30",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n37",
+   "type": "ground",
+   "parent": "n30",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n38",
+   "type": "cout",
+   "label": "out",
+   "parent": "n30",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n39",
+   "type": "cluster",
+   "label": "second: follows while it is 1",
+   "note": "One memory (the chip LF398 with its capacitor): while \"follow\" is 1 the capacitor is charged to the input, then the switch opens and the charge stays. The op-amps see to it that nobody drains it.",
+   "parent": "n29",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n40",
+   "type": "opamp",
+   "parent": "n39",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n41",
+   "type": "opamp",
+   "parent": "n39",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n42",
+   "type": "analogswitch",
+   "parent": "n39",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 200
+   }
+  },
+  {
+   "id": "n43",
+   "type": "capacitor",
+   "parent": "n39",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "farads": 4.7e-9
+   }
+  },
+  {
+   "id": "n44",
+   "type": "cin",
+   "label": "in",
+   "parent": "n39",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n45",
+   "type": "cin",
+   "label": "follow",
+   "parent": "n39",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n46",
+   "type": "ground",
+   "parent": "n39",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n47",
+   "type": "cout",
+   "label": "out",
+   "parent": "n39",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n48",
+   "type": "not",
+   "parent": "n29",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n49",
+   "type": "not",
+   "parent": "n29",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n50",
+   "type": "resistor",
+   "parent": "n29",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n51",
+   "type": "cin",
+   "label": "in",
+   "parent": "n29",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n52",
+   "type": "ground",
+   "parent": "n29",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n53",
+   "type": "cin",
+   "label": "clock",
+   "parent": "n29",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n54",
+   "type": "cout",
+   "label": "out",
+   "parent": "n29",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n55",
+   "type": "multiplier",
+   "label": "before²",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n56",
+   "type": "multiplier",
+   "label": "x × s",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n57",
+   "type": "cluster",
+   "label": "0.2",
+   "note": "Times a number between 0 and 1: turn the knob.",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n58",
+   "type": "pot",
+   "label": "×",
+   "parent": "n57",
+   "oncard": true,
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 100000,
+    "position": 0.2
+   }
+  },
+  {
+   "id": "n59",
+   "type": "opamp",
+   "parent": "n57",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n60",
+   "type": "cin",
+   "label": "in",
+   "parent": "n57",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n61",
+   "type": "junction",
+   "parent": "n57",
+   "x": 260,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n62",
+   "type": "ground",
+   "parent": "n57",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n63",
+   "type": "junction",
+   "parent": "n57",
+   "x": -120,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n64",
+   "type": "cout",
+   "label": "out",
+   "parent": "n57",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n65",
+   "type": "cluster",
+   "label": "0.925",
+   "note": "Times a number between 0 and 1: turn the knob.",
+   "x": 0,
+   "y": 960
+  },
+  {
+   "id": "n66",
+   "type": "pot",
+   "label": "×",
+   "parent": "n65",
+   "oncard": true,
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 100000,
+    "position": 0.925
+   }
+  },
+  {
+   "id": "n67",
+   "type": "opamp",
+   "parent": "n65",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n68",
+   "type": "cin",
+   "label": "in",
+   "parent": "n65",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n69",
+   "type": "junction",
+   "parent": "n65",
+   "x": 260,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n70",
+   "type": "ground",
+   "parent": "n65",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n71",
+   "type": "junction",
+   "parent": "n65",
+   "x": -120,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n72",
+   "type": "cout",
+   "label": "out",
+   "parent": "n65",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n73",
+   "type": "cluster",
+   "label": "0.2",
+   "note": "Times a number between 0 and 1: turn the knob.",
+   "x": 0,
+   "y": 1080
+  },
+  {
+   "id": "n74",
+   "type": "pot",
+   "label": "×",
+   "parent": "n73",
+   "oncard": true,
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 100000,
+    "position": 0.2
+   }
+  },
+  {
+   "id": "n75",
+   "type": "opamp",
+   "parent": "n73",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n76",
+   "type": "cin",
+   "label": "in",
+   "parent": "n73",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n77",
+   "type": "junction",
+   "parent": "n73",
+   "x": 260,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n78",
+   "type": "ground",
+   "parent": "n73",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n79",
+   "type": "junction",
+   "parent": "n73",
+   "x": -120,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n80",
+   "type": "cout",
+   "label": "out",
+   "parent": "n73",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n81",
+   "type": "cluster",
+   "label": "tiny",
+   "note": "Times a number between 0 and 1: turn the knob.",
+   "x": 0,
+   "y": 1200
+  },
+  {
+   "id": "n82",
+   "type": "pot",
+   "label": "×",
+   "parent": "n81",
+   "oncard": true,
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 100000,
+    "position": 0.03
+   }
+  },
+  {
+   "id": "n83",
+   "type": "opamp",
+   "parent": "n81",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n84",
+   "type": "cin",
+   "label": "in",
+   "parent": "n81",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n85",
+   "type": "junction",
+   "parent": "n81",
+   "x": 260,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n86",
+   "type": "ground",
+   "parent": "n81",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n87",
+   "type": "junction",
+   "parent": "n81",
+   "x": -120,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n88",
+   "type": "cout",
+   "label": "out",
+   "parent": "n81",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n89",
+   "type": "cluster",
+   "label": "tiny too",
+   "note": "Times a number between 0 and 1: turn the knob.",
+   "x": 0,
+   "y": 1320
+  },
+  {
+   "id": "n90",
+   "type": "pot",
+   "label": "×",
+   "parent": "n89",
+   "oncard": true,
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 100000,
+    "position": 0.03
+   }
+  },
+  {
+   "id": "n91",
+   "type": "opamp",
+   "parent": "n89",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n92",
+   "type": "cin",
+   "label": "in",
+   "parent": "n89",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n93",
+   "type": "junction",
+   "parent": "n89",
+   "x": 260,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n94",
+   "type": "ground",
+   "parent": "n89",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n95",
+   "type": "junction",
+   "parent": "n89",
+   "x": -120,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n96",
+   "type": "cout",
+   "label": "out",
+   "parent": "n89",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n97",
+   "type": "cluster",
+   "label": "s = 0.925 − 2·before²",
+   "note": "Adds, with the sign turned: out = −(1a + 1b + 1c + 1d + 10·(10a + 10b + 10c)).",
+   "x": 0,
+   "y": 1440
+  },
+  {
+   "id": "n98",
+   "type": "resistor",
+   "parent": "n97",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n99",
+   "type": "cin",
+   "label": "1a",
+   "parent": "n97",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n100",
+   "type": "resistor",
+   "parent": "n97",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n101",
+   "type": "cin",
+   "label": "1b",
+   "parent": "n97",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n102",
+   "type": "resistor",
+   "parent": "n97",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n103",
+   "type": "cin",
+   "label": "1c",
+   "parent": "n97",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n104",
+   "type": "resistor",
+   "parent": "n97",
+   "x": 0,
+   "y": 840,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n105",
+   "type": "cin",
+   "label": "1d",
+   "parent": "n97",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n106",
+   "type": "resistor",
+   "parent": "n97",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n107",
+   "type": "cin",
+   "label": "10a",
+   "parent": "n97",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n108",
+   "type": "resistor",
+   "parent": "n97",
+   "x": 0,
+   "y": 1320,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n109",
+   "type": "cin",
+   "label": "10b",
+   "parent": "n97",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n110",
+   "type": "resistor",
+   "parent": "n97",
+   "x": 0,
+   "y": 1560,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n111",
+   "type": "cin",
+   "label": "10c",
+   "parent": "n97",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n112",
+   "type": "resistor",
+   "parent": "n97",
+   "x": 0,
+   "y": 1800,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n113",
+   "type": "resistor",
+   "parent": "n97",
+   "x": 0,
+   "y": 1920,
+   "params": {
+    "ohms": 5100
+   }
+  },
+  {
+   "id": "n114",
+   "type": "opamp",
+   "parent": "n97",
+   "x": 0,
+   "y": 2040,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n115",
+   "type": "junction",
+   "parent": "n97",
+   "x": 260,
+   "y": 1920,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n116",
+   "type": "ground",
+   "parent": "n97",
+   "x": 0,
+   "y": 2160
+  },
+  {
+   "id": "n117",
+   "type": "junction",
+   "parent": "n97",
+   "x": -120,
+   "y": 2100,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n118",
+   "type": "cout",
+   "label": "out",
+   "parent": "n97",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n119",
+   "type": "cluster",
+   "label": "−2·x·s",
+   "note": "Adds, with the sign turned: out = −(1a + 1b + 1c + 1d + 10·(10a + 10b + 10c)).",
+   "x": 0,
+   "y": 1560
+  },
+  {
+   "id": "n120",
+   "type": "resistor",
+   "parent": "n119",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n121",
+   "type": "cin",
+   "label": "1a",
+   "parent": "n119",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n122",
+   "type": "resistor",
+   "parent": "n119",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n123",
+   "type": "cin",
+   "label": "1b",
+   "parent": "n119",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n124",
+   "type": "resistor",
+   "parent": "n119",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n125",
+   "type": "cin",
+   "label": "1c",
+   "parent": "n119",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n126",
+   "type": "resistor",
+   "parent": "n119",
+   "x": 0,
+   "y": 840,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n127",
+   "type": "cin",
+   "label": "1d",
+   "parent": "n119",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n128",
+   "type": "resistor",
+   "parent": "n119",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n129",
+   "type": "cin",
+   "label": "10a",
+   "parent": "n119",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n130",
+   "type": "resistor",
+   "parent": "n119",
+   "x": 0,
+   "y": 1320,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n131",
+   "type": "cin",
+   "label": "10b",
+   "parent": "n119",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n132",
+   "type": "resistor",
+   "parent": "n119",
+   "x": 0,
+   "y": 1560,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n133",
+   "type": "cin",
+   "label": "10c",
+   "parent": "n119",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n134",
+   "type": "resistor",
+   "parent": "n119",
+   "x": 0,
+   "y": 1800,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n135",
+   "type": "resistor",
+   "parent": "n119",
+   "x": 0,
+   "y": 1920,
+   "params": {
+    "ohms": 5100
+   }
+  },
+  {
+   "id": "n136",
+   "type": "opamp",
+   "parent": "n119",
+   "x": 0,
+   "y": 2040,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n137",
+   "type": "junction",
+   "parent": "n119",
+   "x": 260,
+   "y": 1920,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n138",
+   "type": "ground",
+   "parent": "n119",
+   "x": 0,
+   "y": 2160
+  },
+  {
+   "id": "n139",
+   "type": "junction",
+   "parent": "n119",
+   "x": -120,
+   "y": 2100,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n140",
+   "type": "cout",
+   "label": "out",
+   "parent": "n119",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n141",
+   "type": "cluster",
+   "label": "next x",
+   "note": "Turns the sign: out = −in.",
+   "x": 0,
+   "y": 1680
+  },
+  {
+   "id": "n142",
+   "type": "resistor",
+   "parent": "n141",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n143",
+   "type": "cin",
+   "label": "in",
+   "parent": "n141",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n144",
+   "type": "resistor",
+   "parent": "n141",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 1000000
+   }
+  },
+  {
+   "id": "n145",
+   "type": "resistor",
+   "parent": "n141",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 5100
+   }
+  },
+  {
+   "id": "n146",
+   "type": "opamp",
+   "parent": "n141",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n147",
+   "type": "junction",
+   "parent": "n141",
+   "x": 260,
+   "y": 480,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n148",
+   "type": "ground",
+   "parent": "n141",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n149",
+   "type": "junction",
+   "parent": "n141",
+   "x": -120,
+   "y": 660,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n150",
+   "type": "cout",
+   "label": "out",
+   "parent": "n141",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n151",
+   "type": "supply",
+   "label": "−1",
+   "x": 0,
+   "y": 1800,
+   "params": {
+    "volts": -10
+   }
+  },
+  {
+   "id": "n152",
+   "type": "xyscope",
+   "label": "the hourglass: x →, before ↑",
+   "x": 0,
+   "y": 1920,
+   "params": {
+    "draw": 1,
+    "glow": 0.2
+   }
+  },
+  {
+   "id": "n153",
+   "type": "ground",
+   "x": 0,
+   "y": 2040
+  }
+ ],
+ "wires": [
+  {
+   "from": "n9",
+   "out": "out",
+   "to": "n5",
+   "in": "+"
+  },
+  {
+   "from": "n10",
+   "out": "out",
+   "to": "n7",
+   "in": "on"
+  },
+  {
+   "from": "n5",
+   "out": "out",
+   "to": "n5",
+   "in": "-"
+  },
+  {
+   "from": "n5",
+   "out": "out",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n8",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n6",
+   "in": "+"
+  },
+  {
+   "from": "n8",
+   "out": "b",
+   "to": "n11",
+   "in": "0V"
+  },
+  {
+   "from": "n6",
+   "out": "out",
+   "to": "n6",
+   "in": "-"
+  },
+  {
+   "from": "n6",
+   "out": "out",
+   "to": "n12",
+   "in": "in"
+  },
+  {
+   "from": "n18",
+   "out": "out",
+   "to": "n14",
+   "in": "+"
+  },
+  {
+   "from": "n19",
+   "out": "out",
+   "to": "n16",
+   "in": "on"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n14",
+   "in": "-"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n16",
+   "in": "a"
+  },
+  {
+   "from": "n16",
+   "out": "b",
+   "to": "n17",
+   "in": "a"
+  },
+  {
+   "from": "n16",
+   "out": "b",
+   "to": "n15",
+   "in": "+"
+  },
+  {
+   "from": "n17",
+   "out": "b",
+   "to": "n20",
+   "in": "0V"
+  },
+  {
+   "from": "n15",
+   "out": "out",
+   "to": "n15",
+   "in": "-"
+  },
+  {
+   "from": "n15",
+   "out": "out",
+   "to": "n21",
+   "in": "in"
+  },
+  {
+   "from": "n25",
+   "out": "out",
+   "to": "n4",
+   "in": "in"
+  },
+  {
+   "from": "n25",
+   "out": "out",
+   "to": "n24",
+   "in": "a"
+  },
+  {
+   "from": "n24",
+   "out": "b",
+   "to": "n26",
+   "in": "0V"
+  },
+  {
+   "from": "n27",
+   "out": "out",
+   "to": "n22",
+   "in": "a"
+  },
+  {
+   "from": "n22",
+   "out": "y",
+   "to": "n4",
+   "in": "follow"
+  },
+  {
+   "from": "n22",
+   "out": "y",
+   "to": "n23",
+   "in": "a"
+  },
+  {
+   "from": "n23",
+   "out": "y",
+   "to": "n13",
+   "in": "follow"
+  },
+  {
+   "from": "n4",
+   "out": "out",
+   "to": "n13",
+   "in": "in"
+  },
+  {
+   "from": "n13",
+   "out": "out",
+   "to": "n28",
+   "in": "in"
+  },
+  {
+   "from": "n35",
+   "out": "out",
+   "to": "n31",
+   "in": "+"
+  },
+  {
+   "from": "n36",
+   "out": "out",
+   "to": "n33",
+   "in": "on"
+  },
+  {
+   "from": "n31",
+   "out": "out",
+   "to": "n31",
+   "in": "-"
+  },
+  {
+   "from": "n31",
+   "out": "out",
+   "to": "n33",
+   "in": "a"
+  },
+  {
+   "from": "n33",
+   "out": "b",
+   "to": "n34",
+   "in": "a"
+  },
+  {
+   "from": "n33",
+   "out": "b",
+   "to": "n32",
+   "in": "+"
+  },
+  {
+   "from": "n34",
+   "out": "b",
+   "to": "n37",
+   "in": "0V"
+  },
+  {
+   "from": "n32",
+   "out": "out",
+   "to": "n32",
+   "in": "-"
+  },
+  {
+   "from": "n32",
+   "out": "out",
+   "to": "n38",
+   "in": "in"
+  },
+  {
+   "from": "n44",
+   "out": "out",
+   "to": "n40",
+   "in": "+"
+  },
+  {
+   "from": "n45",
+   "out": "out",
+   "to": "n42",
+   "in": "on"
+  },
+  {
+   "from": "n40",
+   "out": "out",
+   "to": "n40",
+   "in": "-"
+  },
+  {
+   "from": "n40",
+   "out": "out",
+   "to": "n42",
+   "in": "a"
+  },
+  {
+   "from": "n42",
+   "out": "b",
+   "to": "n43",
+   "in": "a"
+  },
+  {
+   "from": "n42",
+   "out": "b",
+   "to": "n41",
+   "in": "+"
+  },
+  {
+   "from": "n43",
+   "out": "b",
+   "to": "n46",
+   "in": "0V"
+  },
+  {
+   "from": "n41",
+   "out": "out",
+   "to": "n41",
+   "in": "-"
+  },
+  {
+   "from": "n41",
+   "out": "out",
+   "to": "n47",
+   "in": "in"
+  },
+  {
+   "from": "n51",
+   "out": "out",
+   "to": "n30",
+   "in": "in"
+  },
+  {
+   "from": "n51",
+   "out": "out",
+   "to": "n50",
+   "in": "a"
+  },
+  {
+   "from": "n50",
+   "out": "b",
+   "to": "n52",
+   "in": "0V"
+  },
+  {
+   "from": "n53",
+   "out": "out",
+   "to": "n48",
+   "in": "a"
+  },
+  {
+   "from": "n48",
+   "out": "y",
+   "to": "n30",
+   "in": "follow"
+  },
+  {
+   "from": "n48",
+   "out": "y",
+   "to": "n49",
+   "in": "a"
+  },
+  {
+   "from": "n49",
+   "out": "y",
+   "to": "n39",
+   "in": "follow"
+  },
+  {
+   "from": "n30",
+   "out": "out",
+   "to": "n39",
+   "in": "in"
+  },
+  {
+   "from": "n39",
+   "out": "out",
+   "to": "n54",
+   "in": "in"
+  },
+  {
+   "from": "n60",
+   "out": "out",
+   "to": "n61",
+   "in": "a"
+  },
+  {
+   "from": "n58",
+   "out": "b",
+   "to": "n61",
+   "in": "a"
+  },
+  {
+   "from": "n58",
+   "out": "tap",
+   "to": "n59",
+   "in": "+"
+  },
+  {
+   "from": "n59",
+   "out": "out",
+   "to": "n59",
+   "in": "-"
+  },
+  {
+   "from": "n63",
+   "out": "b",
+   "to": "n62",
+   "in": "0V"
+  },
+  {
+   "from": "n63",
+   "out": "b",
+   "to": "n58",
+   "in": "a"
+  },
+  {
+   "from": "n59",
+   "out": "out",
+   "to": "n64",
+   "in": "in"
+  },
+  {
+   "from": "n68",
+   "out": "out",
+   "to": "n69",
+   "in": "a"
+  },
+  {
+   "from": "n66",
+   "out": "b",
+   "to": "n69",
+   "in": "a"
+  },
+  {
+   "from": "n66",
+   "out": "tap",
+   "to": "n67",
+   "in": "+"
+  },
+  {
+   "from": "n67",
+   "out": "out",
+   "to": "n67",
+   "in": "-"
+  },
+  {
+   "from": "n71",
+   "out": "b",
+   "to": "n70",
+   "in": "0V"
+  },
+  {
+   "from": "n71",
+   "out": "b",
+   "to": "n66",
+   "in": "a"
+  },
+  {
+   "from": "n67",
+   "out": "out",
+   "to": "n72",
+   "in": "in"
+  },
+  {
+   "from": "n76",
+   "out": "out",
+   "to": "n77",
+   "in": "a"
+  },
+  {
+   "from": "n74",
+   "out": "b",
+   "to": "n77",
+   "in": "a"
+  },
+  {
+   "from": "n74",
+   "out": "tap",
+   "to": "n75",
+   "in": "+"
+  },
+  {
+   "from": "n75",
+   "out": "out",
+   "to": "n75",
+   "in": "-"
+  },
+  {
+   "from": "n79",
+   "out": "b",
+   "to": "n78",
+   "in": "0V"
+  },
+  {
+   "from": "n79",
+   "out": "b",
+   "to": "n74",
+   "in": "a"
+  },
+  {
+   "from": "n75",
+   "out": "out",
+   "to": "n80",
+   "in": "in"
+  },
+  {
+   "from": "n84",
+   "out": "out",
+   "to": "n85",
+   "in": "a"
+  },
+  {
+   "from": "n82",
+   "out": "b",
+   "to": "n85",
+   "in": "a"
+  },
+  {
+   "from": "n82",
+   "out": "tap",
+   "to": "n83",
+   "in": "+"
+  },
+  {
+   "from": "n83",
+   "out": "out",
+   "to": "n83",
+   "in": "-"
+  },
+  {
+   "from": "n87",
+   "out": "b",
+   "to": "n86",
+   "in": "0V"
+  },
+  {
+   "from": "n87",
+   "out": "b",
+   "to": "n82",
+   "in": "a"
+  },
+  {
+   "from": "n83",
+   "out": "out",
+   "to": "n88",
+   "in": "in"
+  },
+  {
+   "from": "n92",
+   "out": "out",
+   "to": "n93",
+   "in": "a"
+  },
+  {
+   "from": "n90",
+   "out": "b",
+   "to": "n93",
+   "in": "a"
+  },
+  {
+   "from": "n90",
+   "out": "tap",
+   "to": "n91",
+   "in": "+"
+  },
+  {
+   "from": "n91",
+   "out": "out",
+   "to": "n91",
+   "in": "-"
+  },
+  {
+   "from": "n95",
+   "out": "b",
+   "to": "n94",
+   "in": "0V"
+  },
+  {
+   "from": "n95",
+   "out": "b",
+   "to": "n90",
+   "in": "a"
+  },
+  {
+   "from": "n91",
+   "out": "out",
+   "to": "n96",
+   "in": "in"
+  },
+  {
+   "from": "n99",
+   "out": "out",
+   "to": "n98",
+   "in": "a"
+  },
+  {
+   "from": "n101",
+   "out": "out",
+   "to": "n100",
+   "in": "a"
+  },
+  {
+   "from": "n103",
+   "out": "out",
+   "to": "n102",
+   "in": "a"
+  },
+  {
+   "from": "n105",
+   "out": "out",
+   "to": "n104",
+   "in": "a"
+  },
+  {
+   "from": "n107",
+   "out": "out",
+   "to": "n106",
+   "in": "a"
+  },
+  {
+   "from": "n109",
+   "out": "out",
+   "to": "n108",
+   "in": "a"
+  },
+  {
+   "from": "n111",
+   "out": "out",
+   "to": "n110",
+   "in": "a"
+  },
+  {
+   "from": "n98",
+   "out": "b",
+   "to": "n112",
+   "in": "a"
+  },
+  {
+   "from": "n98",
+   "out": "b",
+   "to": "n113",
+   "in": "a"
+  },
+  {
+   "from": "n100",
+   "out": "b",
+   "to": "n112",
+   "in": "a"
+  },
+  {
+   "from": "n102",
+   "out": "b",
+   "to": "n112",
+   "in": "a"
+  },
+  {
+   "from": "n104",
+   "out": "b",
+   "to": "n112",
+   "in": "a"
+  },
+  {
+   "from": "n106",
+   "out": "b",
+   "to": "n112",
+   "in": "a"
+  },
+  {
+   "from": "n108",
+   "out": "b",
+   "to": "n112",
+   "in": "a"
+  },
+  {
+   "from": "n110",
+   "out": "b",
+   "to": "n112",
+   "in": "a"
+  },
+  {
+   "from": "n113",
+   "out": "b",
+   "to": "n114",
+   "in": "-"
+  },
+  {
+   "from": "n114",
+   "out": "out",
+   "to": "n115",
+   "in": "a"
+  },
+  {
+   "from": "n112",
+   "out": "b",
+   "to": "n115",
+   "in": "a"
+  },
+  {
+   "from": "n117",
+   "out": "b",
+   "to": "n116",
+   "in": "0V"
+  },
+  {
+   "from": "n117",
+   "out": "b",
+   "to": "n114",
+   "in": "+"
+  },
+  {
+   "from": "n114",
+   "out": "out",
+   "to": "n118",
+   "in": "in"
+  },
+  {
+   "from": "n121",
+   "out": "out",
+   "to": "n120",
+   "in": "a"
+  },
+  {
+   "from": "n123",
+   "out": "out",
+   "to": "n122",
+   "in": "a"
+  },
+  {
+   "from": "n125",
+   "out": "out",
+   "to": "n124",
+   "in": "a"
+  },
+  {
+   "from": "n127",
+   "out": "out",
+   "to": "n126",
+   "in": "a"
+  },
+  {
+   "from": "n129",
+   "out": "out",
+   "to": "n128",
+   "in": "a"
+  },
+  {
+   "from": "n131",
+   "out": "out",
+   "to": "n130",
+   "in": "a"
+  },
+  {
+   "from": "n133",
+   "out": "out",
+   "to": "n132",
+   "in": "a"
+  },
+  {
+   "from": "n120",
+   "out": "b",
+   "to": "n134",
+   "in": "a"
+  },
+  {
+   "from": "n120",
+   "out": "b",
+   "to": "n135",
+   "in": "a"
+  },
+  {
+   "from": "n122",
+   "out": "b",
+   "to": "n134",
+   "in": "a"
+  },
+  {
+   "from": "n124",
+   "out": "b",
+   "to": "n134",
+   "in": "a"
+  },
+  {
+   "from": "n126",
+   "out": "b",
+   "to": "n134",
+   "in": "a"
+  },
+  {
+   "from": "n128",
+   "out": "b",
+   "to": "n134",
+   "in": "a"
+  },
+  {
+   "from": "n130",
+   "out": "b",
+   "to": "n134",
+   "in": "a"
+  },
+  {
+   "from": "n132",
+   "out": "b",
+   "to": "n134",
+   "in": "a"
+  },
+  {
+   "from": "n135",
+   "out": "b",
+   "to": "n136",
+   "in": "-"
+  },
+  {
+   "from": "n136",
+   "out": "out",
+   "to": "n137",
+   "in": "a"
+  },
+  {
+   "from": "n134",
+   "out": "b",
+   "to": "n137",
+   "in": "a"
+  },
+  {
+   "from": "n139",
+   "out": "b",
+   "to": "n138",
+   "in": "0V"
+  },
+  {
+   "from": "n139",
+   "out": "b",
+   "to": "n136",
+   "in": "+"
+  },
+  {
+   "from": "n136",
+   "out": "out",
+   "to": "n140",
+   "in": "in"
+  },
+  {
+   "from": "n143",
+   "out": "out",
+   "to": "n142",
+   "in": "a"
+  },
+  {
+   "from": "n142",
+   "out": "b",
+   "to": "n144",
+   "in": "a"
+  },
+  {
+   "from": "n142",
+   "out": "b",
+   "to": "n145",
+   "in": "a"
+  },
+  {
+   "from": "n145",
+   "out": "b",
+   "to": "n146",
+   "in": "-"
+  },
+  {
+   "from": "n146",
+   "out": "out",
+   "to": "n147",
+   "in": "a"
+  },
+  {
+   "from": "n144",
+   "out": "b",
+   "to": "n147",
+   "in": "a"
+  },
+  {
+   "from": "n149",
+   "out": "b",
+   "to": "n148",
+   "in": "0V"
+  },
+  {
+   "from": "n149",
+   "out": "b",
+   "to": "n146",
+   "in": "+"
+  },
+  {
+   "from": "n146",
+   "out": "out",
+   "to": "n150",
+   "in": "in"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n3",
+   "in": "clock"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n29",
+   "in": "clock"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n152",
+   "in": "Z"
+  },
+  {
+   "from": "n3",
+   "out": "out",
+   "to": "n29",
+   "in": "in"
+  },
+  {
+   "from": "n3",
+   "out": "out",
+   "to": "n56",
+   "in": "X"
+  },
+  {
+   "from": "n3",
+   "out": "out",
+   "to": "n152",
+   "in": "X"
+  },
+  {
+   "from": "n29",
+   "out": "out",
+   "to": "n55",
+   "in": "X"
+  },
+  {
+   "from": "n29",
+   "out": "out",
+   "to": "n55",
+   "in": "Y"
+  },
+  {
+   "from": "n29",
+   "out": "out",
+   "to": "n152",
+   "in": "Y"
+  },
+  {
+   "from": "n55",
+   "out": "out",
+   "to": "n57",
+   "in": "in"
+  },
+  {
+   "from": "n57",
+   "out": "out",
+   "to": "n97",
+   "in": "10a"
+  },
+  {
+   "from": "n151",
+   "out": "+",
+   "to": "n65",
+   "in": "in"
+  },
+  {
+   "from": "n151",
+   "out": "+",
+   "to": "n81",
+   "in": "in"
+  },
+  {
+   "from": "n65",
+   "out": "out",
+   "to": "n97",
+   "in": "1a"
+  },
+  {
+   "from": "n97",
+   "out": "out",
+   "to": "n56",
+   "in": "Y"
+  },
+  {
+   "from": "n56",
+   "out": "out",
+   "to": "n73",
+   "in": "in"
+  },
+  {
+   "from": "n73",
+   "out": "out",
+   "to": "n119",
+   "in": "10a"
+  },
+  {
+   "from": "n81",
+   "out": "out",
+   "to": "n89",
+   "in": "in"
+  },
+  {
+   "from": "n89",
+   "out": "out",
+   "to": "n119",
+   "in": "1a"
+  },
+  {
+   "from": "n119",
+   "out": "out",
+   "to": "n141",
+   "in": "in"
+  },
+  {
+   "from": "n141",
+   "out": "out",
+   "to": "n3",
+   "in": "in"
+  }
+ ]
+}

@@ -1,0 +1,453 @@
+{
+ "name": "a8_radio",
+ "sim": {
+  "speed": 0.01,
+  "vdd": 5
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "A CRYSTAL RADIO\nNo battery! The whole power comes from the transmitter: 600 kHz whose strength follows a 1 kHz tone.\n\nCoil and capacitor swing along with one station only (turn C: the others pass by). The diode lets half of it through, the small capacitor forgets the fast swings and keeps the tone (scope B). An op-amp makes it loud enough for the loudspeaker.\n\nReal radio waves are fast: 600 000 swings a second are a lot to work out, so time runs slower here. The sound comes out low and slow for the same reason.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "cluster",
+   "label": "transmitter",
+   "note": "Stands for the aerial: a 600 kHz wave whose strength follows a 1 kHz tone. The tone opens and closes a transistor more or less.",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n3",
+   "type": "generator",
+   "label": "600 kHz",
+   "parent": "n2",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "hertz": 600000,
+    "inner": 100,
+    "volts": 1.5
+   }
+  },
+  {
+   "id": "n4",
+   "type": "generator",
+   "label": "the tone",
+   "parent": "n2",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "hertz": 1000,
+    "inner": 1000,
+    "offset": 2.4,
+    "volts": 0.6
+   }
+  },
+  {
+   "id": "n5",
+   "type": "nmos",
+   "label": "valve",
+   "parent": "n2",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "gain": 0.002,
+    "gate": 1e-12,
+    "threshold": 1.5
+   }
+  },
+  {
+   "id": "n6",
+   "type": "resistor",
+   "parent": "n2",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 1000
+   }
+  },
+  {
+   "id": "n7",
+   "type": "junction",
+   "parent": "n2",
+   "x": 260,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "ground",
+   "parent": "n2",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n9",
+   "type": "cout",
+   "label": "aerial",
+   "parent": "n2",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "capacitor",
+   "label": "loose coupling",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "farads": 2.2e-11
+   }
+  },
+  {
+   "id": "n11",
+   "type": "inductor",
+   "label": "coil",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "henries": 0.00022,
+    "ohms": 4
+   }
+  },
+  {
+   "id": "n12",
+   "type": "capacitor",
+   "label": "tuning",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "farads": 2.98e-10
+   }
+  },
+  {
+   "id": "n13",
+   "type": "diode",
+   "label": "detector",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n14",
+   "type": "capacitor",
+   "x": 0,
+   "y": 840,
+   "params": {
+    "farads": 1e-9
+   }
+  },
+  {
+   "id": "n15",
+   "type": "resistor",
+   "x": 0,
+   "y": 960,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n16",
+   "type": "capacitor",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "farads": 1e-8
+   }
+  },
+  {
+   "id": "n17",
+   "type": "resistor",
+   "x": 0,
+   "y": 1200,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n18",
+   "type": "opamp",
+   "x": 0,
+   "y": 1320
+  },
+  {
+   "id": "n19",
+   "type": "resistor",
+   "x": 0,
+   "y": 1440,
+   "params": {
+    "ohms": 1000
+   }
+  },
+  {
+   "id": "n20",
+   "type": "resistor",
+   "label": "louder",
+   "x": 0,
+   "y": 1560,
+   "params": {
+    "ohms": 20000
+   }
+  },
+  {
+   "id": "n21",
+   "type": "speaker",
+   "x": 0,
+   "y": 1680,
+   "params": {
+    "ohms": 600,
+    "volume": 0.3
+   }
+  },
+  {
+   "id": "n22",
+   "type": "scope",
+   "label": "A tuned, B sound",
+   "x": 0,
+   "y": 1800,
+   "params": {
+    "level": 0.05,
+    "time/div": 0.0002
+   }
+  },
+  {
+   "id": "n23",
+   "type": "ground",
+   "x": 0,
+   "y": 1920
+  },
+  {
+   "id": "n24",
+   "type": "ground",
+   "x": 0,
+   "y": 2040
+  },
+  {
+   "id": "n25",
+   "type": "ground",
+   "x": 0,
+   "y": 2160
+  },
+  {
+   "id": "n26",
+   "type": "ground",
+   "x": 0,
+   "y": 2280
+  },
+  {
+   "id": "n27",
+   "type": "ground",
+   "x": 0,
+   "y": 2400
+  },
+  {
+   "id": "n28",
+   "type": "ground",
+   "x": 0,
+   "y": 2520
+  },
+  {
+   "id": "n29",
+   "type": "ground",
+   "x": 0,
+   "y": 2640
+  }
+ ],
+ "wires": [
+  {
+   "from": "n3",
+   "out": "+",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "d",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "+",
+   "to": "n5",
+   "in": "g"
+  },
+  {
+   "from": "n5",
+   "out": "s",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n8",
+   "in": "0V"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n3",
+   "in": "-"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n4",
+   "in": "-"
+  },
+  {
+   "from": "n5",
+   "out": "s",
+   "to": "n9",
+   "in": "in"
+  },
+  {
+   "from": "n2",
+   "out": "aerial",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n13",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n22",
+   "in": "A"
+  },
+  {
+   "from": "n13",
+   "out": "k",
+   "to": "n14",
+   "in": "a"
+  },
+  {
+   "from": "n13",
+   "out": "k",
+   "to": "n15",
+   "in": "a"
+  },
+  {
+   "from": "n13",
+   "out": "k",
+   "to": "n16",
+   "in": "a"
+  },
+  {
+   "from": "n13",
+   "out": "k",
+   "to": "n22",
+   "in": "B"
+  },
+  {
+   "from": "n16",
+   "out": "b",
+   "to": "n17",
+   "in": "a"
+  },
+  {
+   "from": "n16",
+   "out": "b",
+   "to": "n18",
+   "in": "+"
+  },
+  {
+   "from": "n18",
+   "out": "out",
+   "to": "n20",
+   "in": "a"
+  },
+  {
+   "from": "n18",
+   "out": "out",
+   "to": "n21",
+   "in": "a"
+  },
+  {
+   "from": "n18",
+   "out": "out",
+   "to": "n22",
+   "in": "C"
+  },
+  {
+   "from": "n20",
+   "out": "b",
+   "to": "n19",
+   "in": "a"
+  },
+  {
+   "from": "n20",
+   "out": "b",
+   "to": "n18",
+   "in": "-"
+  },
+  {
+   "from": "n11",
+   "out": "b",
+   "to": "n23",
+   "in": "0V"
+  },
+  {
+   "from": "n12",
+   "out": "b",
+   "to": "n24",
+   "in": "0V"
+  },
+  {
+   "from": "n14",
+   "out": "b",
+   "to": "n25",
+   "in": "0V"
+  },
+  {
+   "from": "n15",
+   "out": "b",
+   "to": "n26",
+   "in": "0V"
+  },
+  {
+   "from": "n17",
+   "out": "b",
+   "to": "n27",
+   "in": "0V"
+  },
+  {
+   "from": "n19",
+   "out": "b",
+   "to": "n28",
+   "in": "0V"
+  },
+  {
+   "from": "n21",
+   "out": "b",
+   "to": "n29",
+   "in": "0V"
+  }
+ ]
+}

@@ -1,0 +1,7848 @@
+{
+ "name": "e2_alu_from_gates",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "AN ALU, GATE BY GATE\nThe part of a processor that calculates. Choose an operation: 0 a+b, 1 a−b, 2 AND, 3 OR, 4 XOR, 5 shift left, 6 shift right, 7 b. Set \"cin\" to 1 when you subtract.\n\nDive in: eight slices, in each a full adder, in that two half adders, in those two gates. About 180 gates in all, five levels deep.\n\nThe finished ALU part below does the same: the two answers always agree.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "input",
+   "label": "a",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "value": 100
+   },
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n3",
+   "type": "input",
+   "label": "b",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "value": 58
+   },
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n4",
+   "type": "input",
+   "label": "operation",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "3"
+   }
+  },
+  {
+   "id": "n5",
+   "type": "input",
+   "label": "cin",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "cluster",
+   "label": "ALU from gates",
+   "note": "Eight equal slices, one per bit. Every slice works out all the operations at the same time; the decoder's eight lines choose which one is let through.",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n7",
+   "type": "decoder",
+   "label": "which operation",
+   "parent": "n6",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "3"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "join",
+   "label": "one line on",
+   "parent": "n6",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n9",
+   "type": "split",
+   "parent": "n6",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "split",
+   "parent": "n6",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n11",
+   "type": "join",
+   "parent": "n6",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "cin",
+   "label": "a",
+   "parent": "n6",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "cin",
+   "label": "b",
+   "parent": "n6",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n14",
+   "type": "cin",
+   "label": "op",
+   "parent": "n6",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin3"
+   }
+  },
+  {
+   "id": "n15",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n6",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n16",
+   "type": "cluster",
+   "label": "bit 0",
+   "note": "One bit of the ALU: all results at once, and an AND gate at each, opened by its line.",
+   "parent": "n6",
+   "x": 0,
+   "y": 1200
+  },
+  {
+   "id": "n17",
+   "type": "split",
+   "label": "which one",
+   "parent": "n16",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n18",
+   "type": "cin",
+   "label": "choose",
+   "parent": "n16",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n19",
+   "type": "xor",
+   "note": "Turns b round while subtracting: a − b is a + (b turned round) + 1.",
+   "parent": "n16",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n20",
+   "type": "cluster",
+   "label": "full adder",
+   "note": "Adds two bits and the carry from the place before: two half adders, and an OR for the two possible carries.",
+   "parent": "n16",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n21",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n20",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n22",
+   "type": "xor",
+   "parent": "n21",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n23",
+   "type": "and",
+   "parent": "n21",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n24",
+   "type": "cin",
+   "label": "a",
+   "parent": "n21",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n25",
+   "type": "cin",
+   "label": "b",
+   "parent": "n21",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n26",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n21",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n27",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n21",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n28",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n20",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n29",
+   "type": "xor",
+   "parent": "n28",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n30",
+   "type": "and",
+   "parent": "n28",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n31",
+   "type": "cin",
+   "label": "a",
+   "parent": "n28",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n32",
+   "type": "cin",
+   "label": "b",
+   "parent": "n28",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n33",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n28",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n34",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n28",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n35",
+   "type": "or",
+   "parent": "n20",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n36",
+   "type": "cin",
+   "label": "a",
+   "parent": "n20",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n37",
+   "type": "cin",
+   "label": "b",
+   "parent": "n20",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n38",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n20",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n39",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n20",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n40",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n20",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n41",
+   "type": "and",
+   "parent": "n16",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n42",
+   "type": "or",
+   "parent": "n16",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n43",
+   "type": "xor",
+   "parent": "n16",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n44",
+   "type": "or",
+   "note": "The adder serves + and −.",
+   "parent": "n16",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n45",
+   "type": "or",
+   "parent": "n16",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1",
+    "inputs": "7"
+   }
+  },
+  {
+   "id": "n46",
+   "type": "and",
+   "parent": "n16",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n47",
+   "type": "and",
+   "parent": "n16",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n48",
+   "type": "and",
+   "parent": "n16",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n49",
+   "type": "and",
+   "parent": "n16",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n50",
+   "type": "and",
+   "parent": "n16",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n51",
+   "type": "and",
+   "parent": "n16",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n52",
+   "type": "and",
+   "parent": "n16",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n53",
+   "type": "cin",
+   "label": "a",
+   "parent": "n16",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n54",
+   "type": "cin",
+   "label": "b",
+   "parent": "n16",
+   "x": 0,
+   "y": 2160,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n55",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n16",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n56",
+   "type": "cin",
+   "label": "from right",
+   "parent": "n16",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n57",
+   "type": "cin",
+   "label": "from left",
+   "parent": "n16",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n58",
+   "type": "cout",
+   "label": "y",
+   "parent": "n16",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n59",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n16",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n60",
+   "type": "cluster",
+   "label": "bit 1",
+   "note": "One bit of the ALU: all results at once, and an AND gate at each, opened by its line.",
+   "parent": "n6",
+   "x": 0,
+   "y": 1320
+  },
+  {
+   "id": "n61",
+   "type": "split",
+   "label": "which one",
+   "parent": "n60",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n62",
+   "type": "cin",
+   "label": "choose",
+   "parent": "n60",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n63",
+   "type": "xor",
+   "note": "Turns b round while subtracting: a − b is a + (b turned round) + 1.",
+   "parent": "n60",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n64",
+   "type": "cluster",
+   "label": "full adder",
+   "note": "Adds two bits and the carry from the place before: two half adders, and an OR for the two possible carries.",
+   "parent": "n60",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n65",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n64",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n66",
+   "type": "xor",
+   "parent": "n65",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n67",
+   "type": "and",
+   "parent": "n65",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n68",
+   "type": "cin",
+   "label": "a",
+   "parent": "n65",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n69",
+   "type": "cin",
+   "label": "b",
+   "parent": "n65",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n70",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n65",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n71",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n65",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n72",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n64",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n73",
+   "type": "xor",
+   "parent": "n72",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n74",
+   "type": "and",
+   "parent": "n72",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n75",
+   "type": "cin",
+   "label": "a",
+   "parent": "n72",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n76",
+   "type": "cin",
+   "label": "b",
+   "parent": "n72",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n77",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n72",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n78",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n72",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n79",
+   "type": "or",
+   "parent": "n64",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n80",
+   "type": "cin",
+   "label": "a",
+   "parent": "n64",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n81",
+   "type": "cin",
+   "label": "b",
+   "parent": "n64",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n82",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n64",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n83",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n64",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n84",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n64",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n85",
+   "type": "and",
+   "parent": "n60",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n86",
+   "type": "or",
+   "parent": "n60",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n87",
+   "type": "xor",
+   "parent": "n60",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n88",
+   "type": "or",
+   "note": "The adder serves + and −.",
+   "parent": "n60",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n89",
+   "type": "or",
+   "parent": "n60",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1",
+    "inputs": "7"
+   }
+  },
+  {
+   "id": "n90",
+   "type": "and",
+   "parent": "n60",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n91",
+   "type": "and",
+   "parent": "n60",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n92",
+   "type": "and",
+   "parent": "n60",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n93",
+   "type": "and",
+   "parent": "n60",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n94",
+   "type": "and",
+   "parent": "n60",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n95",
+   "type": "and",
+   "parent": "n60",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n96",
+   "type": "and",
+   "parent": "n60",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n97",
+   "type": "cin",
+   "label": "a",
+   "parent": "n60",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n98",
+   "type": "cin",
+   "label": "b",
+   "parent": "n60",
+   "x": 0,
+   "y": 2160,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n99",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n60",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n100",
+   "type": "cin",
+   "label": "from right",
+   "parent": "n60",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n101",
+   "type": "cin",
+   "label": "from left",
+   "parent": "n60",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n102",
+   "type": "cout",
+   "label": "y",
+   "parent": "n60",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n103",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n60",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n104",
+   "type": "cluster",
+   "label": "bit 2",
+   "note": "One bit of the ALU: all results at once, and an AND gate at each, opened by its line.",
+   "parent": "n6",
+   "x": 0,
+   "y": 1440
+  },
+  {
+   "id": "n105",
+   "type": "split",
+   "label": "which one",
+   "parent": "n104",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n106",
+   "type": "cin",
+   "label": "choose",
+   "parent": "n104",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n107",
+   "type": "xor",
+   "note": "Turns b round while subtracting: a − b is a + (b turned round) + 1.",
+   "parent": "n104",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n108",
+   "type": "cluster",
+   "label": "full adder",
+   "note": "Adds two bits and the carry from the place before: two half adders, and an OR for the two possible carries.",
+   "parent": "n104",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n109",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n108",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n110",
+   "type": "xor",
+   "parent": "n109",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n111",
+   "type": "and",
+   "parent": "n109",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n112",
+   "type": "cin",
+   "label": "a",
+   "parent": "n109",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n113",
+   "type": "cin",
+   "label": "b",
+   "parent": "n109",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n114",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n109",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n115",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n109",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n116",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n108",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n117",
+   "type": "xor",
+   "parent": "n116",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n118",
+   "type": "and",
+   "parent": "n116",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n119",
+   "type": "cin",
+   "label": "a",
+   "parent": "n116",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n120",
+   "type": "cin",
+   "label": "b",
+   "parent": "n116",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n121",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n116",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n122",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n116",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n123",
+   "type": "or",
+   "parent": "n108",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n124",
+   "type": "cin",
+   "label": "a",
+   "parent": "n108",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n125",
+   "type": "cin",
+   "label": "b",
+   "parent": "n108",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n126",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n108",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n127",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n108",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n128",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n108",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n129",
+   "type": "and",
+   "parent": "n104",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n130",
+   "type": "or",
+   "parent": "n104",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n131",
+   "type": "xor",
+   "parent": "n104",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n132",
+   "type": "or",
+   "note": "The adder serves + and −.",
+   "parent": "n104",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n133",
+   "type": "or",
+   "parent": "n104",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1",
+    "inputs": "7"
+   }
+  },
+  {
+   "id": "n134",
+   "type": "and",
+   "parent": "n104",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n135",
+   "type": "and",
+   "parent": "n104",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n136",
+   "type": "and",
+   "parent": "n104",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n137",
+   "type": "and",
+   "parent": "n104",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n138",
+   "type": "and",
+   "parent": "n104",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n139",
+   "type": "and",
+   "parent": "n104",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n140",
+   "type": "and",
+   "parent": "n104",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n141",
+   "type": "cin",
+   "label": "a",
+   "parent": "n104",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n142",
+   "type": "cin",
+   "label": "b",
+   "parent": "n104",
+   "x": 0,
+   "y": 2160,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n143",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n104",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n144",
+   "type": "cin",
+   "label": "from right",
+   "parent": "n104",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n145",
+   "type": "cin",
+   "label": "from left",
+   "parent": "n104",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n146",
+   "type": "cout",
+   "label": "y",
+   "parent": "n104",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n147",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n104",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n148",
+   "type": "cluster",
+   "label": "bit 3",
+   "note": "One bit of the ALU: all results at once, and an AND gate at each, opened by its line.",
+   "parent": "n6",
+   "x": 0,
+   "y": 1560
+  },
+  {
+   "id": "n149",
+   "type": "split",
+   "label": "which one",
+   "parent": "n148",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n150",
+   "type": "cin",
+   "label": "choose",
+   "parent": "n148",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n151",
+   "type": "xor",
+   "note": "Turns b round while subtracting: a − b is a + (b turned round) + 1.",
+   "parent": "n148",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n152",
+   "type": "cluster",
+   "label": "full adder",
+   "note": "Adds two bits and the carry from the place before: two half adders, and an OR for the two possible carries.",
+   "parent": "n148",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n153",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n152",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n154",
+   "type": "xor",
+   "parent": "n153",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n155",
+   "type": "and",
+   "parent": "n153",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n156",
+   "type": "cin",
+   "label": "a",
+   "parent": "n153",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n157",
+   "type": "cin",
+   "label": "b",
+   "parent": "n153",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n158",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n153",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n159",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n153",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n160",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n152",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n161",
+   "type": "xor",
+   "parent": "n160",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n162",
+   "type": "and",
+   "parent": "n160",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n163",
+   "type": "cin",
+   "label": "a",
+   "parent": "n160",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n164",
+   "type": "cin",
+   "label": "b",
+   "parent": "n160",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n165",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n160",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n166",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n160",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n167",
+   "type": "or",
+   "parent": "n152",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n168",
+   "type": "cin",
+   "label": "a",
+   "parent": "n152",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n169",
+   "type": "cin",
+   "label": "b",
+   "parent": "n152",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n170",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n152",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n171",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n152",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n172",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n152",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n173",
+   "type": "and",
+   "parent": "n148",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n174",
+   "type": "or",
+   "parent": "n148",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n175",
+   "type": "xor",
+   "parent": "n148",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n176",
+   "type": "or",
+   "note": "The adder serves + and −.",
+   "parent": "n148",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n177",
+   "type": "or",
+   "parent": "n148",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1",
+    "inputs": "7"
+   }
+  },
+  {
+   "id": "n178",
+   "type": "and",
+   "parent": "n148",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n179",
+   "type": "and",
+   "parent": "n148",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n180",
+   "type": "and",
+   "parent": "n148",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n181",
+   "type": "and",
+   "parent": "n148",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n182",
+   "type": "and",
+   "parent": "n148",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n183",
+   "type": "and",
+   "parent": "n148",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n184",
+   "type": "and",
+   "parent": "n148",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n185",
+   "type": "cin",
+   "label": "a",
+   "parent": "n148",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n186",
+   "type": "cin",
+   "label": "b",
+   "parent": "n148",
+   "x": 0,
+   "y": 2160,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n187",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n148",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n188",
+   "type": "cin",
+   "label": "from right",
+   "parent": "n148",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n189",
+   "type": "cin",
+   "label": "from left",
+   "parent": "n148",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n190",
+   "type": "cout",
+   "label": "y",
+   "parent": "n148",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n191",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n148",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n192",
+   "type": "cluster",
+   "label": "bit 4",
+   "note": "One bit of the ALU: all results at once, and an AND gate at each, opened by its line.",
+   "parent": "n6",
+   "x": 0,
+   "y": 1680
+  },
+  {
+   "id": "n193",
+   "type": "split",
+   "label": "which one",
+   "parent": "n192",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n194",
+   "type": "cin",
+   "label": "choose",
+   "parent": "n192",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n195",
+   "type": "xor",
+   "note": "Turns b round while subtracting: a − b is a + (b turned round) + 1.",
+   "parent": "n192",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n196",
+   "type": "cluster",
+   "label": "full adder",
+   "note": "Adds two bits and the carry from the place before: two half adders, and an OR for the two possible carries.",
+   "parent": "n192",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n197",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n196",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n198",
+   "type": "xor",
+   "parent": "n197",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n199",
+   "type": "and",
+   "parent": "n197",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n200",
+   "type": "cin",
+   "label": "a",
+   "parent": "n197",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n201",
+   "type": "cin",
+   "label": "b",
+   "parent": "n197",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n202",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n197",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n203",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n197",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n204",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n196",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n205",
+   "type": "xor",
+   "parent": "n204",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n206",
+   "type": "and",
+   "parent": "n204",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n207",
+   "type": "cin",
+   "label": "a",
+   "parent": "n204",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n208",
+   "type": "cin",
+   "label": "b",
+   "parent": "n204",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n209",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n204",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n210",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n204",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n211",
+   "type": "or",
+   "parent": "n196",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n212",
+   "type": "cin",
+   "label": "a",
+   "parent": "n196",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n213",
+   "type": "cin",
+   "label": "b",
+   "parent": "n196",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n214",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n196",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n215",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n196",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n216",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n196",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n217",
+   "type": "and",
+   "parent": "n192",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n218",
+   "type": "or",
+   "parent": "n192",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n219",
+   "type": "xor",
+   "parent": "n192",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n220",
+   "type": "or",
+   "note": "The adder serves + and −.",
+   "parent": "n192",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n221",
+   "type": "or",
+   "parent": "n192",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1",
+    "inputs": "7"
+   }
+  },
+  {
+   "id": "n222",
+   "type": "and",
+   "parent": "n192",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n223",
+   "type": "and",
+   "parent": "n192",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n224",
+   "type": "and",
+   "parent": "n192",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n225",
+   "type": "and",
+   "parent": "n192",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n226",
+   "type": "and",
+   "parent": "n192",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n227",
+   "type": "and",
+   "parent": "n192",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n228",
+   "type": "and",
+   "parent": "n192",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n229",
+   "type": "cin",
+   "label": "a",
+   "parent": "n192",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n230",
+   "type": "cin",
+   "label": "b",
+   "parent": "n192",
+   "x": 0,
+   "y": 2160,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n231",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n192",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n232",
+   "type": "cin",
+   "label": "from right",
+   "parent": "n192",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n233",
+   "type": "cin",
+   "label": "from left",
+   "parent": "n192",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n234",
+   "type": "cout",
+   "label": "y",
+   "parent": "n192",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n235",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n192",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n236",
+   "type": "cluster",
+   "label": "bit 5",
+   "note": "One bit of the ALU: all results at once, and an AND gate at each, opened by its line.",
+   "parent": "n6",
+   "x": 0,
+   "y": 1800
+  },
+  {
+   "id": "n237",
+   "type": "split",
+   "label": "which one",
+   "parent": "n236",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n238",
+   "type": "cin",
+   "label": "choose",
+   "parent": "n236",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n239",
+   "type": "xor",
+   "note": "Turns b round while subtracting: a − b is a + (b turned round) + 1.",
+   "parent": "n236",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n240",
+   "type": "cluster",
+   "label": "full adder",
+   "note": "Adds two bits and the carry from the place before: two half adders, and an OR for the two possible carries.",
+   "parent": "n236",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n241",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n240",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n242",
+   "type": "xor",
+   "parent": "n241",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n243",
+   "type": "and",
+   "parent": "n241",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n244",
+   "type": "cin",
+   "label": "a",
+   "parent": "n241",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n245",
+   "type": "cin",
+   "label": "b",
+   "parent": "n241",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n246",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n241",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n247",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n241",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n248",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n240",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n249",
+   "type": "xor",
+   "parent": "n248",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n250",
+   "type": "and",
+   "parent": "n248",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n251",
+   "type": "cin",
+   "label": "a",
+   "parent": "n248",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n252",
+   "type": "cin",
+   "label": "b",
+   "parent": "n248",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n253",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n248",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n254",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n248",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n255",
+   "type": "or",
+   "parent": "n240",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n256",
+   "type": "cin",
+   "label": "a",
+   "parent": "n240",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n257",
+   "type": "cin",
+   "label": "b",
+   "parent": "n240",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n258",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n240",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n259",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n240",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n260",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n240",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n261",
+   "type": "and",
+   "parent": "n236",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n262",
+   "type": "or",
+   "parent": "n236",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n263",
+   "type": "xor",
+   "parent": "n236",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n264",
+   "type": "or",
+   "note": "The adder serves + and −.",
+   "parent": "n236",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n265",
+   "type": "or",
+   "parent": "n236",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1",
+    "inputs": "7"
+   }
+  },
+  {
+   "id": "n266",
+   "type": "and",
+   "parent": "n236",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n267",
+   "type": "and",
+   "parent": "n236",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n268",
+   "type": "and",
+   "parent": "n236",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n269",
+   "type": "and",
+   "parent": "n236",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n270",
+   "type": "and",
+   "parent": "n236",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n271",
+   "type": "and",
+   "parent": "n236",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n272",
+   "type": "and",
+   "parent": "n236",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n273",
+   "type": "cin",
+   "label": "a",
+   "parent": "n236",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n274",
+   "type": "cin",
+   "label": "b",
+   "parent": "n236",
+   "x": 0,
+   "y": 2160,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n275",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n236",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n276",
+   "type": "cin",
+   "label": "from right",
+   "parent": "n236",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n277",
+   "type": "cin",
+   "label": "from left",
+   "parent": "n236",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n278",
+   "type": "cout",
+   "label": "y",
+   "parent": "n236",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n279",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n236",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n280",
+   "type": "cluster",
+   "label": "bit 6",
+   "note": "One bit of the ALU: all results at once, and an AND gate at each, opened by its line.",
+   "parent": "n6",
+   "x": 0,
+   "y": 1920
+  },
+  {
+   "id": "n281",
+   "type": "split",
+   "label": "which one",
+   "parent": "n280",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n282",
+   "type": "cin",
+   "label": "choose",
+   "parent": "n280",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n283",
+   "type": "xor",
+   "note": "Turns b round while subtracting: a − b is a + (b turned round) + 1.",
+   "parent": "n280",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n284",
+   "type": "cluster",
+   "label": "full adder",
+   "note": "Adds two bits and the carry from the place before: two half adders, and an OR for the two possible carries.",
+   "parent": "n280",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n285",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n284",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n286",
+   "type": "xor",
+   "parent": "n285",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n287",
+   "type": "and",
+   "parent": "n285",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n288",
+   "type": "cin",
+   "label": "a",
+   "parent": "n285",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n289",
+   "type": "cin",
+   "label": "b",
+   "parent": "n285",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n290",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n285",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n291",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n285",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n292",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n284",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n293",
+   "type": "xor",
+   "parent": "n292",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n294",
+   "type": "and",
+   "parent": "n292",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n295",
+   "type": "cin",
+   "label": "a",
+   "parent": "n292",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n296",
+   "type": "cin",
+   "label": "b",
+   "parent": "n292",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n297",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n292",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n298",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n292",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n299",
+   "type": "or",
+   "parent": "n284",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n300",
+   "type": "cin",
+   "label": "a",
+   "parent": "n284",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n301",
+   "type": "cin",
+   "label": "b",
+   "parent": "n284",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n302",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n284",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n303",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n284",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n304",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n284",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n305",
+   "type": "and",
+   "parent": "n280",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n306",
+   "type": "or",
+   "parent": "n280",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n307",
+   "type": "xor",
+   "parent": "n280",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n308",
+   "type": "or",
+   "note": "The adder serves + and −.",
+   "parent": "n280",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n309",
+   "type": "or",
+   "parent": "n280",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1",
+    "inputs": "7"
+   }
+  },
+  {
+   "id": "n310",
+   "type": "and",
+   "parent": "n280",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n311",
+   "type": "and",
+   "parent": "n280",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n312",
+   "type": "and",
+   "parent": "n280",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n313",
+   "type": "and",
+   "parent": "n280",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n314",
+   "type": "and",
+   "parent": "n280",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n315",
+   "type": "and",
+   "parent": "n280",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n316",
+   "type": "and",
+   "parent": "n280",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n317",
+   "type": "cin",
+   "label": "a",
+   "parent": "n280",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n318",
+   "type": "cin",
+   "label": "b",
+   "parent": "n280",
+   "x": 0,
+   "y": 2160,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n319",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n280",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n320",
+   "type": "cin",
+   "label": "from right",
+   "parent": "n280",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n321",
+   "type": "cin",
+   "label": "from left",
+   "parent": "n280",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n322",
+   "type": "cout",
+   "label": "y",
+   "parent": "n280",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n323",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n280",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n324",
+   "type": "cluster",
+   "label": "bit 7",
+   "note": "One bit of the ALU: all results at once, and an AND gate at each, opened by its line.",
+   "parent": "n6",
+   "x": 0,
+   "y": 2040
+  },
+  {
+   "id": "n325",
+   "type": "split",
+   "label": "which one",
+   "parent": "n324",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n326",
+   "type": "cin",
+   "label": "choose",
+   "parent": "n324",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n327",
+   "type": "xor",
+   "note": "Turns b round while subtracting: a − b is a + (b turned round) + 1.",
+   "parent": "n324",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n328",
+   "type": "cluster",
+   "label": "full adder",
+   "note": "Adds two bits and the carry from the place before: two half adders, and an OR for the two possible carries.",
+   "parent": "n324",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n329",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n328",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n330",
+   "type": "xor",
+   "parent": "n329",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n331",
+   "type": "and",
+   "parent": "n329",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n332",
+   "type": "cin",
+   "label": "a",
+   "parent": "n329",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n333",
+   "type": "cin",
+   "label": "b",
+   "parent": "n329",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n334",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n329",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n335",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n329",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n336",
+   "type": "cluster",
+   "label": "half adder",
+   "note": "Adds two bits: XOR is the sum, AND the carry (1 + 1 = 10).",
+   "parent": "n328",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n337",
+   "type": "xor",
+   "parent": "n336",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n338",
+   "type": "and",
+   "parent": "n336",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n339",
+   "type": "cin",
+   "label": "a",
+   "parent": "n336",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n340",
+   "type": "cin",
+   "label": "b",
+   "parent": "n336",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n341",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n336",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n342",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n336",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n343",
+   "type": "or",
+   "parent": "n328",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n344",
+   "type": "cin",
+   "label": "a",
+   "parent": "n328",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n345",
+   "type": "cin",
+   "label": "b",
+   "parent": "n328",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n346",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n328",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n347",
+   "type": "cout",
+   "label": "sum",
+   "parent": "n328",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n348",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n328",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n349",
+   "type": "and",
+   "parent": "n324",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n350",
+   "type": "or",
+   "parent": "n324",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n351",
+   "type": "xor",
+   "parent": "n324",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n352",
+   "type": "or",
+   "note": "The adder serves + and −.",
+   "parent": "n324",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n353",
+   "type": "or",
+   "parent": "n324",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1",
+    "inputs": "7"
+   }
+  },
+  {
+   "id": "n354",
+   "type": "and",
+   "parent": "n324",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n355",
+   "type": "and",
+   "parent": "n324",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n356",
+   "type": "and",
+   "parent": "n324",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n357",
+   "type": "and",
+   "parent": "n324",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n358",
+   "type": "and",
+   "parent": "n324",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n359",
+   "type": "and",
+   "parent": "n324",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n360",
+   "type": "and",
+   "parent": "n324",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n361",
+   "type": "cin",
+   "label": "a",
+   "parent": "n324",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n362",
+   "type": "cin",
+   "label": "b",
+   "parent": "n324",
+   "x": 0,
+   "y": 2160,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n363",
+   "type": "cin",
+   "label": "cin",
+   "parent": "n324",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n364",
+   "type": "cin",
+   "label": "from right",
+   "parent": "n324",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n365",
+   "type": "cin",
+   "label": "from left",
+   "parent": "n324",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n366",
+   "type": "cout",
+   "label": "y",
+   "parent": "n324",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n367",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n324",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n368",
+   "type": "cluster",
+   "label": "carry",
+   "note": "The carry out of the top bit; while shifting, the bit pushed out.",
+   "parent": "n6",
+   "x": 0,
+   "y": 2160
+  },
+  {
+   "id": "n369",
+   "type": "and",
+   "parent": "n368",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n370",
+   "type": "and",
+   "parent": "n368",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n371",
+   "type": "and",
+   "parent": "n368",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n372",
+   "type": "or",
+   "parent": "n368",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1",
+    "inputs": "3"
+   }
+  },
+  {
+   "id": "n373",
+   "type": "or",
+   "parent": "n368",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n374",
+   "type": "cin",
+   "label": "+",
+   "parent": "n368",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n375",
+   "type": "cin",
+   "label": "−",
+   "parent": "n368",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n376",
+   "type": "cin",
+   "label": "sum carry",
+   "parent": "n368",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n377",
+   "type": "cin",
+   "label": "a7",
+   "parent": "n368",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n378",
+   "type": "cin",
+   "label": "\u003c\u003c",
+   "parent": "n368",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n379",
+   "type": "cin",
+   "label": "a0",
+   "parent": "n368",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n380",
+   "type": "cin",
+   "label": "\u003e\u003e",
+   "parent": "n368",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n381",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n368",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n382",
+   "type": "nor",
+   "parent": "n6",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "bits": "1",
+    "inputs": "8"
+   }
+  },
+  {
+   "id": "n383",
+   "type": "xor",
+   "note": "Overflow: the carry into the sign bit differs from the carry out of it.",
+   "parent": "n6",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n384",
+   "type": "cout",
+   "label": "y",
+   "parent": "n6",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n385",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n6",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n386",
+   "type": "cout",
+   "label": "zero",
+   "parent": "n6",
+   "x": 0,
+   "y": 2760,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n387",
+   "type": "cout",
+   "label": "neg",
+   "parent": "n6",
+   "x": 0,
+   "y": 2880,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n388",
+   "type": "cout",
+   "label": "over",
+   "parent": "n6",
+   "x": 0,
+   "y": 3000,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n389",
+   "type": "alu",
+   "label": "ALU part",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n390",
+   "type": "hexdisplay",
+   "label": "gates say",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n391",
+   "type": "hexdisplay",
+   "label": "part says",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "8"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n7",
+   "out": "y0",
+   "to": "n8",
+   "in": "0"
+  },
+  {
+   "from": "n7",
+   "out": "y1",
+   "to": "n8",
+   "in": "1"
+  },
+  {
+   "from": "n7",
+   "out": "y2",
+   "to": "n8",
+   "in": "2"
+  },
+  {
+   "from": "n7",
+   "out": "y3",
+   "to": "n8",
+   "in": "3"
+  },
+  {
+   "from": "n7",
+   "out": "y4",
+   "to": "n8",
+   "in": "4"
+  },
+  {
+   "from": "n7",
+   "out": "y5",
+   "to": "n8",
+   "in": "5"
+  },
+  {
+   "from": "n7",
+   "out": "y6",
+   "to": "n8",
+   "in": "6"
+  },
+  {
+   "from": "n7",
+   "out": "y7",
+   "to": "n8",
+   "in": "7"
+  },
+  {
+   "from": "n12",
+   "out": "out",
+   "to": "n9",
+   "in": "bus"
+  },
+  {
+   "from": "n13",
+   "out": "out",
+   "to": "n10",
+   "in": "bus"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n18",
+   "out": "out",
+   "to": "n17",
+   "in": "bus"
+  },
+  {
+   "from": "n24",
+   "out": "out",
+   "to": "n22",
+   "in": "a"
+  },
+  {
+   "from": "n24",
+   "out": "out",
+   "to": "n23",
+   "in": "a"
+  },
+  {
+   "from": "n25",
+   "out": "out",
+   "to": "n22",
+   "in": "b"
+  },
+  {
+   "from": "n25",
+   "out": "out",
+   "to": "n23",
+   "in": "b"
+  },
+  {
+   "from": "n22",
+   "out": "y",
+   "to": "n26",
+   "in": "in"
+  },
+  {
+   "from": "n23",
+   "out": "y",
+   "to": "n27",
+   "in": "in"
+  },
+  {
+   "from": "n31",
+   "out": "out",
+   "to": "n29",
+   "in": "a"
+  },
+  {
+   "from": "n31",
+   "out": "out",
+   "to": "n30",
+   "in": "a"
+  },
+  {
+   "from": "n32",
+   "out": "out",
+   "to": "n29",
+   "in": "b"
+  },
+  {
+   "from": "n32",
+   "out": "out",
+   "to": "n30",
+   "in": "b"
+  },
+  {
+   "from": "n29",
+   "out": "y",
+   "to": "n33",
+   "in": "in"
+  },
+  {
+   "from": "n30",
+   "out": "y",
+   "to": "n34",
+   "in": "in"
+  },
+  {
+   "from": "n36",
+   "out": "out",
+   "to": "n21",
+   "in": "a"
+  },
+  {
+   "from": "n37",
+   "out": "out",
+   "to": "n21",
+   "in": "b"
+  },
+  {
+   "from": "n38",
+   "out": "out",
+   "to": "n28",
+   "in": "b"
+  },
+  {
+   "from": "n21",
+   "out": "sum",
+   "to": "n28",
+   "in": "a"
+  },
+  {
+   "from": "n21",
+   "out": "carry",
+   "to": "n35",
+   "in": "a"
+  },
+  {
+   "from": "n28",
+   "out": "carry",
+   "to": "n35",
+   "in": "b"
+  },
+  {
+   "from": "n28",
+   "out": "sum",
+   "to": "n39",
+   "in": "in"
+  },
+  {
+   "from": "n35",
+   "out": "y",
+   "to": "n40",
+   "in": "in"
+  },
+  {
+   "from": "n53",
+   "out": "out",
+   "to": "n20",
+   "in": "a"
+  },
+  {
+   "from": "n53",
+   "out": "out",
+   "to": "n41",
+   "in": "a"
+  },
+  {
+   "from": "n53",
+   "out": "out",
+   "to": "n42",
+   "in": "a"
+  },
+  {
+   "from": "n53",
+   "out": "out",
+   "to": "n43",
+   "in": "a"
+  },
+  {
+   "from": "n54",
+   "out": "out",
+   "to": "n19",
+   "in": "a"
+  },
+  {
+   "from": "n54",
+   "out": "out",
+   "to": "n41",
+   "in": "b"
+  },
+  {
+   "from": "n54",
+   "out": "out",
+   "to": "n42",
+   "in": "b"
+  },
+  {
+   "from": "n54",
+   "out": "out",
+   "to": "n43",
+   "in": "b"
+  },
+  {
+   "from": "n54",
+   "out": "out",
+   "to": "n52",
+   "in": "a"
+  },
+  {
+   "from": "n55",
+   "out": "out",
+   "to": "n20",
+   "in": "cin"
+  },
+  {
+   "from": "n56",
+   "out": "out",
+   "to": "n50",
+   "in": "a"
+  },
+  {
+   "from": "n57",
+   "out": "out",
+   "to": "n51",
+   "in": "a"
+  },
+  {
+   "from": "n17",
+   "out": "1",
+   "to": "n19",
+   "in": "b"
+  },
+  {
+   "from": "n17",
+   "out": "1",
+   "to": "n44",
+   "in": "b"
+  },
+  {
+   "from": "n17",
+   "out": "0",
+   "to": "n44",
+   "in": "a"
+  },
+  {
+   "from": "n19",
+   "out": "y",
+   "to": "n20",
+   "in": "b"
+  },
+  {
+   "from": "n20",
+   "out": "sum",
+   "to": "n46",
+   "in": "a"
+  },
+  {
+   "from": "n41",
+   "out": "y",
+   "to": "n47",
+   "in": "a"
+  },
+  {
+   "from": "n42",
+   "out": "y",
+   "to": "n48",
+   "in": "a"
+  },
+  {
+   "from": "n43",
+   "out": "y",
+   "to": "n49",
+   "in": "a"
+  },
+  {
+   "from": "n44",
+   "out": "y",
+   "to": "n46",
+   "in": "b"
+  },
+  {
+   "from": "n17",
+   "out": "2",
+   "to": "n47",
+   "in": "b"
+  },
+  {
+   "from": "n17",
+   "out": "3",
+   "to": "n48",
+   "in": "b"
+  },
+  {
+   "from": "n17",
+   "out": "4",
+   "to": "n49",
+   "in": "b"
+  },
+  {
+   "from": "n17",
+   "out": "5",
+   "to": "n50",
+   "in": "b"
+  },
+  {
+   "from": "n17",
+   "out": "6",
+   "to": "n51",
+   "in": "b"
+  },
+  {
+   "from": "n17",
+   "out": "7",
+   "to": "n52",
+   "in": "b"
+  },
+  {
+   "from": "n46",
+   "out": "y",
+   "to": "n45",
+   "in": "a"
+  },
+  {
+   "from": "n47",
+   "out": "y",
+   "to": "n45",
+   "in": "b"
+  },
+  {
+   "from": "n48",
+   "out": "y",
+   "to": "n45",
+   "in": "c"
+  },
+  {
+   "from": "n49",
+   "out": "y",
+   "to": "n45",
+   "in": "d"
+  },
+  {
+   "from": "n50",
+   "out": "y",
+   "to": "n45",
+   "in": "e"
+  },
+  {
+   "from": "n51",
+   "out": "y",
+   "to": "n45",
+   "in": "f"
+  },
+  {
+   "from": "n52",
+   "out": "y",
+   "to": "n45",
+   "in": "g"
+  },
+  {
+   "from": "n45",
+   "out": "y",
+   "to": "n58",
+   "in": "in"
+  },
+  {
+   "from": "n20",
+   "out": "carry",
+   "to": "n59",
+   "in": "in"
+  },
+  {
+   "from": "n9",
+   "out": "0",
+   "to": "n16",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "0",
+   "to": "n16",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "bus",
+   "to": "n16",
+   "in": "choose"
+  },
+  {
+   "from": "n16",
+   "out": "y",
+   "to": "n11",
+   "in": "0"
+  },
+  {
+   "from": "n62",
+   "out": "out",
+   "to": "n61",
+   "in": "bus"
+  },
+  {
+   "from": "n68",
+   "out": "out",
+   "to": "n66",
+   "in": "a"
+  },
+  {
+   "from": "n68",
+   "out": "out",
+   "to": "n67",
+   "in": "a"
+  },
+  {
+   "from": "n69",
+   "out": "out",
+   "to": "n66",
+   "in": "b"
+  },
+  {
+   "from": "n69",
+   "out": "out",
+   "to": "n67",
+   "in": "b"
+  },
+  {
+   "from": "n66",
+   "out": "y",
+   "to": "n70",
+   "in": "in"
+  },
+  {
+   "from": "n67",
+   "out": "y",
+   "to": "n71",
+   "in": "in"
+  },
+  {
+   "from": "n75",
+   "out": "out",
+   "to": "n73",
+   "in": "a"
+  },
+  {
+   "from": "n75",
+   "out": "out",
+   "to": "n74",
+   "in": "a"
+  },
+  {
+   "from": "n76",
+   "out": "out",
+   "to": "n73",
+   "in": "b"
+  },
+  {
+   "from": "n76",
+   "out": "out",
+   "to": "n74",
+   "in": "b"
+  },
+  {
+   "from": "n73",
+   "out": "y",
+   "to": "n77",
+   "in": "in"
+  },
+  {
+   "from": "n74",
+   "out": "y",
+   "to": "n78",
+   "in": "in"
+  },
+  {
+   "from": "n80",
+   "out": "out",
+   "to": "n65",
+   "in": "a"
+  },
+  {
+   "from": "n81",
+   "out": "out",
+   "to": "n65",
+   "in": "b"
+  },
+  {
+   "from": "n82",
+   "out": "out",
+   "to": "n72",
+   "in": "b"
+  },
+  {
+   "from": "n65",
+   "out": "sum",
+   "to": "n72",
+   "in": "a"
+  },
+  {
+   "from": "n65",
+   "out": "carry",
+   "to": "n79",
+   "in": "a"
+  },
+  {
+   "from": "n72",
+   "out": "carry",
+   "to": "n79",
+   "in": "b"
+  },
+  {
+   "from": "n72",
+   "out": "sum",
+   "to": "n83",
+   "in": "in"
+  },
+  {
+   "from": "n79",
+   "out": "y",
+   "to": "n84",
+   "in": "in"
+  },
+  {
+   "from": "n97",
+   "out": "out",
+   "to": "n64",
+   "in": "a"
+  },
+  {
+   "from": "n97",
+   "out": "out",
+   "to": "n85",
+   "in": "a"
+  },
+  {
+   "from": "n97",
+   "out": "out",
+   "to": "n86",
+   "in": "a"
+  },
+  {
+   "from": "n97",
+   "out": "out",
+   "to": "n87",
+   "in": "a"
+  },
+  {
+   "from": "n98",
+   "out": "out",
+   "to": "n63",
+   "in": "a"
+  },
+  {
+   "from": "n98",
+   "out": "out",
+   "to": "n85",
+   "in": "b"
+  },
+  {
+   "from": "n98",
+   "out": "out",
+   "to": "n86",
+   "in": "b"
+  },
+  {
+   "from": "n98",
+   "out": "out",
+   "to": "n87",
+   "in": "b"
+  },
+  {
+   "from": "n98",
+   "out": "out",
+   "to": "n96",
+   "in": "a"
+  },
+  {
+   "from": "n99",
+   "out": "out",
+   "to": "n64",
+   "in": "cin"
+  },
+  {
+   "from": "n100",
+   "out": "out",
+   "to": "n94",
+   "in": "a"
+  },
+  {
+   "from": "n101",
+   "out": "out",
+   "to": "n95",
+   "in": "a"
+  },
+  {
+   "from": "n61",
+   "out": "1",
+   "to": "n63",
+   "in": "b"
+  },
+  {
+   "from": "n61",
+   "out": "1",
+   "to": "n88",
+   "in": "b"
+  },
+  {
+   "from": "n61",
+   "out": "0",
+   "to": "n88",
+   "in": "a"
+  },
+  {
+   "from": "n63",
+   "out": "y",
+   "to": "n64",
+   "in": "b"
+  },
+  {
+   "from": "n64",
+   "out": "sum",
+   "to": "n90",
+   "in": "a"
+  },
+  {
+   "from": "n85",
+   "out": "y",
+   "to": "n91",
+   "in": "a"
+  },
+  {
+   "from": "n86",
+   "out": "y",
+   "to": "n92",
+   "in": "a"
+  },
+  {
+   "from": "n87",
+   "out": "y",
+   "to": "n93",
+   "in": "a"
+  },
+  {
+   "from": "n88",
+   "out": "y",
+   "to": "n90",
+   "in": "b"
+  },
+  {
+   "from": "n61",
+   "out": "2",
+   "to": "n91",
+   "in": "b"
+  },
+  {
+   "from": "n61",
+   "out": "3",
+   "to": "n92",
+   "in": "b"
+  },
+  {
+   "from": "n61",
+   "out": "4",
+   "to": "n93",
+   "in": "b"
+  },
+  {
+   "from": "n61",
+   "out": "5",
+   "to": "n94",
+   "in": "b"
+  },
+  {
+   "from": "n61",
+   "out": "6",
+   "to": "n95",
+   "in": "b"
+  },
+  {
+   "from": "n61",
+   "out": "7",
+   "to": "n96",
+   "in": "b"
+  },
+  {
+   "from": "n90",
+   "out": "y",
+   "to": "n89",
+   "in": "a"
+  },
+  {
+   "from": "n91",
+   "out": "y",
+   "to": "n89",
+   "in": "b"
+  },
+  {
+   "from": "n92",
+   "out": "y",
+   "to": "n89",
+   "in": "c"
+  },
+  {
+   "from": "n93",
+   "out": "y",
+   "to": "n89",
+   "in": "d"
+  },
+  {
+   "from": "n94",
+   "out": "y",
+   "to": "n89",
+   "in": "e"
+  },
+  {
+   "from": "n95",
+   "out": "y",
+   "to": "n89",
+   "in": "f"
+  },
+  {
+   "from": "n96",
+   "out": "y",
+   "to": "n89",
+   "in": "g"
+  },
+  {
+   "from": "n89",
+   "out": "y",
+   "to": "n102",
+   "in": "in"
+  },
+  {
+   "from": "n64",
+   "out": "carry",
+   "to": "n103",
+   "in": "in"
+  },
+  {
+   "from": "n9",
+   "out": "1",
+   "to": "n60",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "1",
+   "to": "n60",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "bus",
+   "to": "n60",
+   "in": "choose"
+  },
+  {
+   "from": "n60",
+   "out": "y",
+   "to": "n11",
+   "in": "1"
+  },
+  {
+   "from": "n16",
+   "out": "carry",
+   "to": "n60",
+   "in": "cin"
+  },
+  {
+   "from": "n9",
+   "out": "0",
+   "to": "n60",
+   "in": "from right"
+  },
+  {
+   "from": "n9",
+   "out": "1",
+   "to": "n16",
+   "in": "from left"
+  },
+  {
+   "from": "n106",
+   "out": "out",
+   "to": "n105",
+   "in": "bus"
+  },
+  {
+   "from": "n112",
+   "out": "out",
+   "to": "n110",
+   "in": "a"
+  },
+  {
+   "from": "n112",
+   "out": "out",
+   "to": "n111",
+   "in": "a"
+  },
+  {
+   "from": "n113",
+   "out": "out",
+   "to": "n110",
+   "in": "b"
+  },
+  {
+   "from": "n113",
+   "out": "out",
+   "to": "n111",
+   "in": "b"
+  },
+  {
+   "from": "n110",
+   "out": "y",
+   "to": "n114",
+   "in": "in"
+  },
+  {
+   "from": "n111",
+   "out": "y",
+   "to": "n115",
+   "in": "in"
+  },
+  {
+   "from": "n119",
+   "out": "out",
+   "to": "n117",
+   "in": "a"
+  },
+  {
+   "from": "n119",
+   "out": "out",
+   "to": "n118",
+   "in": "a"
+  },
+  {
+   "from": "n120",
+   "out": "out",
+   "to": "n117",
+   "in": "b"
+  },
+  {
+   "from": "n120",
+   "out": "out",
+   "to": "n118",
+   "in": "b"
+  },
+  {
+   "from": "n117",
+   "out": "y",
+   "to": "n121",
+   "in": "in"
+  },
+  {
+   "from": "n118",
+   "out": "y",
+   "to": "n122",
+   "in": "in"
+  },
+  {
+   "from": "n124",
+   "out": "out",
+   "to": "n109",
+   "in": "a"
+  },
+  {
+   "from": "n125",
+   "out": "out",
+   "to": "n109",
+   "in": "b"
+  },
+  {
+   "from": "n126",
+   "out": "out",
+   "to": "n116",
+   "in": "b"
+  },
+  {
+   "from": "n109",
+   "out": "sum",
+   "to": "n116",
+   "in": "a"
+  },
+  {
+   "from": "n109",
+   "out": "carry",
+   "to": "n123",
+   "in": "a"
+  },
+  {
+   "from": "n116",
+   "out": "carry",
+   "to": "n123",
+   "in": "b"
+  },
+  {
+   "from": "n116",
+   "out": "sum",
+   "to": "n127",
+   "in": "in"
+  },
+  {
+   "from": "n123",
+   "out": "y",
+   "to": "n128",
+   "in": "in"
+  },
+  {
+   "from": "n141",
+   "out": "out",
+   "to": "n108",
+   "in": "a"
+  },
+  {
+   "from": "n141",
+   "out": "out",
+   "to": "n129",
+   "in": "a"
+  },
+  {
+   "from": "n141",
+   "out": "out",
+   "to": "n130",
+   "in": "a"
+  },
+  {
+   "from": "n141",
+   "out": "out",
+   "to": "n131",
+   "in": "a"
+  },
+  {
+   "from": "n142",
+   "out": "out",
+   "to": "n107",
+   "in": "a"
+  },
+  {
+   "from": "n142",
+   "out": "out",
+   "to": "n129",
+   "in": "b"
+  },
+  {
+   "from": "n142",
+   "out": "out",
+   "to": "n130",
+   "in": "b"
+  },
+  {
+   "from": "n142",
+   "out": "out",
+   "to": "n131",
+   "in": "b"
+  },
+  {
+   "from": "n142",
+   "out": "out",
+   "to": "n140",
+   "in": "a"
+  },
+  {
+   "from": "n143",
+   "out": "out",
+   "to": "n108",
+   "in": "cin"
+  },
+  {
+   "from": "n144",
+   "out": "out",
+   "to": "n138",
+   "in": "a"
+  },
+  {
+   "from": "n145",
+   "out": "out",
+   "to": "n139",
+   "in": "a"
+  },
+  {
+   "from": "n105",
+   "out": "1",
+   "to": "n107",
+   "in": "b"
+  },
+  {
+   "from": "n105",
+   "out": "1",
+   "to": "n132",
+   "in": "b"
+  },
+  {
+   "from": "n105",
+   "out": "0",
+   "to": "n132",
+   "in": "a"
+  },
+  {
+   "from": "n107",
+   "out": "y",
+   "to": "n108",
+   "in": "b"
+  },
+  {
+   "from": "n108",
+   "out": "sum",
+   "to": "n134",
+   "in": "a"
+  },
+  {
+   "from": "n129",
+   "out": "y",
+   "to": "n135",
+   "in": "a"
+  },
+  {
+   "from": "n130",
+   "out": "y",
+   "to": "n136",
+   "in": "a"
+  },
+  {
+   "from": "n131",
+   "out": "y",
+   "to": "n137",
+   "in": "a"
+  },
+  {
+   "from": "n132",
+   "out": "y",
+   "to": "n134",
+   "in": "b"
+  },
+  {
+   "from": "n105",
+   "out": "2",
+   "to": "n135",
+   "in": "b"
+  },
+  {
+   "from": "n105",
+   "out": "3",
+   "to": "n136",
+   "in": "b"
+  },
+  {
+   "from": "n105",
+   "out": "4",
+   "to": "n137",
+   "in": "b"
+  },
+  {
+   "from": "n105",
+   "out": "5",
+   "to": "n138",
+   "in": "b"
+  },
+  {
+   "from": "n105",
+   "out": "6",
+   "to": "n139",
+   "in": "b"
+  },
+  {
+   "from": "n105",
+   "out": "7",
+   "to": "n140",
+   "in": "b"
+  },
+  {
+   "from": "n134",
+   "out": "y",
+   "to": "n133",
+   "in": "a"
+  },
+  {
+   "from": "n135",
+   "out": "y",
+   "to": "n133",
+   "in": "b"
+  },
+  {
+   "from": "n136",
+   "out": "y",
+   "to": "n133",
+   "in": "c"
+  },
+  {
+   "from": "n137",
+   "out": "y",
+   "to": "n133",
+   "in": "d"
+  },
+  {
+   "from": "n138",
+   "out": "y",
+   "to": "n133",
+   "in": "e"
+  },
+  {
+   "from": "n139",
+   "out": "y",
+   "to": "n133",
+   "in": "f"
+  },
+  {
+   "from": "n140",
+   "out": "y",
+   "to": "n133",
+   "in": "g"
+  },
+  {
+   "from": "n133",
+   "out": "y",
+   "to": "n146",
+   "in": "in"
+  },
+  {
+   "from": "n108",
+   "out": "carry",
+   "to": "n147",
+   "in": "in"
+  },
+  {
+   "from": "n9",
+   "out": "2",
+   "to": "n104",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "2",
+   "to": "n104",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "bus",
+   "to": "n104",
+   "in": "choose"
+  },
+  {
+   "from": "n104",
+   "out": "y",
+   "to": "n11",
+   "in": "2"
+  },
+  {
+   "from": "n60",
+   "out": "carry",
+   "to": "n104",
+   "in": "cin"
+  },
+  {
+   "from": "n9",
+   "out": "1",
+   "to": "n104",
+   "in": "from right"
+  },
+  {
+   "from": "n9",
+   "out": "2",
+   "to": "n60",
+   "in": "from left"
+  },
+  {
+   "from": "n150",
+   "out": "out",
+   "to": "n149",
+   "in": "bus"
+  },
+  {
+   "from": "n156",
+   "out": "out",
+   "to": "n154",
+   "in": "a"
+  },
+  {
+   "from": "n156",
+   "out": "out",
+   "to": "n155",
+   "in": "a"
+  },
+  {
+   "from": "n157",
+   "out": "out",
+   "to": "n154",
+   "in": "b"
+  },
+  {
+   "from": "n157",
+   "out": "out",
+   "to": "n155",
+   "in": "b"
+  },
+  {
+   "from": "n154",
+   "out": "y",
+   "to": "n158",
+   "in": "in"
+  },
+  {
+   "from": "n155",
+   "out": "y",
+   "to": "n159",
+   "in": "in"
+  },
+  {
+   "from": "n163",
+   "out": "out",
+   "to": "n161",
+   "in": "a"
+  },
+  {
+   "from": "n163",
+   "out": "out",
+   "to": "n162",
+   "in": "a"
+  },
+  {
+   "from": "n164",
+   "out": "out",
+   "to": "n161",
+   "in": "b"
+  },
+  {
+   "from": "n164",
+   "out": "out",
+   "to": "n162",
+   "in": "b"
+  },
+  {
+   "from": "n161",
+   "out": "y",
+   "to": "n165",
+   "in": "in"
+  },
+  {
+   "from": "n162",
+   "out": "y",
+   "to": "n166",
+   "in": "in"
+  },
+  {
+   "from": "n168",
+   "out": "out",
+   "to": "n153",
+   "in": "a"
+  },
+  {
+   "from": "n169",
+   "out": "out",
+   "to": "n153",
+   "in": "b"
+  },
+  {
+   "from": "n170",
+   "out": "out",
+   "to": "n160",
+   "in": "b"
+  },
+  {
+   "from": "n153",
+   "out": "sum",
+   "to": "n160",
+   "in": "a"
+  },
+  {
+   "from": "n153",
+   "out": "carry",
+   "to": "n167",
+   "in": "a"
+  },
+  {
+   "from": "n160",
+   "out": "carry",
+   "to": "n167",
+   "in": "b"
+  },
+  {
+   "from": "n160",
+   "out": "sum",
+   "to": "n171",
+   "in": "in"
+  },
+  {
+   "from": "n167",
+   "out": "y",
+   "to": "n172",
+   "in": "in"
+  },
+  {
+   "from": "n185",
+   "out": "out",
+   "to": "n152",
+   "in": "a"
+  },
+  {
+   "from": "n185",
+   "out": "out",
+   "to": "n173",
+   "in": "a"
+  },
+  {
+   "from": "n185",
+   "out": "out",
+   "to": "n174",
+   "in": "a"
+  },
+  {
+   "from": "n185",
+   "out": "out",
+   "to": "n175",
+   "in": "a"
+  },
+  {
+   "from": "n186",
+   "out": "out",
+   "to": "n151",
+   "in": "a"
+  },
+  {
+   "from": "n186",
+   "out": "out",
+   "to": "n173",
+   "in": "b"
+  },
+  {
+   "from": "n186",
+   "out": "out",
+   "to": "n174",
+   "in": "b"
+  },
+  {
+   "from": "n186",
+   "out": "out",
+   "to": "n175",
+   "in": "b"
+  },
+  {
+   "from": "n186",
+   "out": "out",
+   "to": "n184",
+   "in": "a"
+  },
+  {
+   "from": "n187",
+   "out": "out",
+   "to": "n152",
+   "in": "cin"
+  },
+  {
+   "from": "n188",
+   "out": "out",
+   "to": "n182",
+   "in": "a"
+  },
+  {
+   "from": "n189",
+   "out": "out",
+   "to": "n183",
+   "in": "a"
+  },
+  {
+   "from": "n149",
+   "out": "1",
+   "to": "n151",
+   "in": "b"
+  },
+  {
+   "from": "n149",
+   "out": "1",
+   "to": "n176",
+   "in": "b"
+  },
+  {
+   "from": "n149",
+   "out": "0",
+   "to": "n176",
+   "in": "a"
+  },
+  {
+   "from": "n151",
+   "out": "y",
+   "to": "n152",
+   "in": "b"
+  },
+  {
+   "from": "n152",
+   "out": "sum",
+   "to": "n178",
+   "in": "a"
+  },
+  {
+   "from": "n173",
+   "out": "y",
+   "to": "n179",
+   "in": "a"
+  },
+  {
+   "from": "n174",
+   "out": "y",
+   "to": "n180",
+   "in": "a"
+  },
+  {
+   "from": "n175",
+   "out": "y",
+   "to": "n181",
+   "in": "a"
+  },
+  {
+   "from": "n176",
+   "out": "y",
+   "to": "n178",
+   "in": "b"
+  },
+  {
+   "from": "n149",
+   "out": "2",
+   "to": "n179",
+   "in": "b"
+  },
+  {
+   "from": "n149",
+   "out": "3",
+   "to": "n180",
+   "in": "b"
+  },
+  {
+   "from": "n149",
+   "out": "4",
+   "to": "n181",
+   "in": "b"
+  },
+  {
+   "from": "n149",
+   "out": "5",
+   "to": "n182",
+   "in": "b"
+  },
+  {
+   "from": "n149",
+   "out": "6",
+   "to": "n183",
+   "in": "b"
+  },
+  {
+   "from": "n149",
+   "out": "7",
+   "to": "n184",
+   "in": "b"
+  },
+  {
+   "from": "n178",
+   "out": "y",
+   "to": "n177",
+   "in": "a"
+  },
+  {
+   "from": "n179",
+   "out": "y",
+   "to": "n177",
+   "in": "b"
+  },
+  {
+   "from": "n180",
+   "out": "y",
+   "to": "n177",
+   "in": "c"
+  },
+  {
+   "from": "n181",
+   "out": "y",
+   "to": "n177",
+   "in": "d"
+  },
+  {
+   "from": "n182",
+   "out": "y",
+   "to": "n177",
+   "in": "e"
+  },
+  {
+   "from": "n183",
+   "out": "y",
+   "to": "n177",
+   "in": "f"
+  },
+  {
+   "from": "n184",
+   "out": "y",
+   "to": "n177",
+   "in": "g"
+  },
+  {
+   "from": "n177",
+   "out": "y",
+   "to": "n190",
+   "in": "in"
+  },
+  {
+   "from": "n152",
+   "out": "carry",
+   "to": "n191",
+   "in": "in"
+  },
+  {
+   "from": "n9",
+   "out": "3",
+   "to": "n148",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "3",
+   "to": "n148",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "bus",
+   "to": "n148",
+   "in": "choose"
+  },
+  {
+   "from": "n148",
+   "out": "y",
+   "to": "n11",
+   "in": "3"
+  },
+  {
+   "from": "n104",
+   "out": "carry",
+   "to": "n148",
+   "in": "cin"
+  },
+  {
+   "from": "n9",
+   "out": "2",
+   "to": "n148",
+   "in": "from right"
+  },
+  {
+   "from": "n9",
+   "out": "3",
+   "to": "n104",
+   "in": "from left"
+  },
+  {
+   "from": "n194",
+   "out": "out",
+   "to": "n193",
+   "in": "bus"
+  },
+  {
+   "from": "n200",
+   "out": "out",
+   "to": "n198",
+   "in": "a"
+  },
+  {
+   "from": "n200",
+   "out": "out",
+   "to": "n199",
+   "in": "a"
+  },
+  {
+   "from": "n201",
+   "out": "out",
+   "to": "n198",
+   "in": "b"
+  },
+  {
+   "from": "n201",
+   "out": "out",
+   "to": "n199",
+   "in": "b"
+  },
+  {
+   "from": "n198",
+   "out": "y",
+   "to": "n202",
+   "in": "in"
+  },
+  {
+   "from": "n199",
+   "out": "y",
+   "to": "n203",
+   "in": "in"
+  },
+  {
+   "from": "n207",
+   "out": "out",
+   "to": "n205",
+   "in": "a"
+  },
+  {
+   "from": "n207",
+   "out": "out",
+   "to": "n206",
+   "in": "a"
+  },
+  {
+   "from": "n208",
+   "out": "out",
+   "to": "n205",
+   "in": "b"
+  },
+  {
+   "from": "n208",
+   "out": "out",
+   "to": "n206",
+   "in": "b"
+  },
+  {
+   "from": "n205",
+   "out": "y",
+   "to": "n209",
+   "in": "in"
+  },
+  {
+   "from": "n206",
+   "out": "y",
+   "to": "n210",
+   "in": "in"
+  },
+  {
+   "from": "n212",
+   "out": "out",
+   "to": "n197",
+   "in": "a"
+  },
+  {
+   "from": "n213",
+   "out": "out",
+   "to": "n197",
+   "in": "b"
+  },
+  {
+   "from": "n214",
+   "out": "out",
+   "to": "n204",
+   "in": "b"
+  },
+  {
+   "from": "n197",
+   "out": "sum",
+   "to": "n204",
+   "in": "a"
+  },
+  {
+   "from": "n197",
+   "out": "carry",
+   "to": "n211",
+   "in": "a"
+  },
+  {
+   "from": "n204",
+   "out": "carry",
+   "to": "n211",
+   "in": "b"
+  },
+  {
+   "from": "n204",
+   "out": "sum",
+   "to": "n215",
+   "in": "in"
+  },
+  {
+   "from": "n211",
+   "out": "y",
+   "to": "n216",
+   "in": "in"
+  },
+  {
+   "from": "n229",
+   "out": "out",
+   "to": "n196",
+   "in": "a"
+  },
+  {
+   "from": "n229",
+   "out": "out",
+   "to": "n217",
+   "in": "a"
+  },
+  {
+   "from": "n229",
+   "out": "out",
+   "to": "n218",
+   "in": "a"
+  },
+  {
+   "from": "n229",
+   "out": "out",
+   "to": "n219",
+   "in": "a"
+  },
+  {
+   "from": "n230",
+   "out": "out",
+   "to": "n195",
+   "in": "a"
+  },
+  {
+   "from": "n230",
+   "out": "out",
+   "to": "n217",
+   "in": "b"
+  },
+  {
+   "from": "n230",
+   "out": "out",
+   "to": "n218",
+   "in": "b"
+  },
+  {
+   "from": "n230",
+   "out": "out",
+   "to": "n219",
+   "in": "b"
+  },
+  {
+   "from": "n230",
+   "out": "out",
+   "to": "n228",
+   "in": "a"
+  },
+  {
+   "from": "n231",
+   "out": "out",
+   "to": "n196",
+   "in": "cin"
+  },
+  {
+   "from": "n232",
+   "out": "out",
+   "to": "n226",
+   "in": "a"
+  },
+  {
+   "from": "n233",
+   "out": "out",
+   "to": "n227",
+   "in": "a"
+  },
+  {
+   "from": "n193",
+   "out": "1",
+   "to": "n195",
+   "in": "b"
+  },
+  {
+   "from": "n193",
+   "out": "1",
+   "to": "n220",
+   "in": "b"
+  },
+  {
+   "from": "n193",
+   "out": "0",
+   "to": "n220",
+   "in": "a"
+  },
+  {
+   "from": "n195",
+   "out": "y",
+   "to": "n196",
+   "in": "b"
+  },
+  {
+   "from": "n196",
+   "out": "sum",
+   "to": "n222",
+   "in": "a"
+  },
+  {
+   "from": "n217",
+   "out": "y",
+   "to": "n223",
+   "in": "a"
+  },
+  {
+   "from": "n218",
+   "out": "y",
+   "to": "n224",
+   "in": "a"
+  },
+  {
+   "from": "n219",
+   "out": "y",
+   "to": "n225",
+   "in": "a"
+  },
+  {
+   "from": "n220",
+   "out": "y",
+   "to": "n222",
+   "in": "b"
+  },
+  {
+   "from": "n193",
+   "out": "2",
+   "to": "n223",
+   "in": "b"
+  },
+  {
+   "from": "n193",
+   "out": "3",
+   "to": "n224",
+   "in": "b"
+  },
+  {
+   "from": "n193",
+   "out": "4",
+   "to": "n225",
+   "in": "b"
+  },
+  {
+   "from": "n193",
+   "out": "5",
+   "to": "n226",
+   "in": "b"
+  },
+  {
+   "from": "n193",
+   "out": "6",
+   "to": "n227",
+   "in": "b"
+  },
+  {
+   "from": "n193",
+   "out": "7",
+   "to": "n228",
+   "in": "b"
+  },
+  {
+   "from": "n222",
+   "out": "y",
+   "to": "n221",
+   "in": "a"
+  },
+  {
+   "from": "n223",
+   "out": "y",
+   "to": "n221",
+   "in": "b"
+  },
+  {
+   "from": "n224",
+   "out": "y",
+   "to": "n221",
+   "in": "c"
+  },
+  {
+   "from": "n225",
+   "out": "y",
+   "to": "n221",
+   "in": "d"
+  },
+  {
+   "from": "n226",
+   "out": "y",
+   "to": "n221",
+   "in": "e"
+  },
+  {
+   "from": "n227",
+   "out": "y",
+   "to": "n221",
+   "in": "f"
+  },
+  {
+   "from": "n228",
+   "out": "y",
+   "to": "n221",
+   "in": "g"
+  },
+  {
+   "from": "n221",
+   "out": "y",
+   "to": "n234",
+   "in": "in"
+  },
+  {
+   "from": "n196",
+   "out": "carry",
+   "to": "n235",
+   "in": "in"
+  },
+  {
+   "from": "n9",
+   "out": "4",
+   "to": "n192",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "4",
+   "to": "n192",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "bus",
+   "to": "n192",
+   "in": "choose"
+  },
+  {
+   "from": "n192",
+   "out": "y",
+   "to": "n11",
+   "in": "4"
+  },
+  {
+   "from": "n148",
+   "out": "carry",
+   "to": "n192",
+   "in": "cin"
+  },
+  {
+   "from": "n9",
+   "out": "3",
+   "to": "n192",
+   "in": "from right"
+  },
+  {
+   "from": "n9",
+   "out": "4",
+   "to": "n148",
+   "in": "from left"
+  },
+  {
+   "from": "n238",
+   "out": "out",
+   "to": "n237",
+   "in": "bus"
+  },
+  {
+   "from": "n244",
+   "out": "out",
+   "to": "n242",
+   "in": "a"
+  },
+  {
+   "from": "n244",
+   "out": "out",
+   "to": "n243",
+   "in": "a"
+  },
+  {
+   "from": "n245",
+   "out": "out",
+   "to": "n242",
+   "in": "b"
+  },
+  {
+   "from": "n245",
+   "out": "out",
+   "to": "n243",
+   "in": "b"
+  },
+  {
+   "from": "n242",
+   "out": "y",
+   "to": "n246",
+   "in": "in"
+  },
+  {
+   "from": "n243",
+   "out": "y",
+   "to": "n247",
+   "in": "in"
+  },
+  {
+   "from": "n251",
+   "out": "out",
+   "to": "n249",
+   "in": "a"
+  },
+  {
+   "from": "n251",
+   "out": "out",
+   "to": "n250",
+   "in": "a"
+  },
+  {
+   "from": "n252",
+   "out": "out",
+   "to": "n249",
+   "in": "b"
+  },
+  {
+   "from": "n252",
+   "out": "out",
+   "to": "n250",
+   "in": "b"
+  },
+  {
+   "from": "n249",
+   "out": "y",
+   "to": "n253",
+   "in": "in"
+  },
+  {
+   "from": "n250",
+   "out": "y",
+   "to": "n254",
+   "in": "in"
+  },
+  {
+   "from": "n256",
+   "out": "out",
+   "to": "n241",
+   "in": "a"
+  },
+  {
+   "from": "n257",
+   "out": "out",
+   "to": "n241",
+   "in": "b"
+  },
+  {
+   "from": "n258",
+   "out": "out",
+   "to": "n248",
+   "in": "b"
+  },
+  {
+   "from": "n241",
+   "out": "sum",
+   "to": "n248",
+   "in": "a"
+  },
+  {
+   "from": "n241",
+   "out": "carry",
+   "to": "n255",
+   "in": "a"
+  },
+  {
+   "from": "n248",
+   "out": "carry",
+   "to": "n255",
+   "in": "b"
+  },
+  {
+   "from": "n248",
+   "out": "sum",
+   "to": "n259",
+   "in": "in"
+  },
+  {
+   "from": "n255",
+   "out": "y",
+   "to": "n260",
+   "in": "in"
+  },
+  {
+   "from": "n273",
+   "out": "out",
+   "to": "n240",
+   "in": "a"
+  },
+  {
+   "from": "n273",
+   "out": "out",
+   "to": "n261",
+   "in": "a"
+  },
+  {
+   "from": "n273",
+   "out": "out",
+   "to": "n262",
+   "in": "a"
+  },
+  {
+   "from": "n273",
+   "out": "out",
+   "to": "n263",
+   "in": "a"
+  },
+  {
+   "from": "n274",
+   "out": "out",
+   "to": "n239",
+   "in": "a"
+  },
+  {
+   "from": "n274",
+   "out": "out",
+   "to": "n261",
+   "in": "b"
+  },
+  {
+   "from": "n274",
+   "out": "out",
+   "to": "n262",
+   "in": "b"
+  },
+  {
+   "from": "n274",
+   "out": "out",
+   "to": "n263",
+   "in": "b"
+  },
+  {
+   "from": "n274",
+   "out": "out",
+   "to": "n272",
+   "in": "a"
+  },
+  {
+   "from": "n275",
+   "out": "out",
+   "to": "n240",
+   "in": "cin"
+  },
+  {
+   "from": "n276",
+   "out": "out",
+   "to": "n270",
+   "in": "a"
+  },
+  {
+   "from": "n277",
+   "out": "out",
+   "to": "n271",
+   "in": "a"
+  },
+  {
+   "from": "n237",
+   "out": "1",
+   "to": "n239",
+   "in": "b"
+  },
+  {
+   "from": "n237",
+   "out": "1",
+   "to": "n264",
+   "in": "b"
+  },
+  {
+   "from": "n237",
+   "out": "0",
+   "to": "n264",
+   "in": "a"
+  },
+  {
+   "from": "n239",
+   "out": "y",
+   "to": "n240",
+   "in": "b"
+  },
+  {
+   "from": "n240",
+   "out": "sum",
+   "to": "n266",
+   "in": "a"
+  },
+  {
+   "from": "n261",
+   "out": "y",
+   "to": "n267",
+   "in": "a"
+  },
+  {
+   "from": "n262",
+   "out": "y",
+   "to": "n268",
+   "in": "a"
+  },
+  {
+   "from": "n263",
+   "out": "y",
+   "to": "n269",
+   "in": "a"
+  },
+  {
+   "from": "n264",
+   "out": "y",
+   "to": "n266",
+   "in": "b"
+  },
+  {
+   "from": "n237",
+   "out": "2",
+   "to": "n267",
+   "in": "b"
+  },
+  {
+   "from": "n237",
+   "out": "3",
+   "to": "n268",
+   "in": "b"
+  },
+  {
+   "from": "n237",
+   "out": "4",
+   "to": "n269",
+   "in": "b"
+  },
+  {
+   "from": "n237",
+   "out": "5",
+   "to": "n270",
+   "in": "b"
+  },
+  {
+   "from": "n237",
+   "out": "6",
+   "to": "n271",
+   "in": "b"
+  },
+  {
+   "from": "n237",
+   "out": "7",
+   "to": "n272",
+   "in": "b"
+  },
+  {
+   "from": "n266",
+   "out": "y",
+   "to": "n265",
+   "in": "a"
+  },
+  {
+   "from": "n267",
+   "out": "y",
+   "to": "n265",
+   "in": "b"
+  },
+  {
+   "from": "n268",
+   "out": "y",
+   "to": "n265",
+   "in": "c"
+  },
+  {
+   "from": "n269",
+   "out": "y",
+   "to": "n265",
+   "in": "d"
+  },
+  {
+   "from": "n270",
+   "out": "y",
+   "to": "n265",
+   "in": "e"
+  },
+  {
+   "from": "n271",
+   "out": "y",
+   "to": "n265",
+   "in": "f"
+  },
+  {
+   "from": "n272",
+   "out": "y",
+   "to": "n265",
+   "in": "g"
+  },
+  {
+   "from": "n265",
+   "out": "y",
+   "to": "n278",
+   "in": "in"
+  },
+  {
+   "from": "n240",
+   "out": "carry",
+   "to": "n279",
+   "in": "in"
+  },
+  {
+   "from": "n9",
+   "out": "5",
+   "to": "n236",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "5",
+   "to": "n236",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "bus",
+   "to": "n236",
+   "in": "choose"
+  },
+  {
+   "from": "n236",
+   "out": "y",
+   "to": "n11",
+   "in": "5"
+  },
+  {
+   "from": "n192",
+   "out": "carry",
+   "to": "n236",
+   "in": "cin"
+  },
+  {
+   "from": "n9",
+   "out": "4",
+   "to": "n236",
+   "in": "from right"
+  },
+  {
+   "from": "n9",
+   "out": "5",
+   "to": "n192",
+   "in": "from left"
+  },
+  {
+   "from": "n282",
+   "out": "out",
+   "to": "n281",
+   "in": "bus"
+  },
+  {
+   "from": "n288",
+   "out": "out",
+   "to": "n286",
+   "in": "a"
+  },
+  {
+   "from": "n288",
+   "out": "out",
+   "to": "n287",
+   "in": "a"
+  },
+  {
+   "from": "n289",
+   "out": "out",
+   "to": "n286",
+   "in": "b"
+  },
+  {
+   "from": "n289",
+   "out": "out",
+   "to": "n287",
+   "in": "b"
+  },
+  {
+   "from": "n286",
+   "out": "y",
+   "to": "n290",
+   "in": "in"
+  },
+  {
+   "from": "n287",
+   "out": "y",
+   "to": "n291",
+   "in": "in"
+  },
+  {
+   "from": "n295",
+   "out": "out",
+   "to": "n293",
+   "in": "a"
+  },
+  {
+   "from": "n295",
+   "out": "out",
+   "to": "n294",
+   "in": "a"
+  },
+  {
+   "from": "n296",
+   "out": "out",
+   "to": "n293",
+   "in": "b"
+  },
+  {
+   "from": "n296",
+   "out": "out",
+   "to": "n294",
+   "in": "b"
+  },
+  {
+   "from": "n293",
+   "out": "y",
+   "to": "n297",
+   "in": "in"
+  },
+  {
+   "from": "n294",
+   "out": "y",
+   "to": "n298",
+   "in": "in"
+  },
+  {
+   "from": "n300",
+   "out": "out",
+   "to": "n285",
+   "in": "a"
+  },
+  {
+   "from": "n301",
+   "out": "out",
+   "to": "n285",
+   "in": "b"
+  },
+  {
+   "from": "n302",
+   "out": "out",
+   "to": "n292",
+   "in": "b"
+  },
+  {
+   "from": "n285",
+   "out": "sum",
+   "to": "n292",
+   "in": "a"
+  },
+  {
+   "from": "n285",
+   "out": "carry",
+   "to": "n299",
+   "in": "a"
+  },
+  {
+   "from": "n292",
+   "out": "carry",
+   "to": "n299",
+   "in": "b"
+  },
+  {
+   "from": "n292",
+   "out": "sum",
+   "to": "n303",
+   "in": "in"
+  },
+  {
+   "from": "n299",
+   "out": "y",
+   "to": "n304",
+   "in": "in"
+  },
+  {
+   "from": "n317",
+   "out": "out",
+   "to": "n284",
+   "in": "a"
+  },
+  {
+   "from": "n317",
+   "out": "out",
+   "to": "n305",
+   "in": "a"
+  },
+  {
+   "from": "n317",
+   "out": "out",
+   "to": "n306",
+   "in": "a"
+  },
+  {
+   "from": "n317",
+   "out": "out",
+   "to": "n307",
+   "in": "a"
+  },
+  {
+   "from": "n318",
+   "out": "out",
+   "to": "n283",
+   "in": "a"
+  },
+  {
+   "from": "n318",
+   "out": "out",
+   "to": "n305",
+   "in": "b"
+  },
+  {
+   "from": "n318",
+   "out": "out",
+   "to": "n306",
+   "in": "b"
+  },
+  {
+   "from": "n318",
+   "out": "out",
+   "to": "n307",
+   "in": "b"
+  },
+  {
+   "from": "n318",
+   "out": "out",
+   "to": "n316",
+   "in": "a"
+  },
+  {
+   "from": "n319",
+   "out": "out",
+   "to": "n284",
+   "in": "cin"
+  },
+  {
+   "from": "n320",
+   "out": "out",
+   "to": "n314",
+   "in": "a"
+  },
+  {
+   "from": "n321",
+   "out": "out",
+   "to": "n315",
+   "in": "a"
+  },
+  {
+   "from": "n281",
+   "out": "1",
+   "to": "n283",
+   "in": "b"
+  },
+  {
+   "from": "n281",
+   "out": "1",
+   "to": "n308",
+   "in": "b"
+  },
+  {
+   "from": "n281",
+   "out": "0",
+   "to": "n308",
+   "in": "a"
+  },
+  {
+   "from": "n283",
+   "out": "y",
+   "to": "n284",
+   "in": "b"
+  },
+  {
+   "from": "n284",
+   "out": "sum",
+   "to": "n310",
+   "in": "a"
+  },
+  {
+   "from": "n305",
+   "out": "y",
+   "to": "n311",
+   "in": "a"
+  },
+  {
+   "from": "n306",
+   "out": "y",
+   "to": "n312",
+   "in": "a"
+  },
+  {
+   "from": "n307",
+   "out": "y",
+   "to": "n313",
+   "in": "a"
+  },
+  {
+   "from": "n308",
+   "out": "y",
+   "to": "n310",
+   "in": "b"
+  },
+  {
+   "from": "n281",
+   "out": "2",
+   "to": "n311",
+   "in": "b"
+  },
+  {
+   "from": "n281",
+   "out": "3",
+   "to": "n312",
+   "in": "b"
+  },
+  {
+   "from": "n281",
+   "out": "4",
+   "to": "n313",
+   "in": "b"
+  },
+  {
+   "from": "n281",
+   "out": "5",
+   "to": "n314",
+   "in": "b"
+  },
+  {
+   "from": "n281",
+   "out": "6",
+   "to": "n315",
+   "in": "b"
+  },
+  {
+   "from": "n281",
+   "out": "7",
+   "to": "n316",
+   "in": "b"
+  },
+  {
+   "from": "n310",
+   "out": "y",
+   "to": "n309",
+   "in": "a"
+  },
+  {
+   "from": "n311",
+   "out": "y",
+   "to": "n309",
+   "in": "b"
+  },
+  {
+   "from": "n312",
+   "out": "y",
+   "to": "n309",
+   "in": "c"
+  },
+  {
+   "from": "n313",
+   "out": "y",
+   "to": "n309",
+   "in": "d"
+  },
+  {
+   "from": "n314",
+   "out": "y",
+   "to": "n309",
+   "in": "e"
+  },
+  {
+   "from": "n315",
+   "out": "y",
+   "to": "n309",
+   "in": "f"
+  },
+  {
+   "from": "n316",
+   "out": "y",
+   "to": "n309",
+   "in": "g"
+  },
+  {
+   "from": "n309",
+   "out": "y",
+   "to": "n322",
+   "in": "in"
+  },
+  {
+   "from": "n284",
+   "out": "carry",
+   "to": "n323",
+   "in": "in"
+  },
+  {
+   "from": "n9",
+   "out": "6",
+   "to": "n280",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "6",
+   "to": "n280",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "bus",
+   "to": "n280",
+   "in": "choose"
+  },
+  {
+   "from": "n280",
+   "out": "y",
+   "to": "n11",
+   "in": "6"
+  },
+  {
+   "from": "n236",
+   "out": "carry",
+   "to": "n280",
+   "in": "cin"
+  },
+  {
+   "from": "n9",
+   "out": "5",
+   "to": "n280",
+   "in": "from right"
+  },
+  {
+   "from": "n9",
+   "out": "6",
+   "to": "n236",
+   "in": "from left"
+  },
+  {
+   "from": "n326",
+   "out": "out",
+   "to": "n325",
+   "in": "bus"
+  },
+  {
+   "from": "n332",
+   "out": "out",
+   "to": "n330",
+   "in": "a"
+  },
+  {
+   "from": "n332",
+   "out": "out",
+   "to": "n331",
+   "in": "a"
+  },
+  {
+   "from": "n333",
+   "out": "out",
+   "to": "n330",
+   "in": "b"
+  },
+  {
+   "from": "n333",
+   "out": "out",
+   "to": "n331",
+   "in": "b"
+  },
+  {
+   "from": "n330",
+   "out": "y",
+   "to": "n334",
+   "in": "in"
+  },
+  {
+   "from": "n331",
+   "out": "y",
+   "to": "n335",
+   "in": "in"
+  },
+  {
+   "from": "n339",
+   "out": "out",
+   "to": "n337",
+   "in": "a"
+  },
+  {
+   "from": "n339",
+   "out": "out",
+   "to": "n338",
+   "in": "a"
+  },
+  {
+   "from": "n340",
+   "out": "out",
+   "to": "n337",
+   "in": "b"
+  },
+  {
+   "from": "n340",
+   "out": "out",
+   "to": "n338",
+   "in": "b"
+  },
+  {
+   "from": "n337",
+   "out": "y",
+   "to": "n341",
+   "in": "in"
+  },
+  {
+   "from": "n338",
+   "out": "y",
+   "to": "n342",
+   "in": "in"
+  },
+  {
+   "from": "n344",
+   "out": "out",
+   "to": "n329",
+   "in": "a"
+  },
+  {
+   "from": "n345",
+   "out": "out",
+   "to": "n329",
+   "in": "b"
+  },
+  {
+   "from": "n346",
+   "out": "out",
+   "to": "n336",
+   "in": "b"
+  },
+  {
+   "from": "n329",
+   "out": "sum",
+   "to": "n336",
+   "in": "a"
+  },
+  {
+   "from": "n329",
+   "out": "carry",
+   "to": "n343",
+   "in": "a"
+  },
+  {
+   "from": "n336",
+   "out": "carry",
+   "to": "n343",
+   "in": "b"
+  },
+  {
+   "from": "n336",
+   "out": "sum",
+   "to": "n347",
+   "in": "in"
+  },
+  {
+   "from": "n343",
+   "out": "y",
+   "to": "n348",
+   "in": "in"
+  },
+  {
+   "from": "n361",
+   "out": "out",
+   "to": "n328",
+   "in": "a"
+  },
+  {
+   "from": "n361",
+   "out": "out",
+   "to": "n349",
+   "in": "a"
+  },
+  {
+   "from": "n361",
+   "out": "out",
+   "to": "n350",
+   "in": "a"
+  },
+  {
+   "from": "n361",
+   "out": "out",
+   "to": "n351",
+   "in": "a"
+  },
+  {
+   "from": "n362",
+   "out": "out",
+   "to": "n327",
+   "in": "a"
+  },
+  {
+   "from": "n362",
+   "out": "out",
+   "to": "n349",
+   "in": "b"
+  },
+  {
+   "from": "n362",
+   "out": "out",
+   "to": "n350",
+   "in": "b"
+  },
+  {
+   "from": "n362",
+   "out": "out",
+   "to": "n351",
+   "in": "b"
+  },
+  {
+   "from": "n362",
+   "out": "out",
+   "to": "n360",
+   "in": "a"
+  },
+  {
+   "from": "n363",
+   "out": "out",
+   "to": "n328",
+   "in": "cin"
+  },
+  {
+   "from": "n364",
+   "out": "out",
+   "to": "n358",
+   "in": "a"
+  },
+  {
+   "from": "n365",
+   "out": "out",
+   "to": "n359",
+   "in": "a"
+  },
+  {
+   "from": "n325",
+   "out": "1",
+   "to": "n327",
+   "in": "b"
+  },
+  {
+   "from": "n325",
+   "out": "1",
+   "to": "n352",
+   "in": "b"
+  },
+  {
+   "from": "n325",
+   "out": "0",
+   "to": "n352",
+   "in": "a"
+  },
+  {
+   "from": "n327",
+   "out": "y",
+   "to": "n328",
+   "in": "b"
+  },
+  {
+   "from": "n328",
+   "out": "sum",
+   "to": "n354",
+   "in": "a"
+  },
+  {
+   "from": "n349",
+   "out": "y",
+   "to": "n355",
+   "in": "a"
+  },
+  {
+   "from": "n350",
+   "out": "y",
+   "to": "n356",
+   "in": "a"
+  },
+  {
+   "from": "n351",
+   "out": "y",
+   "to": "n357",
+   "in": "a"
+  },
+  {
+   "from": "n352",
+   "out": "y",
+   "to": "n354",
+   "in": "b"
+  },
+  {
+   "from": "n325",
+   "out": "2",
+   "to": "n355",
+   "in": "b"
+  },
+  {
+   "from": "n325",
+   "out": "3",
+   "to": "n356",
+   "in": "b"
+  },
+  {
+   "from": "n325",
+   "out": "4",
+   "to": "n357",
+   "in": "b"
+  },
+  {
+   "from": "n325",
+   "out": "5",
+   "to": "n358",
+   "in": "b"
+  },
+  {
+   "from": "n325",
+   "out": "6",
+   "to": "n359",
+   "in": "b"
+  },
+  {
+   "from": "n325",
+   "out": "7",
+   "to": "n360",
+   "in": "b"
+  },
+  {
+   "from": "n354",
+   "out": "y",
+   "to": "n353",
+   "in": "a"
+  },
+  {
+   "from": "n355",
+   "out": "y",
+   "to": "n353",
+   "in": "b"
+  },
+  {
+   "from": "n356",
+   "out": "y",
+   "to": "n353",
+   "in": "c"
+  },
+  {
+   "from": "n357",
+   "out": "y",
+   "to": "n353",
+   "in": "d"
+  },
+  {
+   "from": "n358",
+   "out": "y",
+   "to": "n353",
+   "in": "e"
+  },
+  {
+   "from": "n359",
+   "out": "y",
+   "to": "n353",
+   "in": "f"
+  },
+  {
+   "from": "n360",
+   "out": "y",
+   "to": "n353",
+   "in": "g"
+  },
+  {
+   "from": "n353",
+   "out": "y",
+   "to": "n366",
+   "in": "in"
+  },
+  {
+   "from": "n328",
+   "out": "carry",
+   "to": "n367",
+   "in": "in"
+  },
+  {
+   "from": "n9",
+   "out": "7",
+   "to": "n324",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "7",
+   "to": "n324",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "bus",
+   "to": "n324",
+   "in": "choose"
+  },
+  {
+   "from": "n324",
+   "out": "y",
+   "to": "n11",
+   "in": "7"
+  },
+  {
+   "from": "n280",
+   "out": "carry",
+   "to": "n324",
+   "in": "cin"
+  },
+  {
+   "from": "n9",
+   "out": "6",
+   "to": "n324",
+   "in": "from right"
+  },
+  {
+   "from": "n9",
+   "out": "7",
+   "to": "n280",
+   "in": "from left"
+  },
+  {
+   "from": "n15",
+   "out": "out",
+   "to": "n16",
+   "in": "cin"
+  },
+  {
+   "from": "n15",
+   "out": "out",
+   "to": "n16",
+   "in": "from right"
+  },
+  {
+   "from": "n15",
+   "out": "out",
+   "to": "n324",
+   "in": "from left"
+  },
+  {
+   "from": "n374",
+   "out": "out",
+   "to": "n373",
+   "in": "a"
+  },
+  {
+   "from": "n375",
+   "out": "out",
+   "to": "n373",
+   "in": "b"
+  },
+  {
+   "from": "n373",
+   "out": "y",
+   "to": "n369",
+   "in": "b"
+  },
+  {
+   "from": "n376",
+   "out": "out",
+   "to": "n369",
+   "in": "a"
+  },
+  {
+   "from": "n377",
+   "out": "out",
+   "to": "n370",
+   "in": "a"
+  },
+  {
+   "from": "n378",
+   "out": "out",
+   "to": "n370",
+   "in": "b"
+  },
+  {
+   "from": "n379",
+   "out": "out",
+   "to": "n371",
+   "in": "a"
+  },
+  {
+   "from": "n380",
+   "out": "out",
+   "to": "n371",
+   "in": "b"
+  },
+  {
+   "from": "n369",
+   "out": "y",
+   "to": "n372",
+   "in": "a"
+  },
+  {
+   "from": "n370",
+   "out": "y",
+   "to": "n372",
+   "in": "b"
+  },
+  {
+   "from": "n371",
+   "out": "y",
+   "to": "n372",
+   "in": "c"
+  },
+  {
+   "from": "n372",
+   "out": "y",
+   "to": "n381",
+   "in": "in"
+  },
+  {
+   "from": "n7",
+   "out": "y0",
+   "to": "n368",
+   "in": "+"
+  },
+  {
+   "from": "n7",
+   "out": "y1",
+   "to": "n368",
+   "in": "−"
+  },
+  {
+   "from": "n7",
+   "out": "y5",
+   "to": "n368",
+   "in": "\u003c\u003c"
+  },
+  {
+   "from": "n7",
+   "out": "y6",
+   "to": "n368",
+   "in": "\u003e\u003e"
+  },
+  {
+   "from": "n324",
+   "out": "carry",
+   "to": "n368",
+   "in": "sum carry"
+  },
+  {
+   "from": "n9",
+   "out": "7",
+   "to": "n368",
+   "in": "a7"
+  },
+  {
+   "from": "n9",
+   "out": "0",
+   "to": "n368",
+   "in": "a0"
+  },
+  {
+   "from": "n16",
+   "out": "y",
+   "to": "n382",
+   "in": "a"
+  },
+  {
+   "from": "n60",
+   "out": "y",
+   "to": "n382",
+   "in": "b"
+  },
+  {
+   "from": "n104",
+   "out": "y",
+   "to": "n382",
+   "in": "c"
+  },
+  {
+   "from": "n148",
+   "out": "y",
+   "to": "n382",
+   "in": "d"
+  },
+  {
+   "from": "n192",
+   "out": "y",
+   "to": "n382",
+   "in": "e"
+  },
+  {
+   "from": "n236",
+   "out": "y",
+   "to": "n382",
+   "in": "f"
+  },
+  {
+   "from": "n280",
+   "out": "y",
+   "to": "n382",
+   "in": "g"
+  },
+  {
+   "from": "n324",
+   "out": "y",
+   "to": "n382",
+   "in": "h"
+  },
+  {
+   "from": "n280",
+   "out": "carry",
+   "to": "n383",
+   "in": "a"
+  },
+  {
+   "from": "n324",
+   "out": "carry",
+   "to": "n383",
+   "in": "b"
+  },
+  {
+   "from": "n11",
+   "out": "bus",
+   "to": "n384",
+   "in": "in"
+  },
+  {
+   "from": "n368",
+   "out": "carry",
+   "to": "n385",
+   "in": "in"
+  },
+  {
+   "from": "n382",
+   "out": "y",
+   "to": "n386",
+   "in": "in"
+  },
+  {
+   "from": "n324",
+   "out": "y",
+   "to": "n387",
+   "in": "in"
+  },
+  {
+   "from": "n383",
+   "out": "y",
+   "to": "n388",
+   "in": "in"
+  },
+  {
+   "from": "n2",
+   "out": "y",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n2",
+   "out": "y",
+   "to": "n389",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "y",
+   "to": "n6",
+   "in": "b"
+  },
+  {
+   "from": "n3",
+   "out": "y",
+   "to": "n389",
+   "in": "b"
+  },
+  {
+   "from": "n4",
+   "out": "y",
+   "to": "n6",
+   "in": "op"
+  },
+  {
+   "from": "n4",
+   "out": "y",
+   "to": "n389",
+   "in": "op"
+  },
+  {
+   "from": "n5",
+   "out": "y",
+   "to": "n6",
+   "in": "cin"
+  },
+  {
+   "from": "n5",
+   "out": "y",
+   "to": "n389",
+   "in": "cin"
+  },
+  {
+   "from": "n6",
+   "out": "y",
+   "to": "n390",
+   "in": "a"
+  },
+  {
+   "from": "n389",
+   "out": "y",
+   "to": "n391",
+   "in": "a"
+  }
+ ]
+}

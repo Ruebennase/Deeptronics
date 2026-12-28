@@ -1,0 +1,133 @@
+{
+ "name": "THAT coefficient",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "cluster",
+   "label": "THAT coefficient",
+   "note": "Times a number between 0 and 1: turn the knob.",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n2",
+   "type": "pot",
+   "label": "×",
+   "parent": "n1",
+   "oncard": true,
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 100000,
+    "position": 0.5
+   }
+  },
+  {
+   "id": "n3",
+   "type": "opamp",
+   "parent": "n1",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n4",
+   "type": "cin",
+   "label": "in",
+   "parent": "n1",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n5",
+   "type": "junction",
+   "parent": "n1",
+   "x": 260,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "ground",
+   "parent": "n1",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n7",
+   "type": "junction",
+   "parent": "n1",
+   "x": -120,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "cout",
+   "label": "out",
+   "parent": "n1",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n4",
+   "out": "out",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n2",
+   "out": "b",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n2",
+   "out": "tap",
+   "to": "n3",
+   "in": "+"
+  },
+  {
+   "from": "n3",
+   "out": "out",
+   "to": "n3",
+   "in": "-"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n6",
+   "in": "0V"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n2",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "out",
+   "to": "n8",
+   "in": "in"
+  }
+ ]
+}

@@ -1,0 +1,241 @@
+{
+ "name": "THAT comparator",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "cluster",
+   "label": "THAT comparator",
+   "note": "Chooses: if a + b is above 0, out is what is at \"\u003e0\", otherwise what is at \"\u003c0\".",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n2",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n3",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n4",
+   "type": "comparator",
+   "parent": "n1",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "dead band": 0.02
+   }
+  },
+  {
+   "id": "n5",
+   "type": "analogswitch",
+   "parent": "n1",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n6",
+   "type": "analogswitch",
+   "parent": "n1",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "closed": 1
+   }
+  },
+  {
+   "id": "n7",
+   "type": "resistor",
+   "parent": "n1",
+   "x": 0,
+   "y": 720,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n8",
+   "type": "opamp",
+   "parent": "n1",
+   "x": 0,
+   "y": 840,
+   "params": {
+    "supply +": 12,
+    "supply -": -12
+   }
+  },
+  {
+   "id": "n9",
+   "type": "cin",
+   "label": "a",
+   "parent": "n1",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "cin",
+   "label": "b",
+   "parent": "n1",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n11",
+   "type": "cin",
+   "label": "\u003e0",
+   "parent": "n1",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "cin",
+   "label": "\u003c0",
+   "parent": "n1",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "ground",
+   "parent": "n1",
+   "x": 0,
+   "y": 1440
+  },
+  {
+   "id": "n14",
+   "type": "cout",
+   "label": "out",
+   "parent": "n1",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n9",
+   "out": "out",
+   "to": "n2",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "out",
+   "to": "n3",
+   "in": "a"
+  },
+  {
+   "from": "n11",
+   "out": "out",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "out",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n2",
+   "out": "b",
+   "to": "n4",
+   "in": "+"
+  },
+  {
+   "from": "n3",
+   "out": "b",
+   "to": "n4",
+   "in": "+"
+  },
+  {
+   "from": "n4",
+   "out": "out",
+   "to": "n5",
+   "in": "on"
+  },
+  {
+   "from": "n4",
+   "out": "out",
+   "to": "n6",
+   "in": "on"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n8",
+   "in": "+"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "out",
+   "to": "n8",
+   "in": "-"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n13",
+   "in": "0V"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n4",
+   "in": "-"
+  },
+  {
+   "from": "n8",
+   "out": "out",
+   "to": "n14",
+   "in": "in"
+  }
+ ]
+}

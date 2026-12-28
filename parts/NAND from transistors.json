@@ -1,0 +1,209 @@
+{
+ "name": "NAND from transistors",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n4",
+   "type": "cluster",
+   "label": "NAND from transistors",
+   "note": "Zoom in: the upper two are side by side, the lower two in line.",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n5",
+   "type": "supply",
+   "label": "+5 V",
+   "parent": "n4",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n6",
+   "type": "pmos",
+   "parent": "n4",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n7",
+   "type": "pmos",
+   "parent": "n4",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n8",
+   "type": "nmos",
+   "parent": "n4",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n9",
+   "type": "nmos",
+   "parent": "n4",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n10",
+   "type": "junction",
+   "parent": "n4",
+   "x": 260,
+   "y": 180,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n11",
+   "type": "junction",
+   "parent": "n4",
+   "x": 260,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "junction",
+   "parent": "n4",
+   "x": 260,
+   "y": 540,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "ground",
+   "parent": "n4",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n14",
+   "type": "cin",
+   "label": "a",
+   "parent": "n4",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n15",
+   "type": "cin",
+   "label": "b",
+   "parent": "n4",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n16",
+   "type": "cout",
+   "label": "y",
+   "parent": "n4",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n5",
+   "out": "+",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "s",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "s",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "d",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "d",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "d",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "s",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "d",
+   "to": "n12",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "s",
+   "to": "n13",
+   "in": "0V"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n6",
+   "in": "g"
+  },
+  {
+   "from": "n14",
+   "out": "out",
+   "to": "n8",
+   "in": "g"
+  },
+  {
+   "from": "n15",
+   "out": "out",
+   "to": "n7",
+   "in": "g"
+  },
+  {
+   "from": "n15",
+   "out": "out",
+   "to": "n9",
+   "in": "g"
+  },
+  {
+   "from": "n6",
+   "out": "d",
+   "to": "n16",
+   "in": "in"
+  }
+ ]
+}

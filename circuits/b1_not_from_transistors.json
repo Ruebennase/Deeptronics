@@ -1,0 +1,114 @@
+{
+ "name": "b1_not_from_transistors",
+ "sim": {
+  "speed": 1,
+  "vdd": 5
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "THE SMALLEST THOUGHT: NOT\nTwo transistors make a 1 out of a 0 and a 0 out of a 1. The upper one (P) conducts when its gate is low, the lower one (N) when it is high: never both, so no current flows while nothing changes. That is why a watch battery lasts for years.\n\nClick the 0. Everything digital, up to the processor in your phone, is made of this.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "input",
+   "label": "in",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n3",
+   "type": "supply",
+   "label": "+5 V",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n4",
+   "type": "pmos",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n5",
+   "type": "nmos",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n6",
+   "type": "hexdisplay",
+   "label": "out",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n7",
+   "type": "junction",
+   "x": 260,
+   "y": 420,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "ground",
+   "x": 0,
+   "y": 840
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "y",
+   "to": "n4",
+   "in": "g"
+  },
+  {
+   "from": "n2",
+   "out": "y",
+   "to": "n5",
+   "in": "g"
+  },
+  {
+   "from": "n3",
+   "out": "+",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "s",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "d",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "d",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "s",
+   "to": "n8",
+   "in": "0V"
+  }
+ ]
+}

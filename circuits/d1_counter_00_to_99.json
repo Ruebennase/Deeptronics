@@ -1,0 +1,337 @@
+{
+ "name": "d1_counter_00_to_99",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "COUNTING TO 99\nEach counter goes 0 … 9. At 9 the first one says \"carry\", and at the next beat the second one may count one further: exactly how you carry one in your head.\n\nThe decoder knows which of the seven bars make which digit. Zoom into the digit.\n\nTry: more \"hertz\". Or a third digit: copy the group \"tens\" (⌘D) and wire its carry.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "clock",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "hertz": 4
+   }
+  },
+  {
+   "id": "n3",
+   "type": "input",
+   "label": "count?",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "value": 1
+   },
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n4",
+   "type": "cluster",
+   "label": "ones",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n5",
+   "type": "counter",
+   "label": "0 … 9",
+   "parent": "n4",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "modulo": 10
+   },
+   "settings": {
+    "bits": "4"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "sevendecoder",
+   "parent": "n4",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n7",
+   "type": "seven",
+   "parent": "n4",
+   "oncard": true,
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n8",
+   "type": "cin",
+   "label": "clk",
+   "parent": "n4",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n9",
+   "type": "cin",
+   "label": "en",
+   "parent": "n4",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n4",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n11",
+   "type": "cluster",
+   "label": "tens",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n12",
+   "type": "counter",
+   "label": "0 … 9",
+   "parent": "n11",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "modulo": 10
+   },
+   "settings": {
+    "bits": "4"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "sevendecoder",
+   "parent": "n11",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n14",
+   "type": "seven",
+   "parent": "n11",
+   "oncard": true,
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n15",
+   "type": "cin",
+   "label": "clk",
+   "parent": "n11",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n16",
+   "type": "cin",
+   "label": "en",
+   "parent": "n11",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n17",
+   "type": "cout",
+   "label": "carry",
+   "parent": "n11",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n5",
+   "out": "q",
+   "to": "n6",
+   "in": "n"
+  },
+  {
+   "from": "n6",
+   "out": "a",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n7",
+   "in": "b"
+  },
+  {
+   "from": "n6",
+   "out": "c",
+   "to": "n7",
+   "in": "c"
+  },
+  {
+   "from": "n6",
+   "out": "d",
+   "to": "n7",
+   "in": "d"
+  },
+  {
+   "from": "n6",
+   "out": "e",
+   "to": "n7",
+   "in": "e"
+  },
+  {
+   "from": "n6",
+   "out": "f",
+   "to": "n7",
+   "in": "f"
+  },
+  {
+   "from": "n6",
+   "out": "g",
+   "to": "n7",
+   "in": "g"
+  },
+  {
+   "from": "n8",
+   "out": "out",
+   "to": "n5",
+   "in": "clk"
+  },
+  {
+   "from": "n9",
+   "out": "out",
+   "to": "n5",
+   "in": "en"
+  },
+  {
+   "from": "n5",
+   "out": "carry",
+   "to": "n10",
+   "in": "in"
+  },
+  {
+   "from": "n12",
+   "out": "q",
+   "to": "n13",
+   "in": "n"
+  },
+  {
+   "from": "n13",
+   "out": "a",
+   "to": "n14",
+   "in": "a"
+  },
+  {
+   "from": "n13",
+   "out": "b",
+   "to": "n14",
+   "in": "b"
+  },
+  {
+   "from": "n13",
+   "out": "c",
+   "to": "n14",
+   "in": "c"
+  },
+  {
+   "from": "n13",
+   "out": "d",
+   "to": "n14",
+   "in": "d"
+  },
+  {
+   "from": "n13",
+   "out": "e",
+   "to": "n14",
+   "in": "e"
+  },
+  {
+   "from": "n13",
+   "out": "f",
+   "to": "n14",
+   "in": "f"
+  },
+  {
+   "from": "n13",
+   "out": "g",
+   "to": "n14",
+   "in": "g"
+  },
+  {
+   "from": "n15",
+   "out": "out",
+   "to": "n12",
+   "in": "clk"
+  },
+  {
+   "from": "n16",
+   "out": "out",
+   "to": "n12",
+   "in": "en"
+  },
+  {
+   "from": "n12",
+   "out": "carry",
+   "to": "n17",
+   "in": "in"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n4",
+   "in": "clk"
+  },
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n11",
+   "in": "clk"
+  },
+  {
+   "from": "n3",
+   "out": "y",
+   "to": "n4",
+   "in": "en"
+  },
+  {
+   "from": "n4",
+   "out": "carry",
+   "to": "n11",
+   "in": "en"
+  }
+ ]
+}

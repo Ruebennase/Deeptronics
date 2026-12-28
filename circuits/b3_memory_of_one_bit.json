@@ -1,0 +1,156 @@
+{
+ "name": "b3_memory_of_one_bit",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "HOW A CIRCUIT REMEMBERS\nTwo NOR gates hold each other: whichever button you pressed last, they stay that way after you let go. One bit of memory.\n\nPress \"set\", then \"reset\". Follow the loop: each output is the other's input.\n\nYour computer has some hundred billion of these (or a capacitor each).",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "key",
+   "label": "set",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n3",
+   "type": "key",
+   "label": "reset",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n4",
+   "type": "nor",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n5",
+   "type": "nor",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "led",
+   "label": "remembers",
+   "x": 0,
+   "y": 720,
+   "params": {
+    "colour": 2
+   }
+  },
+  {
+   "id": "n7",
+   "type": "led",
+   "label": "forgot",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n8",
+   "type": "resistor",
+   "x": 0,
+   "y": 960,
+   "params": {
+    "ohms": 330
+   }
+  },
+  {
+   "id": "n9",
+   "type": "resistor",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "ohms": 330
+   }
+  },
+  {
+   "id": "n10",
+   "type": "ground",
+   "x": 0,
+   "y": 1200
+  },
+  {
+   "id": "n11",
+   "type": "ground",
+   "x": 0,
+   "y": 1320
+  }
+ ],
+ "wires": [
+  {
+   "from": "n3",
+   "out": "y",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n2",
+   "out": "y",
+   "to": "n5",
+   "in": "b"
+  },
+  {
+   "from": "n4",
+   "out": "y",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "y",
+   "to": "n8",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "y",
+   "to": "n4",
+   "in": "b"
+  },
+  {
+   "from": "n5",
+   "out": "y",
+   "to": "n9",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "b",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "b",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "k",
+   "to": "n10",
+   "in": "0V"
+  },
+  {
+   "from": "n7",
+   "out": "k",
+   "to": "n11",
+   "in": "0V"
+  }
+ ]
+}

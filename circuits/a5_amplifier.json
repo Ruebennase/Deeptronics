@@ -1,0 +1,235 @@
+{
+ "name": "a5_amplifier",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "ONE TRANSISTOR MAKES IT LOUDER\nA small wave at the base steers a large current through the collector. The two resistors at the base set its resting point; the amplification is Rc / Re = 4.7, upside down (A: in, B: out).\n\nTry: raise \"volts\" of the generator until the top of the wave is cut off: that is distortion.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "supply",
+   "label": "+12 V",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "volts": 12
+   }
+  },
+  {
+   "id": "n3",
+   "type": "resistor",
+   "label": "R1",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 47000
+   }
+  },
+  {
+   "id": "n4",
+   "type": "resistor",
+   "label": "R2",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 10000
+   }
+  },
+  {
+   "id": "n5",
+   "type": "resistor",
+   "label": "Rc",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "ohms": 4700
+   }
+  },
+  {
+   "id": "n6",
+   "type": "resistor",
+   "label": "Re",
+   "x": 0,
+   "y": 720,
+   "params": {
+    "ohms": 1000
+   }
+  },
+  {
+   "id": "n7",
+   "type": "npn",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n8",
+   "type": "generator",
+   "label": "small wave",
+   "x": 0,
+   "y": 960,
+   "params": {
+    "hertz": 440,
+    "volts": 0.3
+   }
+  },
+  {
+   "id": "n9",
+   "type": "capacitor",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "farads": 0.00001
+   }
+  },
+  {
+   "id": "n10",
+   "type": "capacitor",
+   "x": 0,
+   "y": 1200,
+   "params": {
+    "farads": 0.000001
+   }
+  },
+  {
+   "id": "n11",
+   "type": "resistor",
+   "label": "next stage",
+   "x": 0,
+   "y": 1320,
+   "params": {
+    "ohms": 100000
+   }
+  },
+  {
+   "id": "n12",
+   "type": "scope",
+   "label": "A in, B out",
+   "x": 0,
+   "y": 1440,
+   "params": {
+    "level": 0,
+    "time/div": 0.001
+   }
+  },
+  {
+   "id": "n13",
+   "type": "ground",
+   "x": 0,
+   "y": 1560
+  },
+  {
+   "id": "n14",
+   "type": "ground",
+   "x": 0,
+   "y": 1680
+  },
+  {
+   "id": "n15",
+   "type": "ground",
+   "x": 0,
+   "y": 1800
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n3",
+   "in": "a"
+  },
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "+",
+   "to": "n9",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "+",
+   "to": "n12",
+   "in": "A"
+  },
+  {
+   "from": "n9",
+   "out": "b",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "b",
+   "to": "n7",
+   "in": "b"
+  },
+  {
+   "from": "n3",
+   "out": "b",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "c",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n11",
+   "in": "a"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n12",
+   "in": "B"
+  },
+  {
+   "from": "n7",
+   "out": "e",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n13",
+   "in": "0V"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n14",
+   "in": "0V"
+  },
+  {
+   "from": "n11",
+   "out": "b",
+   "to": "n15",
+   "in": "0V"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n8",
+   "in": "-"
+  }
+ ]
+}

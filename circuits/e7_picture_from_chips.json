@@ -1,0 +1,2042 @@
+{
+ "name": "e7_picture_from_chips",
+ "sim": {
+  "speed": 0.02,
+  "vdd": 5
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "A PICTURE FROM ORDINARY CHIPS\nHow the Apple II of 1977 put text on a television. There was no graphics chip: only counters, gates, an adder and a shift register, each to be had in any shop. The time is slowed down 50 times. Slow it further and you see the beam draw.\n\nFOLLOW THE SIGNALS, FROM LEFT TO RIGHT\n1. \"Rhythm\" counts seven dots: one letter's width, and one cycle of the 6502.\n2. \"Where is the beam?\" counts letters and lines.\n3. \"Which letter?\" makes the address in the memory from that.\n4. The memory gives the letter's code. In the first half of each cycle it works for the picture, in the second for the processor. Neither ever waits for the other: Steve Wozniak's best idea.\n5. The character ROM knows the dots of each letter, row by row.\n6. The shift register sends them out one after the other.\n7. The television's beam is bright, or not.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "note",
+   "note": "COMPARED WITH THE ORIGINAL\nThe same: the numbers the counters go through (65 letters a line, 262 lines), the adder trick, the shared memory, the switching over in every cycle, and dark and flashing letters.\n\nDifferent:\n- Only text. The original's other chips chose between text and two kinds of graphics.\n- Its clock ran at 14.3 MHz, twice as fast, and gave the memory's chips their signals. Here it starts at the rhythm of the dots, 7.16 MHz. So the halves of a cycle are 3 and 4 dots long instead of equal.\n- 4 KB of static memory in one part. The original had up to 48 KB in 24 chips which forget quickly. The picture's reading kept them awake.\n- Its cycle at the end of each line was a little longer, to keep the colours still.\n- Picture and pulses go to the television on three wires. The original mixed them into one, with a colour signal.\n- A counter of pictures makes the flashing; there it was a 555.\n- Letters and program are ours.\n\nThe circuit e6 has all this in a single part, and runs at full speed.",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n3",
+   "type": "clock",
+   "label": "7.16 MHz: the dots",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "hertz": 7159090
+   }
+  },
+  {
+   "id": "n4",
+   "type": "cluster",
+   "label": "rhythm",
+   "note": "Counts the 7 dots of a letter. In the first 3 the memory belongs to the picture, in the last 4 to the processor (clk is high). \"last dot\" tells the others to go on at the next beat.",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n5",
+   "type": "counter",
+   "label": "dot 0 to 6",
+   "parent": "n4",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "modulo": 7
+   },
+   "settings": {
+    "bits": "3"
+   }
+  },
+  {
+   "id": "n6",
+   "type": "cin",
+   "label": "dots",
+   "parent": "n4",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n7",
+   "type": "split",
+   "parent": "n4",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "3",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "and",
+   "parent": "n4",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n9",
+   "type": "or",
+   "parent": "n4",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n10",
+   "type": "cout",
+   "label": "last dot",
+   "parent": "n4",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n11",
+   "type": "cout",
+   "label": "clk",
+   "parent": "n4",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n12",
+   "type": "cout",
+   "label": "write",
+   "parent": "n4",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n13",
+   "type": "cluster",
+   "label": "where is the beam?",
+   "note": "H counts the letters of a line: 0, then 64 to 127, that makes 65. The picture is where H is 88 to 127: 40 letters. V counts the lines from 250 to 511, that makes 262; the picture is where V is 256 to 447. The rest is time for the beam to fly back.",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n14",
+   "type": "counter",
+   "label": "H",
+   "parent": "n13",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "7"
+   }
+  },
+  {
+   "id": "n15",
+   "type": "cin",
+   "label": "dots",
+   "parent": "n13",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n16",
+   "type": "split",
+   "parent": "n13",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "7",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n17",
+   "type": "not",
+   "parent": "n13",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n18",
+   "type": "and",
+   "parent": "n13",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n19",
+   "type": "input",
+   "label": "64",
+   "parent": "n13",
+   "x": 0,
+   "y": 720,
+   "params": {
+    "value": 64
+   },
+   "settings": {
+    "bits": "7"
+   }
+  },
+  {
+   "id": "n20",
+   "type": "counter",
+   "label": "V",
+   "parent": "n13",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "9"
+   }
+  },
+  {
+   "id": "n21",
+   "type": "input",
+   "label": "250",
+   "parent": "n13",
+   "x": 0,
+   "y": 960,
+   "params": {
+    "value": 250
+   },
+   "settings": {
+    "bits": "9"
+   }
+  },
+  {
+   "id": "n22",
+   "type": "cin",
+   "label": "last dot",
+   "parent": "n13",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n23",
+   "type": "cout",
+   "label": "H",
+   "parent": "n13",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin7"
+   }
+  },
+  {
+   "id": "n24",
+   "type": "cout",
+   "label": "V",
+   "parent": "n13",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin9"
+   }
+  },
+  {
+   "id": "n25",
+   "type": "cluster",
+   "label": "picture or border?",
+   "note": "Is the beam where the text is? And the pulses that send it back: \"line\" 65 letters apart, \"field\" 262 lines apart.",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n26",
+   "type": "split",
+   "parent": "n25",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "7",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n27",
+   "type": "split",
+   "parent": "n25",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "9",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n28",
+   "type": "cin",
+   "label": "H",
+   "parent": "n25",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin7"
+   }
+  },
+  {
+   "id": "n29",
+   "type": "cin",
+   "label": "V",
+   "parent": "n25",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin9"
+   }
+  },
+  {
+   "id": "n30",
+   "type": "and",
+   "parent": "n25",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n31",
+   "type": "or",
+   "parent": "n25",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n32",
+   "type": "nand",
+   "parent": "n25",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n33",
+   "type": "and",
+   "parent": "n25",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "3"
+   }
+  },
+  {
+   "id": "n34",
+   "type": "not",
+   "parent": "n25",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n35",
+   "type": "not",
+   "parent": "n25",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n36",
+   "type": "and",
+   "parent": "n25",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1",
+    "inputs": "4"
+   }
+  },
+  {
+   "id": "n37",
+   "type": "nor",
+   "parent": "n25",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "4"
+   }
+  },
+  {
+   "id": "n38",
+   "type": "and",
+   "parent": "n25",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n39",
+   "type": "cout",
+   "label": "picture",
+   "parent": "n25",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n40",
+   "type": "cout",
+   "label": "line",
+   "parent": "n25",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n41",
+   "type": "cout",
+   "label": "field",
+   "parent": "n25",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n42",
+   "type": "cluster",
+   "label": "which letter?",
+   "note": "The address of the letter under the beam. Three numbers would have to be added: the column, 40 x the third of the screen, and a constant. Wozniak saw that one of them only takes values that fit into H5 upside down and the adder's carry, so that a single 4-bit adder does it. The price: the lines are in a strange order in the memory.",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n43",
+   "type": "split",
+   "parent": "n42",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "7",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n44",
+   "type": "split",
+   "parent": "n42",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "9",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n45",
+   "type": "cin",
+   "label": "H",
+   "parent": "n42",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin7"
+   }
+  },
+  {
+   "id": "n46",
+   "type": "cin",
+   "label": "V",
+   "parent": "n42",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin9"
+   }
+  },
+  {
+   "id": "n47",
+   "type": "not",
+   "parent": "n42",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n48",
+   "type": "join",
+   "parent": "n42",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "4",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n49",
+   "type": "join",
+   "parent": "n42",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "bits": "4",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n50",
+   "type": "adder",
+   "parent": "n42",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "4"
+   }
+  },
+  {
+   "id": "n51",
+   "type": "pullup",
+   "parent": "n42",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n52",
+   "type": "junction",
+   "parent": "n42",
+   "x": -120,
+   "y": 1020,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n53",
+   "type": "split",
+   "parent": "n42",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "4",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n54",
+   "type": "join",
+   "parent": "n42",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "12",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n55",
+   "type": "cout",
+   "label": "address",
+   "parent": "n42",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin12"
+   }
+  },
+  {
+   "id": "n56",
+   "type": "cpu6502",
+   "x": 0,
+   "y": 960
+  },
+  {
+   "id": "n57",
+   "type": "rom",
+   "label": "program",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "addr": "12",
+    "bits": "8",
+    "language": "6502",
+    "text": "; Writes on the screen while the chips around it draw the picture.\n        .org $F000\nline = $10            ; (and $11) where to write\nfrom = $12            ; (and $13) where the texts are\n\nstart:  LDX #$FF\n        TXS\n        LDX #0        ; spaces everywhere\n        LDA #$A0\nclear:  STA $400,X\n        STA $500,X\n        STA $600,X\n        STA $700,X\n        INX\n        BNE clear\n\n        LDA #\u003ctexts   ; each text: its address on the screen, letters, 0\n        STA from\n        LDA #\u003etexts\n        STA from+1\ntext:   JSR next\n        BEQ count     ; an address in page 0: the end\n        STA line+1\n        JSR next      ; (no text goes over the end of a page)\n        STA line\n        LDX #0\nletter: JSR next\n        BEQ text\n        STA (line,X)\n        INC line\n        BNE letter\n\nnext:   LDY #0        ; the next byte of the texts\n        LDA (from),Y\n        INC from\n        BNE same\n        INC from+1\nsame:   CMP #0\n        RTS\n\ncount:  LDX #5        ; and a number that grows\n        LDA #$B0\nzero:   STA $6B2,X\n        DEX\n        BPL zero\nmore:   LDX #5\ndigit:  INC $6B2,X\n        LDA $6B2,X\n        CMP #$BA\n        BNE more\n        LDA #$B0\n        STA $6B2,X\n        DEX\n        BPL digit\n        BMI more\n\n; normal letters have $80 added, dark on light ones none, flashing ones $40\ntexts:\n        .byte $04,$0A,$C1,$A0,$D0,$C9,$C3,$D4,$D5,$D2,$C5,$A0,$C6,$D2,$CF,$CD,$A0,$C3,$C8,$C9,$D0,$D3,0\n        .byte $05,$82,$D4,$C8,$C9,$D3,$A0,$D4,$C5,$D8,$D4,$A0,$C9,$D3,$A0,$C9,$CE,$A0,$D4,$C8,$C5,$A0,$CD,$C5,$CD,$CF,$D2,$D9,$AE,0\n        .byte $06,$82,$D3,$C9,$D8,$D4,$D9,$A0,$D4,$C9,$CD,$C5,$D3,$A0,$C1,$A0,$D3,$C5,$C3,$CF,$CE,$C4,$A0,$D4,$C8,$C5,$A0,$C3,$C8,$C9,$D0,$D3,$A0,$D2,$C5,$C1,$C4,0\n        .byte $07,$02,$C9,$D4,$AC,$A0,$CC,$C5,$D4,$D4,$C5,$D2,$A0,$C2,$D9,$A0,$CC,$C5,$D4,$D4,$C5,$D2,$AC,$A0,$C1,$CE,$C4,$A0,$D4,$D5,$D2,$CE,$A0,$C9,$D4,0\n        .byte $07,$82,$C9,$CE,$D4,$CF,$A0,$C4,$CF,$D4,$D3,$A0,$C6,$CF,$D2,$A0,$D4,$C8,$C5,$A0,$D4,$C5,$CC,$C5,$D6,$C9,$D3,$C9,$CF,$CE,$AE,0\n        .byte $05,$2A,$20,$04,$01,$12,$0B,$20,$0F,$0E,$20,$0C,$09,$07,$08,$14,$20,0\n        .byte $05,$3E,$46,$4C,$41,$53,$48,$49,$4E,$47,0\n        .byte $06,$AA,$D4,$C8,$C5,$A0,$D0,$D2,$CF,$C3,$C5,$D3,$D3,$CF,$D2,$A0,$C3,$CF,$D5,$CE,$D4,$D3,$BA,0\n        .byte $04,$52,$C1,$C2,$C3,$C4,$C5,$C6,$C7,$C8,$C9,$CA,$CB,$CC,$CD,$CE,$CF,$D0,$D1,$D2,$D3,$D4,$D5,$D6,$D7,$D8,$D9,$DA,0\n        .byte $04,$D2,$B0,$B1,$B2,$B3,$B4,$B5,$B6,$B7,$B8,$B9,$A0,$A1,$A2,$A3,$A4,$A5,$A6,$A7,$A8,$A9,$AA,$AB,$AC,$AD,$AE,$AF,$BA,$BB,$BC,$BD,$BE,$BF,0\n        .byte $07,$D0,$D4,$C8,$C5,$A0,$CC,$C1,$D3,$D4,$A0,$CC,$C9,$CE,$C5,0\n        .byte 0\n"
+   }
+  },
+  {
+   "id": "n58",
+   "type": "mux",
+   "label": "picture or processor",
+   "note": "Every cycle first the picture's address, then the processor's.",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "12",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n59",
+   "type": "ram",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "addr": "12",
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n60",
+   "type": "cluster",
+   "label": "whose turn?",
+   "note": "In the picture's half the memory reads, whatever the processor wants. In the other the highest address bit decides: ROM or memory.",
+   "x": 0,
+   "y": 1440
+  },
+  {
+   "id": "n61",
+   "type": "not",
+   "parent": "n60",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n62",
+   "type": "split",
+   "parent": "n60",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "4",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n63",
+   "type": "cin",
+   "label": "A15-A12",
+   "parent": "n60",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin4"
+   }
+  },
+  {
+   "id": "n64",
+   "type": "not",
+   "parent": "n60",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n65",
+   "type": "or",
+   "parent": "n60",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n66",
+   "type": "or",
+   "parent": "n60",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n67",
+   "type": "cin",
+   "label": "rw",
+   "parent": "n60",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n68",
+   "type": "and",
+   "parent": "n60",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n69",
+   "type": "cin",
+   "label": "clk",
+   "parent": "n60",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n70",
+   "type": "cout",
+   "label": "memory",
+   "parent": "n60",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n71",
+   "type": "cout",
+   "label": "memory rw",
+   "parent": "n60",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n72",
+   "type": "cout",
+   "label": "ROM",
+   "parent": "n60",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n73",
+   "type": "register",
+   "label": "letter",
+   "note": "Holds the code for the picture while the memory works for the processor.",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n74",
+   "type": "cluster",
+   "label": "letter to dots",
+   "note": "The lowest 6 bits of the code and the row (0 to 7) are the address in the character ROM. It answers with 7 dots, which the shift register sends out one by one. The highest 2 bits say whether the letter is dark on light, or flashing.",
+   "x": 0,
+   "y": 1680
+  },
+  {
+   "id": "n75",
+   "type": "shift",
+   "label": "7 dots",
+   "parent": "n74",
+   "x": 0,
+   "y": 120,
+   "settings": {
+    "bits": "8"
+   }
+  },
+  {
+   "id": "n76",
+   "type": "split",
+   "parent": "n74",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "8",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n77",
+   "type": "cin",
+   "label": "letter",
+   "parent": "n74",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin8"
+   }
+  },
+  {
+   "id": "n78",
+   "type": "split",
+   "parent": "n74",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "9",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n79",
+   "type": "cin",
+   "label": "V",
+   "parent": "n74",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin9"
+   }
+  },
+  {
+   "id": "n80",
+   "type": "join",
+   "parent": "n74",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "12",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n81",
+   "type": "rom",
+   "label": "characters",
+   "parent": "n74",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "addr": "12",
+    "bits": "8",
+    "language": "hex",
+    "text": "; 8 rows for each of 64 letters, the leftmost dot is the highest bit\n7C 44 5C 54 5C 40 7C 00  ; @\n3C 44 44 44 7C 44 44 00  ; A\n78 48 48 7C 44 44 7C 00  ; B\n3C 40 40 40 40 40 3C 00  ; C\n78 44 44 44 44 44 78 00  ; D\n7C 40 40 78 40 40 7C 00  ; E\n7C 40 40 78 40 40 40 00  ; F\n3C 40 40 4C 44 44 7C 00  ; G\n44 44 44 7C 44 44 44 00  ; H\n7C 10 10 10 10 10 7C 00  ; I\n1C 04 04 04 04 44 7C 00  ; J\n44 48 50 70 48 44 44 00  ; K\n40 40 40 40 40 40 7C 00  ; L\n44 6C 7C 54 44 44 44 00  ; M\n44 64 74 5C 4C 44 44 00  ; N\n7C 44 44 44 44 44 7C 00  ; O\n7C 44 44 7C 40 40 40 00  ; P\n7C 44 44 44 54 48 74 00  ; Q\n7C 44 44 7C 50 48 44 00  ; R\n3C 40 60 38 0C 04 78 00  ; S\n7C 10 10 10 10 10 10 00  ; T\n44 44 44 44 44 44 7C 00  ; U\n44 44 44 44 6C 38 10 00  ; V\n44 44 44 54 7C 6C 44 00  ; W\n44 6C 38 10 38 6C 44 00  ; X\n44 44 6C 38 10 10 10 00  ; Y\n7C 0C 08 10 20 60 7C 00  ; Z\n38 20 20 20 20 20 38 00  ; [\n40 60 20 10 08 0C 04 00  ; \\\n38 08 08 08 08 08 38 00  ; ]\n10 38 6C 00 00 00 00 00  ; ^\n00 00 00 00 00 00 7C 00  ; _\n00 00 00 00 00 00 00 00  ;  \n30 30 30 30 00 30 30 00  ; !\n6C 6C 48 00 00 00 00 00  ; \"\n28 7C 28 28 28 7C 28 00  ; #\n10 7C 50 7C 14 7C 10 00  ; $\n64 68 08 10 20 2C 4C 00  ; %\n30 48 50 20 54 48 74 00  ; \u0026\n18 18 10 00 00 00 00 00  ; '\n0C 10 20 20 20 10 0C 00  ; (\n60 10 08 08 08 10 60 00  ; )\n00 54 38 7C 38 54 00 00  ; *\n00 10 10 7C 10 10 00 00  ; +\n00 00 00 00 18 18 30 00  ; ,\n00 00 00 38 00 00 00 00  ; -\n00 00 00 00 00 18 18 00  ; .\n04 0C 08 10 20 60 40 00  ; /\n38 44 44 54 44 44 38 00  ; 0\n10 70 10 10 10 10 7C 00  ; 1\n78 04 04 38 40 40 7C 00  ; 2\n78 04 04 38 04 04 78 00  ; 3\n48 48 48 7C 08 08 08 00  ; 4\n7C 40 40 78 04 04 78 00  ; 5\n38 40 40 78 44 44 38 00  ; 6\n7C 04 0C 08 18 10 10 00  ; 7\n38 44 44 38 44 44 38 00  ; 8\n38 44 44 3C 04 04 38 00  ; 9\n00 30 30 00 30 30 00 00  ; :\n00 18 18 00 18 18 30 00  ; ;\n0C 18 30 60 30 18 0C 00  ; \u003c\n00 00 7C 00 7C 00 00 00  ; =\n60 30 18 0C 18 30 60 00  ; \u003e\n78 04 04 18 10 00 10 00  ; ?\n"
+   }
+  },
+  {
+   "id": "n82",
+   "type": "counter",
+   "label": "pictures",
+   "parent": "n74",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "bits": "5"
+   }
+  },
+  {
+   "id": "n83",
+   "type": "cin",
+   "label": "field",
+   "parent": "n74",
+   "x": 0,
+   "y": 1080,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n84",
+   "type": "split",
+   "parent": "n74",
+   "x": 0,
+   "y": 1200,
+   "settings": {
+    "bits": "5",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n85",
+   "type": "not",
+   "parent": "n74",
+   "x": 0,
+   "y": 1320,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n86",
+   "type": "and",
+   "parent": "n74",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n87",
+   "type": "nor",
+   "parent": "n74",
+   "x": 0,
+   "y": 1560,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n88",
+   "type": "join",
+   "parent": "n74",
+   "x": 0,
+   "y": 1680,
+   "settings": {
+    "bits": "2",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n89",
+   "type": "cin",
+   "label": "picture",
+   "parent": "n74",
+   "x": 0,
+   "y": 1800,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n90",
+   "type": "register",
+   "parent": "n74",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "2"
+   }
+  },
+  {
+   "id": "n91",
+   "type": "cin",
+   "label": "dots",
+   "parent": "n74",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n92",
+   "type": "cin",
+   "label": "last dot",
+   "parent": "n74",
+   "x": 0,
+   "y": 2160,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n93",
+   "type": "split",
+   "parent": "n74",
+   "x": 0,
+   "y": 2280,
+   "settings": {
+    "bits": "2",
+    "each": "1"
+   }
+  },
+  {
+   "id": "n94",
+   "type": "xor",
+   "parent": "n74",
+   "x": 0,
+   "y": 2400,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n95",
+   "type": "and",
+   "parent": "n74",
+   "x": 0,
+   "y": 2520,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n96",
+   "type": "cout",
+   "label": "beam",
+   "parent": "n74",
+   "x": 0,
+   "y": 2640,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n97",
+   "type": "tv",
+   "x": 0,
+   "y": 1800
+  },
+  {
+   "id": "n98",
+   "type": "split",
+   "label": "address",
+   "x": 0,
+   "y": 1920,
+   "settings": {
+    "bits": "16",
+    "each": "4"
+   }
+  },
+  {
+   "id": "n99",
+   "type": "join",
+   "x": 0,
+   "y": 2040,
+   "settings": {
+    "bits": "12",
+    "each": "4"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n6",
+   "out": "out",
+   "to": "n5",
+   "in": "clk"
+  },
+  {
+   "from": "n5",
+   "out": "q",
+   "to": "n7",
+   "in": "bus"
+  },
+  {
+   "from": "n7",
+   "out": "0",
+   "to": "n8",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "1",
+   "to": "n8",
+   "in": "b"
+  },
+  {
+   "from": "n8",
+   "out": "y",
+   "to": "n9",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "2",
+   "to": "n9",
+   "in": "b"
+  },
+  {
+   "from": "n5",
+   "out": "carry",
+   "to": "n10",
+   "in": "in"
+  },
+  {
+   "from": "n9",
+   "out": "y",
+   "to": "n11",
+   "in": "in"
+  },
+  {
+   "from": "n7",
+   "out": "2",
+   "to": "n12",
+   "in": "in"
+  },
+  {
+   "from": "n15",
+   "out": "out",
+   "to": "n14",
+   "in": "clk"
+  },
+  {
+   "from": "n14",
+   "out": "q",
+   "to": "n16",
+   "in": "bus"
+  },
+  {
+   "from": "n16",
+   "out": "6",
+   "to": "n17",
+   "in": "a"
+  },
+  {
+   "from": "n17",
+   "out": "y",
+   "to": "n18",
+   "in": "a"
+  },
+  {
+   "from": "n18",
+   "out": "y",
+   "to": "n14",
+   "in": "load"
+  },
+  {
+   "from": "n19",
+   "out": "y",
+   "to": "n14",
+   "in": "d"
+  },
+  {
+   "from": "n17",
+   "out": "y",
+   "to": "n20",
+   "in": "clk"
+  },
+  {
+   "from": "n20",
+   "out": "carry",
+   "to": "n20",
+   "in": "load"
+  },
+  {
+   "from": "n21",
+   "out": "y",
+   "to": "n20",
+   "in": "d"
+  },
+  {
+   "from": "n22",
+   "out": "out",
+   "to": "n14",
+   "in": "en"
+  },
+  {
+   "from": "n22",
+   "out": "out",
+   "to": "n18",
+   "in": "b"
+  },
+  {
+   "from": "n14",
+   "out": "q",
+   "to": "n23",
+   "in": "in"
+  },
+  {
+   "from": "n20",
+   "out": "q",
+   "to": "n24",
+   "in": "in"
+  },
+  {
+   "from": "n28",
+   "out": "out",
+   "to": "n26",
+   "in": "bus"
+  },
+  {
+   "from": "n29",
+   "out": "out",
+   "to": "n27",
+   "in": "bus"
+  },
+  {
+   "from": "n26",
+   "out": "4",
+   "to": "n30",
+   "in": "a"
+  },
+  {
+   "from": "n26",
+   "out": "3",
+   "to": "n30",
+   "in": "b"
+  },
+  {
+   "from": "n30",
+   "out": "y",
+   "to": "n31",
+   "in": "a"
+  },
+  {
+   "from": "n26",
+   "out": "5",
+   "to": "n31",
+   "in": "b"
+  },
+  {
+   "from": "n27",
+   "out": "7",
+   "to": "n32",
+   "in": "a"
+  },
+  {
+   "from": "n27",
+   "out": "6",
+   "to": "n32",
+   "in": "b"
+  },
+  {
+   "from": "n26",
+   "out": "6",
+   "to": "n33",
+   "in": "a"
+  },
+  {
+   "from": "n31",
+   "out": "y",
+   "to": "n33",
+   "in": "b"
+  },
+  {
+   "from": "n32",
+   "out": "y",
+   "to": "n33",
+   "in": "c"
+  },
+  {
+   "from": "n26",
+   "out": "5",
+   "to": "n34",
+   "in": "a"
+  },
+  {
+   "from": "n26",
+   "out": "4",
+   "to": "n35",
+   "in": "a"
+  },
+  {
+   "from": "n26",
+   "out": "6",
+   "to": "n36",
+   "in": "a"
+  },
+  {
+   "from": "n34",
+   "out": "y",
+   "to": "n36",
+   "in": "b"
+  },
+  {
+   "from": "n35",
+   "out": "y",
+   "to": "n36",
+   "in": "c"
+  },
+  {
+   "from": "n26",
+   "out": "3",
+   "to": "n36",
+   "in": "d"
+  },
+  {
+   "from": "n32",
+   "out": "y",
+   "to": "n37",
+   "in": "a"
+  },
+  {
+   "from": "n27",
+   "out": "4",
+   "to": "n37",
+   "in": "b"
+  },
+  {
+   "from": "n27",
+   "out": "3",
+   "to": "n37",
+   "in": "c"
+  },
+  {
+   "from": "n27",
+   "out": "2",
+   "to": "n37",
+   "in": "d"
+  },
+  {
+   "from": "n37",
+   "out": "y",
+   "to": "n38",
+   "in": "a"
+  },
+  {
+   "from": "n27",
+   "out": "5",
+   "to": "n38",
+   "in": "b"
+  },
+  {
+   "from": "n33",
+   "out": "y",
+   "to": "n39",
+   "in": "in"
+  },
+  {
+   "from": "n36",
+   "out": "y",
+   "to": "n40",
+   "in": "in"
+  },
+  {
+   "from": "n38",
+   "out": "y",
+   "to": "n41",
+   "in": "in"
+  },
+  {
+   "from": "n45",
+   "out": "out",
+   "to": "n43",
+   "in": "bus"
+  },
+  {
+   "from": "n46",
+   "out": "out",
+   "to": "n44",
+   "in": "bus"
+  },
+  {
+   "from": "n43",
+   "out": "5",
+   "to": "n47",
+   "in": "a"
+  },
+  {
+   "from": "n43",
+   "out": "3",
+   "to": "n48",
+   "in": "0"
+  },
+  {
+   "from": "n43",
+   "out": "4",
+   "to": "n48",
+   "in": "1"
+  },
+  {
+   "from": "n47",
+   "out": "y",
+   "to": "n48",
+   "in": "2"
+  },
+  {
+   "from": "n47",
+   "out": "y",
+   "to": "n48",
+   "in": "3"
+  },
+  {
+   "from": "n44",
+   "out": "6",
+   "to": "n49",
+   "in": "0"
+  },
+  {
+   "from": "n44",
+   "out": "6",
+   "to": "n49",
+   "in": "2"
+  },
+  {
+   "from": "n44",
+   "out": "7",
+   "to": "n49",
+   "in": "1"
+  },
+  {
+   "from": "n44",
+   "out": "7",
+   "to": "n49",
+   "in": "3"
+  },
+  {
+   "from": "n48",
+   "out": "bus",
+   "to": "n50",
+   "in": "a"
+  },
+  {
+   "from": "n49",
+   "out": "bus",
+   "to": "n50",
+   "in": "b"
+  },
+  {
+   "from": "n52",
+   "out": "b",
+   "to": "n51",
+   "in": "y"
+  },
+  {
+   "from": "n52",
+   "out": "b",
+   "to": "n50",
+   "in": "cin"
+  },
+  {
+   "from": "n50",
+   "out": "sum",
+   "to": "n53",
+   "in": "bus"
+  },
+  {
+   "from": "n43",
+   "out": "0",
+   "to": "n54",
+   "in": "0"
+  },
+  {
+   "from": "n44",
+   "out": "3",
+   "to": "n54",
+   "in": "7"
+  },
+  {
+   "from": "n43",
+   "out": "1",
+   "to": "n54",
+   "in": "1"
+  },
+  {
+   "from": "n44",
+   "out": "4",
+   "to": "n54",
+   "in": "8"
+  },
+  {
+   "from": "n43",
+   "out": "2",
+   "to": "n54",
+   "in": "2"
+  },
+  {
+   "from": "n44",
+   "out": "5",
+   "to": "n54",
+   "in": "9"
+  },
+  {
+   "from": "n53",
+   "out": "0",
+   "to": "n54",
+   "in": "3"
+  },
+  {
+   "from": "n53",
+   "out": "1",
+   "to": "n54",
+   "in": "4"
+  },
+  {
+   "from": "n53",
+   "out": "2",
+   "to": "n54",
+   "in": "5"
+  },
+  {
+   "from": "n53",
+   "out": "3",
+   "to": "n54",
+   "in": "6"
+  },
+  {
+   "from": "n52",
+   "out": "b",
+   "to": "n54",
+   "in": "10"
+  },
+  {
+   "from": "n54",
+   "out": "bus",
+   "to": "n55",
+   "in": "in"
+  },
+  {
+   "from": "n63",
+   "out": "out",
+   "to": "n62",
+   "in": "bus"
+  },
+  {
+   "from": "n62",
+   "out": "3",
+   "to": "n64",
+   "in": "a"
+  },
+  {
+   "from": "n61",
+   "out": "y",
+   "to": "n65",
+   "in": "a"
+  },
+  {
+   "from": "n64",
+   "out": "y",
+   "to": "n65",
+   "in": "b"
+  },
+  {
+   "from": "n67",
+   "out": "out",
+   "to": "n66",
+   "in": "a"
+  },
+  {
+   "from": "n61",
+   "out": "y",
+   "to": "n66",
+   "in": "b"
+  },
+  {
+   "from": "n62",
+   "out": "3",
+   "to": "n68",
+   "in": "a"
+  },
+  {
+   "from": "n69",
+   "out": "out",
+   "to": "n61",
+   "in": "a"
+  },
+  {
+   "from": "n69",
+   "out": "out",
+   "to": "n68",
+   "in": "b"
+  },
+  {
+   "from": "n65",
+   "out": "y",
+   "to": "n70",
+   "in": "in"
+  },
+  {
+   "from": "n66",
+   "out": "y",
+   "to": "n71",
+   "in": "in"
+  },
+  {
+   "from": "n68",
+   "out": "y",
+   "to": "n72",
+   "in": "in"
+  },
+  {
+   "from": "n77",
+   "out": "out",
+   "to": "n76",
+   "in": "bus"
+  },
+  {
+   "from": "n79",
+   "out": "out",
+   "to": "n78",
+   "in": "bus"
+  },
+  {
+   "from": "n78",
+   "out": "0",
+   "to": "n80",
+   "in": "0"
+  },
+  {
+   "from": "n78",
+   "out": "1",
+   "to": "n80",
+   "in": "1"
+  },
+  {
+   "from": "n78",
+   "out": "2",
+   "to": "n80",
+   "in": "2"
+  },
+  {
+   "from": "n76",
+   "out": "0",
+   "to": "n80",
+   "in": "3"
+  },
+  {
+   "from": "n76",
+   "out": "1",
+   "to": "n80",
+   "in": "4"
+  },
+  {
+   "from": "n76",
+   "out": "2",
+   "to": "n80",
+   "in": "5"
+  },
+  {
+   "from": "n76",
+   "out": "3",
+   "to": "n80",
+   "in": "6"
+  },
+  {
+   "from": "n76",
+   "out": "4",
+   "to": "n80",
+   "in": "7"
+  },
+  {
+   "from": "n76",
+   "out": "5",
+   "to": "n80",
+   "in": "8"
+  },
+  {
+   "from": "n80",
+   "out": "bus",
+   "to": "n81",
+   "in": "addr"
+  },
+  {
+   "from": "n81",
+   "out": "d",
+   "to": "n75",
+   "in": "d"
+  },
+  {
+   "from": "n83",
+   "out": "out",
+   "to": "n82",
+   "in": "clk"
+  },
+  {
+   "from": "n82",
+   "out": "q",
+   "to": "n84",
+   "in": "bus"
+  },
+  {
+   "from": "n84",
+   "out": "4",
+   "to": "n85",
+   "in": "a"
+  },
+  {
+   "from": "n76",
+   "out": "6",
+   "to": "n86",
+   "in": "a"
+  },
+  {
+   "from": "n85",
+   "out": "y",
+   "to": "n86",
+   "in": "b"
+  },
+  {
+   "from": "n76",
+   "out": "7",
+   "to": "n87",
+   "in": "a"
+  },
+  {
+   "from": "n86",
+   "out": "y",
+   "to": "n87",
+   "in": "b"
+  },
+  {
+   "from": "n87",
+   "out": "y",
+   "to": "n88",
+   "in": "0"
+  },
+  {
+   "from": "n89",
+   "out": "out",
+   "to": "n88",
+   "in": "1"
+  },
+  {
+   "from": "n88",
+   "out": "bus",
+   "to": "n90",
+   "in": "d"
+  },
+  {
+   "from": "n91",
+   "out": "out",
+   "to": "n75",
+   "in": "clk"
+  },
+  {
+   "from": "n91",
+   "out": "out",
+   "to": "n90",
+   "in": "clk"
+  },
+  {
+   "from": "n92",
+   "out": "out",
+   "to": "n75",
+   "in": "load"
+  },
+  {
+   "from": "n92",
+   "out": "out",
+   "to": "n90",
+   "in": "load"
+  },
+  {
+   "from": "n90",
+   "out": "q",
+   "to": "n93",
+   "in": "bus"
+  },
+  {
+   "from": "n75",
+   "out": "out",
+   "to": "n94",
+   "in": "a"
+  },
+  {
+   "from": "n93",
+   "out": "0",
+   "to": "n94",
+   "in": "b"
+  },
+  {
+   "from": "n94",
+   "out": "y",
+   "to": "n95",
+   "in": "a"
+  },
+  {
+   "from": "n93",
+   "out": "1",
+   "to": "n95",
+   "in": "b"
+  },
+  {
+   "from": "n95",
+   "out": "y",
+   "to": "n96",
+   "in": "in"
+  },
+  {
+   "from": "n3",
+   "out": "clk",
+   "to": "n4",
+   "in": "dots"
+  },
+  {
+   "from": "n3",
+   "out": "clk",
+   "to": "n13",
+   "in": "dots"
+  },
+  {
+   "from": "n3",
+   "out": "clk",
+   "to": "n74",
+   "in": "dots"
+  },
+  {
+   "from": "n4",
+   "out": "last dot",
+   "to": "n13",
+   "in": "last dot"
+  },
+  {
+   "from": "n4",
+   "out": "last dot",
+   "to": "n74",
+   "in": "last dot"
+  },
+  {
+   "from": "n13",
+   "out": "H",
+   "to": "n25",
+   "in": "H"
+  },
+  {
+   "from": "n13",
+   "out": "H",
+   "to": "n42",
+   "in": "H"
+  },
+  {
+   "from": "n13",
+   "out": "V",
+   "to": "n25",
+   "in": "V"
+  },
+  {
+   "from": "n13",
+   "out": "V",
+   "to": "n42",
+   "in": "V"
+  },
+  {
+   "from": "n13",
+   "out": "V",
+   "to": "n74",
+   "in": "V"
+  },
+  {
+   "from": "n42",
+   "out": "address",
+   "to": "n58",
+   "in": "0"
+  },
+  {
+   "from": "n56",
+   "out": "addr",
+   "to": "n98",
+   "in": "bus"
+  },
+  {
+   "from": "n98",
+   "out": "15..12",
+   "to": "n60",
+   "in": "A15-A12"
+  },
+  {
+   "from": "n98",
+   "out": "3..0",
+   "to": "n99",
+   "in": "3..0"
+  },
+  {
+   "from": "n98",
+   "out": "7..4",
+   "to": "n99",
+   "in": "7..4"
+  },
+  {
+   "from": "n98",
+   "out": "11..8",
+   "to": "n99",
+   "in": "11..8"
+  },
+  {
+   "from": "n99",
+   "out": "bus",
+   "to": "n58",
+   "in": "1"
+  },
+  {
+   "from": "n99",
+   "out": "bus",
+   "to": "n57",
+   "in": "addr"
+  },
+  {
+   "from": "n58",
+   "out": "y",
+   "to": "n59",
+   "in": "addr"
+  },
+  {
+   "from": "n4",
+   "out": "clk",
+   "to": "n56",
+   "in": "clk"
+  },
+  {
+   "from": "n4",
+   "out": "clk",
+   "to": "n58",
+   "in": "sel"
+  },
+  {
+   "from": "n4",
+   "out": "clk",
+   "to": "n73",
+   "in": "clk"
+  },
+  {
+   "from": "n4",
+   "out": "clk",
+   "to": "n60",
+   "in": "clk"
+  },
+  {
+   "from": "n4",
+   "out": "write",
+   "to": "n59",
+   "in": "clk"
+  },
+  {
+   "from": "n56",
+   "out": "rw",
+   "to": "n60",
+   "in": "rw"
+  },
+  {
+   "from": "n60",
+   "out": "memory",
+   "to": "n59",
+   "in": "cs"
+  },
+  {
+   "from": "n60",
+   "out": "memory rw",
+   "to": "n59",
+   "in": "rw"
+  },
+  {
+   "from": "n60",
+   "out": "ROM",
+   "to": "n57",
+   "in": "cs"
+  },
+  {
+   "from": "n56",
+   "out": "d",
+   "to": "n73",
+   "in": "d"
+  },
+  {
+   "from": "n59",
+   "out": "d",
+   "to": "n73",
+   "in": "d"
+  },
+  {
+   "from": "n57",
+   "out": "d",
+   "to": "n73",
+   "in": "d"
+  },
+  {
+   "from": "n73",
+   "out": "q",
+   "to": "n74",
+   "in": "letter"
+  },
+  {
+   "from": "n25",
+   "out": "picture",
+   "to": "n74",
+   "in": "picture"
+  },
+  {
+   "from": "n25",
+   "out": "field",
+   "to": "n74",
+   "in": "field"
+  },
+  {
+   "from": "n25",
+   "out": "field",
+   "to": "n97",
+   "in": "field"
+  },
+  {
+   "from": "n25",
+   "out": "line",
+   "to": "n97",
+   "in": "line"
+  },
+  {
+   "from": "n74",
+   "out": "beam",
+   "to": "n97",
+   "in": "picture"
+  }
+ ]
+}

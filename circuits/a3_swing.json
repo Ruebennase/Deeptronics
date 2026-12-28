@@ -1,0 +1,127 @@
+{
+ "name": "a3_swing",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "THE ELECTRIC PENDULUM\nPress the button for a moment: the capacitor fills. Let go, and its charge rushes through the coil, which keeps the current going until the capacitor is full the other way round. And back.\n\nThe capacitor is the spring, the coil the mass, the resistor the friction. f = 1 / (2π √(L·C)) = 5 Hz here.\n\nA quartz crystal does the same 32 768 times a second.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "battery",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "volts": 5
+   }
+  },
+  {
+   "id": "n3",
+   "type": "button",
+   "label": "press me",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n4",
+   "type": "resistor",
+   "label": "friction",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 2
+   }
+  },
+  {
+   "id": "n5",
+   "type": "inductor",
+   "label": "mass",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "henries": 1,
+    "ohms": 0.1
+   }
+  },
+  {
+   "id": "n6",
+   "type": "capacitor",
+   "label": "spring",
+   "x": 0,
+   "y": 720,
+   "params": {
+    "farads": 0.001
+   }
+  },
+  {
+   "id": "n7",
+   "type": "scope",
+   "x": 0,
+   "y": 840,
+   "params": {
+    "level": 0.5,
+    "time/div": 0.2,
+    "trigger": 1
+   }
+  },
+  {
+   "id": "n8",
+   "type": "ground",
+   "x": 0,
+   "y": 960
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n3",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "b",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "b",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "b",
+   "to": "n7",
+   "in": "A"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n2",
+   "in": "-"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n8",
+   "in": "0V"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n2",
+   "in": "-"
+  }
+ ]
+}

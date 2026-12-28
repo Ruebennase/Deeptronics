@@ -1,0 +1,141 @@
+{
+ "name": "a2_capacitor",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "note",
+   "note": "A CAPACITOR FILLS UP\nClick the two-way switch: up fills the capacitor through the resistor, down empties it.\n\nAfter R × C = 10 kΩ × 100 µF = 1 second it has come 63 % of the way, whatever the way is. In mechanics: a spring pushed through honey.\n\nTry another value for the resistor and predict the curve.",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n2",
+   "type": "battery",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "volts": 5
+   }
+  },
+  {
+   "id": "n3",
+   "type": "changeover",
+   "label": "fill / empty",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "to": 1
+   }
+  },
+  {
+   "id": "n4",
+   "type": "resistor",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 10000
+   }
+  },
+  {
+   "id": "n5",
+   "type": "capacitor",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "farads": 0.0001
+   }
+  },
+  {
+   "id": "n6",
+   "type": "scope",
+   "x": 0,
+   "y": 720,
+   "params": {
+    "level": 2.5,
+    "time/div": 0.5,
+    "trigger": 1
+   }
+  },
+  {
+   "id": "n7",
+   "type": "junction",
+   "x": 260,
+   "y": 300,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n8",
+   "type": "junction",
+   "x": -120,
+   "y": 420,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n9",
+   "type": "ground",
+   "x": 0,
+   "y": 840
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "+",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "up",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "b",
+   "to": "n3",
+   "in": "com"
+  },
+  {
+   "from": "n8",
+   "out": "b",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n4",
+   "out": "b",
+   "to": "n6",
+   "in": "A"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n2",
+   "in": "-"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n9",
+   "in": "0V"
+  },
+  {
+   "from": "n3",
+   "out": "down",
+   "to": "n2",
+   "in": "-"
+  }
+ ]
+}

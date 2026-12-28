@@ -1,0 +1,93 @@
+{
+ "name": "THAT control",
+ "sim": {},
+ "nodes": [
+  {
+   "id": "n1",
+   "type": "cluster",
+   "label": "THAT control",
+   "note": "Starts all integrators (net label IC): one hundredth of the time they are set to their starting values, then they compute. The button starts again at once.",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n2",
+   "type": "clock",
+   "label": "again",
+   "parent": "n1",
+   "x": 0,
+   "y": 120,
+   "params": {
+    "duty": 0.99,
+    "hertz": 0.016666668
+   }
+  },
+  {
+   "id": "n3",
+   "type": "not",
+   "parent": "n1",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n4",
+   "type": "or",
+   "parent": "n1",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n5",
+   "type": "key",
+   "label": "restart",
+   "parent": "n1",
+   "oncard": true,
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n6",
+   "type": "label",
+   "parent": "n1",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "name": "IC"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n2",
+   "out": "clk",
+   "to": "n3",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "y",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "y",
+   "to": "n4",
+   "in": "b"
+  },
+  {
+   "from": "n4",
+   "out": "y",
+   "to": "n6",
+   "in": "a"
+  }
+ ]
+}
