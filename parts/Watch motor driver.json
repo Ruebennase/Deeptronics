@@ -3,7 +3,7 @@
  "sim": {},
  "nodes": [
   {
-   "id": "n34",
+   "id": "n53",
    "type": "cluster",
    "label": "Watch motor driver",
    "note": "Turns every second into a pulse of 8 thousandths of a second, one way and then the other. A flip-flop halves 1 Hz: high for a second, low for a second. A second one follows it one beat of 128 Hz later. While they differ, there is a pulse.",
@@ -11,25 +11,25 @@
    "y": 0
   },
   {
-   "id": "n35",
+   "id": "n54",
    "type": "tff",
    "label": "which way",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 120
   },
   {
-   "id": "n36",
+   "id": "n55",
    "type": "dff",
    "label": "a moment later",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 240
   },
   {
-   "id": "n37",
+   "id": "n56",
    "type": "not",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 360,
    "settings": {
@@ -37,9 +37,9 @@
    }
   },
   {
-   "id": "n38",
+   "id": "n57",
    "type": "not",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 480,
    "settings": {
@@ -47,9 +47,9 @@
    }
   },
   {
-   "id": "n39",
+   "id": "n58",
    "type": "and",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 600,
    "settings": {
@@ -58,9 +58,9 @@
    }
   },
   {
-   "id": "n40",
+   "id": "n59",
    "type": "and",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 720,
    "settings": {
@@ -69,10 +69,10 @@
    }
   },
   {
-   "id": "n41",
+   "id": "n60",
    "type": "cin",
    "label": "1 Hz",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 840,
    "settings": {
@@ -81,10 +81,10 @@
    }
   },
   {
-   "id": "n42",
+   "id": "n61",
    "type": "cin",
    "label": "128 Hz",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 960,
    "settings": {
@@ -93,10 +93,10 @@
    }
   },
   {
-   "id": "n43",
+   "id": "n62",
    "type": "cout",
    "label": "one way",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 1080,
    "settings": {
@@ -105,10 +105,10 @@
    }
   },
   {
-   "id": "n44",
+   "id": "n63",
    "type": "cout",
    "label": "the other",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 1200,
    "settings": {
@@ -119,69 +119,69 @@
  ],
  "wires": [
   {
-   "from": "n41",
+   "from": "n60",
    "out": "out",
-   "to": "n35",
+   "to": "n54",
    "in": "clk"
   },
   {
-   "from": "n42",
+   "from": "n61",
    "out": "out",
-   "to": "n36",
+   "to": "n55",
    "in": "clk"
   },
   {
-   "from": "n35",
+   "from": "n54",
    "out": "q",
-   "to": "n36",
+   "to": "n55",
    "in": "d"
   },
   {
-   "from": "n35",
+   "from": "n54",
    "out": "q",
-   "to": "n39",
+   "to": "n58",
    "in": "a"
   },
   {
-   "from": "n35",
+   "from": "n54",
    "out": "q",
-   "to": "n37",
+   "to": "n56",
    "in": "a"
   },
   {
-   "from": "n36",
+   "from": "n55",
    "out": "q",
-   "to": "n38",
+   "to": "n57",
    "in": "a"
   },
   {
-   "from": "n36",
+   "from": "n55",
    "out": "q",
-   "to": "n40",
+   "to": "n59",
    "in": "a"
   },
   {
-   "from": "n38",
+   "from": "n57",
    "out": "y",
-   "to": "n39",
+   "to": "n58",
    "in": "b"
   },
   {
-   "from": "n37",
+   "from": "n56",
    "out": "y",
-   "to": "n40",
+   "to": "n59",
    "in": "b"
   },
   {
-   "from": "n39",
+   "from": "n58",
    "out": "y",
-   "to": "n43",
+   "to": "n62",
    "in": "in"
   },
   {
-   "from": "n40",
+   "from": "n59",
    "out": "y",
-   "to": "n44",
+   "to": "n63",
    "in": "in"
   }
  ]

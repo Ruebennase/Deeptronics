@@ -192,6 +192,16 @@ await step('look inside a counter, a flip-flop, a gate; close again', async () =
   await ev(`document.activeElement.blur()`); await click('#undoBtn');
   await waitFor(`graph.nodes.some(n => n.closed?.type === 'nand')`, 'opened again by undo');
 });
+await step('the watch runs on its real quartz, which opens into coil and capacitors', async () => {
+  await load('d2_quartz_watch');
+  const id = l => `graph.nodes.find(n => n.label === '${l}').id`;
+  await ev(`setParam(${id('real quartz')}, 'closed', 1)`);
+  await ev(`send({ op: 'lookinside', node: ${id('quartz')} })`);
+  await waitFor(`['mass', 'stiffness', 'friction', 'the plates'].every(l => graph.nodes.some(n => n.label === l))`, 'the inside of the quartz');
+  await waitFor(`/%|slow/.test($('#simSlow').innerText)`, 'the header says that it is slow', 8000);
+  await ev(`send({ op: 'closeagain', node: graph.nodes.find(n => n.label === 'mass').parent })`);
+  await waitFor(`graph.nodes.some(n => n.type === 'crystal')`, 'closed again');
+});
 await step('more, menus, bits', async () => {
   await load('b4_dice');
   const c = (await byType('counter'))[0];

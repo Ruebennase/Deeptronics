@@ -8,7 +8,7 @@
   {
    "id": "n1",
    "type": "note",
-   "note": "HOW A QUARTZ WATCH WORKS\n1  A sliver of quartz swings 32 768 times a second, always.\n2  Fifteen flip-flops, one after the other, each halve that: 32 768 → 16 384 → … → 1. (32 768 is 2 multiplied by itself 15 times. That is why it was chosen.)\n3  Once a second a short pulse goes through a coil. It turns a tiny magnet by half a turn, and wheels turn the hands.\n\nThe pulse goes one way, then the other: a magnet that has just been pulled round will only go on if the coil's poles are swapped.\n\nZoom into each block (double-click it).",
+   "note": "HOW A QUARTZ WATCH WORKS\n1  A sliver of quartz swings 32 768 times a second, always.\n2  Fifteen flip-flops, one after the other, each halve that: 32 768 → 16 384 → … → 1. (32 768 is 2 multiplied by itself 15 times. That is why it was chosen.)\n3  Once a second a short pulse goes through a coil. It turns a tiny magnet by half a turn, and wheels turn the hands.\n\nThe pulse goes one way, then the other: a magnet that has just been pulled round will only go on if the coil's poles are swapped.\n\nThe switch \"real quartz\" on the first block: off, an exact clock takes the quartz's place, so that the watch runs in real time. On, the quartz itself drives it. Every one of its swings is then worked out in some 50 steps, which is more than most computers manage in real time: the watch goes slow, but right.\n\nZoom into each block (double-click it).",
    "x": 0,
    "y": 120
   },
@@ -16,14 +16,14 @@
    "id": "n2",
    "type": "cluster",
    "label": "quartz oscillator",
-   "note": "32 768 swings a second. Here an exact clock stands for it, so the watch runs in real time. The real one, with the crystal and its two transistors, is the circuit \"a7_quartz_crystal\".",
+   "note": "32 768 swings a second. The switch gives the real quartz oscillator its power, and lets it drive the watch as soon as it has. Off, the exact clock does.\n\nHow the quartz gets going: see the circuit \"a7_quartz_crystal\". And ⋯ → Look inside shows what the quartz itself is made of.",
    "x": 0,
    "y": 240
   },
   {
    "id": "n3",
    "type": "clock",
-   "label": "32 768 Hz",
+   "label": "exact clock",
    "parent": "n2",
    "x": 0,
    "y": 120,
@@ -33,173 +33,128 @@
   },
   {
    "id": "n4",
-   "type": "cout",
-   "label": "swings",
+   "type": "supply",
+   "label": "battery",
    "parent": "n2",
    "x": 0,
    "y": 240,
-   "settings": {
-    "autokind": "1",
-    "kind": "pin"
+   "params": {
+    "volts": 3
    }
   },
   {
    "id": "n5",
-   "type": "cluster",
-   "label": "÷ 32 768",
-   "note": "Fifteen T flip-flops in three groups of five. Each changes over at every pulse of the one before it: half as fast each time.",
+   "type": "switch",
+   "label": "real quartz",
+   "parent": "n2",
+   "oncard": true,
    "x": 0,
-   "y": 360
-  },
-  {
-   "id": "n6",
-   "type": "cluster",
-   "label": "32 768 → 1 024 Hz",
-   "parent": "n5",
-   "x": 0,
-   "y": 120
-  },
-  {
-   "id": "n7",
-   "type": "tff",
-   "label": "16384 Hz",
-   "parent": "n6",
-   "x": 0,
-   "y": 120
-  },
-  {
-   "id": "n8",
-   "type": "cin",
-   "label": "in",
-   "parent": "n6",
-   "x": 0,
-   "y": 240,
-   "settings": {
-    "autokind": "1",
-    "kind": "pin"
+   "y": 360,
+   "params": {
+    "closed": 0
    }
   },
   {
-   "id": "n9",
-   "type": "tff",
-   "label": "8192 Hz",
-   "parent": "n6",
+   "id": "n6",
+   "type": "resistor",
+   "parent": "n2",
    "x": 0,
-   "y": 360
+   "y": 480,
+   "params": {
+    "ohms": 1000000
+   }
   },
   {
-   "id": "n10",
-   "type": "tff",
-   "label": "4096 Hz",
-   "parent": "n6",
-   "x": 0,
-   "y": 480
-  },
-  {
-   "id": "n11",
-   "type": "tff",
-   "label": "2048 Hz",
-   "parent": "n6",
+   "id": "n7",
+   "type": "cluster",
+   "label": "real quartz oscillator",
+   "note": "Two transistors push the quartz at each of its swings. The two capacitors belong to it: with them it swings at exactly 32 768 Hz, without them a little slower.",
+   "parent": "n2",
    "x": 0,
    "y": 600
   },
   {
-   "id": "n12",
-   "type": "tff",
-   "label": "1024 Hz",
-   "parent": "n6",
+   "id": "n8",
+   "type": "pmos",
+   "parent": "n7",
    "x": 0,
-   "y": 720
+   "y": 120,
+   "params": {
+    "gain": 0.00001,
+    "gate": 1e-13,
+    "threshold": 0.8
+   }
+  },
+  {
+   "id": "n9",
+   "type": "nmos",
+   "parent": "n7",
+   "x": 0,
+   "y": 240,
+   "params": {
+    "gain": 0.00001,
+    "gate": 1e-13,
+    "threshold": 0.8
+   }
+  },
+  {
+   "id": "n10",
+   "type": "resistor",
+   "label": "wakes it up",
+   "parent": "n7",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "ohms": 10000000
+   }
+  },
+  {
+   "id": "n11",
+   "type": "resistor",
+   "label": "gently",
+   "parent": "n7",
+   "x": 0,
+   "y": 480,
+   "params": {
+    "ohms": 330000
+   }
+  },
+  {
+   "id": "n12",
+   "type": "crystal",
+   "label": "quartz",
+   "parent": "n7",
+   "x": 0,
+   "y": 600,
+   "params": {
+    "hertz": 32760.3
+   }
   },
   {
    "id": "n13",
-   "type": "cout",
-   "label": "out",
-   "parent": "n6",
+   "type": "capacitor",
+   "parent": "n7",
    "x": 0,
-   "y": 840,
-   "settings": {
-    "autokind": "1",
-    "kind": "pin"
+   "y": 720,
+   "params": {
+    "farads": 1.2e-11
    }
   },
   {
    "id": "n14",
-   "type": "cluster",
-   "label": "1 024 → 32 Hz",
-   "parent": "n5",
+   "type": "capacitor",
+   "parent": "n7",
    "x": 0,
-   "y": 240
+   "y": 840,
+   "params": {
+    "farads": 1.2e-11
+   }
   },
   {
    "id": "n15",
-   "type": "tff",
-   "label": "512 Hz",
-   "parent": "n14",
-   "x": 0,
-   "y": 120
-  },
-  {
-   "id": "n16",
    "type": "cin",
-   "label": "in",
-   "parent": "n14",
-   "x": 0,
-   "y": 240,
-   "settings": {
-    "autokind": "1",
-    "kind": "pin"
-   }
-  },
-  {
-   "id": "n17",
-   "type": "tff",
-   "label": "256 Hz",
-   "parent": "n14",
-   "x": 0,
-   "y": 360
-  },
-  {
-   "id": "n18",
-   "type": "tff",
-   "label": "128 Hz",
-   "parent": "n14",
-   "x": 0,
-   "y": 480
-  },
-  {
-   "id": "n19",
-   "type": "cout",
-   "label": "128 Hz",
-   "parent": "n14",
-   "x": 0,
-   "y": 600,
-   "settings": {
-    "autokind": "1",
-    "kind": "pin"
-   }
-  },
-  {
-   "id": "n20",
-   "type": "tff",
-   "label": "64 Hz",
-   "parent": "n14",
-   "x": 0,
-   "y": 720
-  },
-  {
-   "id": "n21",
-   "type": "tff",
-   "label": "32 Hz",
-   "parent": "n14",
-   "x": 0,
-   "y": 840
-  },
-  {
-   "id": "n22",
-   "type": "cout",
-   "label": "out",
-   "parent": "n14",
+   "label": "power",
+   "parent": "n7",
    "x": 0,
    "y": 960,
    "settings": {
@@ -208,12 +163,73 @@
    }
   },
   {
+   "id": "n16",
+   "type": "junction",
+   "parent": "n7",
+   "x": 260,
+   "y": 540,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n17",
+   "type": "ground",
+   "parent": "n7",
+   "x": 0,
+   "y": 1080
+  },
+  {
+   "id": "n18",
+   "type": "ground",
+   "parent": "n7",
+   "x": 0,
+   "y": 1200
+  },
+  {
+   "id": "n19",
+   "type": "ground",
+   "parent": "n7",
+   "x": 0,
+   "y": 1320
+  },
+  {
+   "id": "n20",
+   "type": "cout",
+   "label": "swings",
+   "parent": "n7",
+   "x": 0,
+   "y": 1440,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n21",
+   "type": "mux",
+   "parent": "n2",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n22",
+   "type": "ground",
+   "parent": "n2",
+   "x": 0,
+   "y": 840
+  },
+  {
    "id": "n23",
    "type": "cout",
-   "label": "128 Hz",
-   "parent": "n5",
+   "label": "swings",
+   "parent": "n2",
    "x": 0,
-   "y": 360,
+   "y": 960,
    "settings": {
     "autokind": "1",
     "kind": "pin"
@@ -222,24 +238,32 @@
   {
    "id": "n24",
    "type": "cluster",
-   "label": "32 → 1 Hz",
-   "parent": "n5",
+   "label": "÷ 32 768",
+   "note": "Fifteen T flip-flops in three groups of five. Each changes over at every pulse of the one before it: half as fast each time.",
    "x": 0,
-   "y": 480
+   "y": 360
   },
   {
    "id": "n25",
-   "type": "tff",
-   "label": "16 Hz",
+   "type": "cluster",
+   "label": "32 768 → 1 024 Hz",
    "parent": "n24",
    "x": 0,
    "y": 120
   },
   {
    "id": "n26",
+   "type": "tff",
+   "label": "16384 Hz",
+   "parent": "n25",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n27",
    "type": "cin",
    "label": "in",
-   "parent": "n24",
+   "parent": "n25",
    "x": 0,
    "y": 240,
    "settings": {
@@ -248,56 +272,44 @@
    }
   },
   {
-   "id": "n27",
+   "id": "n28",
    "type": "tff",
-   "label": "8 Hz",
-   "parent": "n24",
+   "label": "8192 Hz",
+   "parent": "n25",
    "x": 0,
    "y": 360
   },
   {
-   "id": "n28",
+   "id": "n29",
    "type": "tff",
-   "label": "4 Hz",
-   "parent": "n24",
+   "label": "4096 Hz",
+   "parent": "n25",
    "x": 0,
    "y": 480
   },
   {
-   "id": "n29",
+   "id": "n30",
    "type": "tff",
-   "label": "2 Hz",
-   "parent": "n24",
+   "label": "2048 Hz",
+   "parent": "n25",
    "x": 0,
    "y": 600
   },
   {
-   "id": "n30",
+   "id": "n31",
    "type": "tff",
-   "label": "1 Hz",
-   "parent": "n24",
+   "label": "1024 Hz",
+   "parent": "n25",
    "x": 0,
    "y": 720
   },
   {
-   "id": "n31",
+   "id": "n32",
    "type": "cout",
    "label": "out",
-   "parent": "n24",
+   "parent": "n25",
    "x": 0,
    "y": 840,
-   "settings": {
-    "autokind": "1",
-    "kind": "pin"
-   }
-  },
-  {
-   "id": "n32",
-   "type": "cin",
-   "label": "swings",
-   "parent": "n5",
-   "x": 0,
-   "y": 600,
    "settings": {
     "autokind": "1",
     "kind": "pin"
@@ -305,99 +317,81 @@
   },
   {
    "id": "n33",
-   "type": "cout",
-   "label": "1 Hz",
-   "parent": "n5",
-   "x": 0,
-   "y": 720,
-   "settings": {
-    "autokind": "1",
-    "kind": "pin"
-   }
-  },
-  {
-   "id": "n34",
    "type": "cluster",
-   "label": "motor driver",
-   "note": "Turns every second into a pulse of 8 thousandths of a second, one way and then the other. A flip-flop halves 1 Hz: high for a second, low for a second. A second one follows it one beat of 128 Hz later. While they differ, there is a pulse.",
-   "x": 0,
-   "y": 480
-  },
-  {
-   "id": "n35",
-   "type": "tff",
-   "label": "which way",
-   "parent": "n34",
-   "x": 0,
-   "y": 120
-  },
-  {
-   "id": "n36",
-   "type": "dff",
-   "label": "a moment later",
-   "parent": "n34",
+   "label": "1 024 → 32 Hz",
+   "parent": "n24",
    "x": 0,
    "y": 240
   },
   {
-   "id": "n37",
-   "type": "not",
-   "parent": "n34",
+   "id": "n34",
+   "type": "tff",
+   "label": "512 Hz",
+   "parent": "n33",
    "x": 0,
-   "y": 360,
-   "settings": {
-    "bits": "1"
-   }
+   "y": 120
   },
   {
-   "id": "n38",
-   "type": "not",
-   "parent": "n34",
-   "x": 0,
-   "y": 480,
-   "settings": {
-    "bits": "1"
-   }
-  },
-  {
-   "id": "n39",
-   "type": "and",
-   "parent": "n34",
-   "x": 0,
-   "y": 600,
-   "settings": {
-    "bits": "1",
-    "inputs": "2"
-   }
-  },
-  {
-   "id": "n40",
-   "type": "and",
-   "parent": "n34",
-   "x": 0,
-   "y": 720,
-   "settings": {
-    "bits": "1",
-    "inputs": "2"
-   }
-  },
-  {
-   "id": "n41",
+   "id": "n35",
    "type": "cin",
-   "label": "1 Hz",
-   "parent": "n34",
+   "label": "in",
+   "parent": "n33",
    "x": 0,
-   "y": 840,
+   "y": 240,
    "settings": {
     "autokind": "1",
     "kind": "pin"
    }
   },
   {
-   "id": "n42",
-   "type": "cin",
+   "id": "n36",
+   "type": "tff",
+   "label": "256 Hz",
+   "parent": "n33",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n37",
+   "type": "tff",
    "label": "128 Hz",
-   "parent": "n34",
+   "parent": "n33",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n38",
+   "type": "cout",
+   "label": "128 Hz",
+   "parent": "n33",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n39",
+   "type": "tff",
+   "label": "64 Hz",
+   "parent": "n33",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n40",
+   "type": "tff",
+   "label": "32 Hz",
+   "parent": "n33",
+   "x": 0,
+   "y": 840
+  },
+  {
+   "id": "n41",
+   "type": "cout",
+   "label": "out",
+   "parent": "n33",
    "x": 0,
    "y": 960,
    "settings": {
@@ -406,10 +400,208 @@
    }
   },
   {
+   "id": "n42",
+   "type": "cout",
+   "label": "128 Hz",
+   "parent": "n24",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
    "id": "n43",
+   "type": "cluster",
+   "label": "32 → 1 Hz",
+   "parent": "n24",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n44",
+   "type": "tff",
+   "label": "16 Hz",
+   "parent": "n43",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n45",
+   "type": "cin",
+   "label": "in",
+   "parent": "n43",
+   "x": 0,
+   "y": 240,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n46",
+   "type": "tff",
+   "label": "8 Hz",
+   "parent": "n43",
+   "x": 0,
+   "y": 360
+  },
+  {
+   "id": "n47",
+   "type": "tff",
+   "label": "4 Hz",
+   "parent": "n43",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n48",
+   "type": "tff",
+   "label": "2 Hz",
+   "parent": "n43",
+   "x": 0,
+   "y": 600
+  },
+  {
+   "id": "n49",
+   "type": "tff",
+   "label": "1 Hz",
+   "parent": "n43",
+   "x": 0,
+   "y": 720
+  },
+  {
+   "id": "n50",
+   "type": "cout",
+   "label": "out",
+   "parent": "n43",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n51",
+   "type": "cin",
+   "label": "swings",
+   "parent": "n24",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n52",
+   "type": "cout",
+   "label": "1 Hz",
+   "parent": "n24",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n53",
+   "type": "cluster",
+   "label": "motor driver",
+   "note": "Turns every second into a pulse of 8 thousandths of a second, one way and then the other. A flip-flop halves 1 Hz: high for a second, low for a second. A second one follows it one beat of 128 Hz later. While they differ, there is a pulse.",
+   "x": 0,
+   "y": 480
+  },
+  {
+   "id": "n54",
+   "type": "tff",
+   "label": "which way",
+   "parent": "n53",
+   "x": 0,
+   "y": 120
+  },
+  {
+   "id": "n55",
+   "type": "dff",
+   "label": "a moment later",
+   "parent": "n53",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "n56",
+   "type": "not",
+   "parent": "n53",
+   "x": 0,
+   "y": 360,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n57",
+   "type": "not",
+   "parent": "n53",
+   "x": 0,
+   "y": 480,
+   "settings": {
+    "bits": "1"
+   }
+  },
+  {
+   "id": "n58",
+   "type": "and",
+   "parent": "n53",
+   "x": 0,
+   "y": 600,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n59",
+   "type": "and",
+   "parent": "n53",
+   "x": 0,
+   "y": 720,
+   "settings": {
+    "bits": "1",
+    "inputs": "2"
+   }
+  },
+  {
+   "id": "n60",
+   "type": "cin",
+   "label": "1 Hz",
+   "parent": "n53",
+   "x": 0,
+   "y": 840,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n61",
+   "type": "cin",
+   "label": "128 Hz",
+   "parent": "n53",
+   "x": 0,
+   "y": 960,
+   "settings": {
+    "autokind": "1",
+    "kind": "pin"
+   }
+  },
+  {
+   "id": "n62",
    "type": "cout",
    "label": "one way",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 1080,
    "settings": {
@@ -418,10 +610,10 @@
    }
   },
   {
-   "id": "n44",
+   "id": "n63",
    "type": "cout",
    "label": "the other",
-   "parent": "n34",
+   "parent": "n53",
    "x": 0,
    "y": 1200,
    "settings": {
@@ -430,13 +622,13 @@
    }
   },
   {
-   "id": "n45",
+   "id": "n64",
    "type": "watchmotor",
    "x": 0,
    "y": 600
   },
   {
-   "id": "n46",
+   "id": "n65",
    "type": "scope",
    "label": "the pulses",
    "x": 0,
@@ -450,115 +642,151 @@
  ],
  "wires": [
   {
-   "from": "n3",
-   "out": "clk",
-   "to": "n4",
-   "in": "in"
+   "from": "n15",
+   "out": "out",
+   "to": "n16",
+   "in": "a"
   },
   {
    "from": "n8",
-   "out": "out",
-   "to": "n7",
-   "in": "clk"
+   "out": "s",
+   "to": "n16",
+   "in": "a"
   },
   {
-   "from": "n7",
-   "out": "q",
-   "to": "n9",
-   "in": "clk"
+   "from": "n8",
+   "out": "d",
+   "to": "n10",
+   "in": "a"
+  },
+  {
+   "from": "n8",
+   "out": "d",
+   "to": "n11",
+   "in": "a"
   },
   {
    "from": "n9",
-   "out": "q",
+   "out": "d",
    "to": "n10",
-   "in": "clk"
-  },
-  {
-   "from": "n10",
-   "out": "q",
-   "to": "n11",
-   "in": "clk"
+   "in": "a"
   },
   {
    "from": "n11",
-   "out": "q",
+   "out": "b",
    "to": "n12",
-   "in": "clk"
+   "in": "a"
+  },
+  {
+   "from": "n11",
+   "out": "b",
+   "to": "n13",
+   "in": "a"
   },
   {
    "from": "n12",
-   "out": "q",
-   "to": "n13",
-   "in": "in"
-  },
-  {
-   "from": "n16",
-   "out": "out",
-   "to": "n15",
-   "in": "clk"
-  },
-  {
-   "from": "n15",
-   "out": "q",
-   "to": "n17",
-   "in": "clk"
-  },
-  {
-   "from": "n17",
-   "out": "q",
-   "to": "n18",
-   "in": "clk"
-  },
-  {
-   "from": "n18",
-   "out": "q",
-   "to": "n19",
-   "in": "in"
-  },
-  {
-   "from": "n18",
-   "out": "q",
-   "to": "n20",
-   "in": "clk"
-  },
-  {
-   "from": "n20",
-   "out": "q",
-   "to": "n21",
-   "in": "clk"
-  },
-  {
-   "from": "n21",
-   "out": "q",
-   "to": "n22",
-   "in": "in"
-  },
-  {
-   "from": "n6",
-   "out": "out",
+   "out": "b",
    "to": "n14",
-   "in": "in"
+   "in": "a"
+  },
+  {
+   "from": "n12",
+   "out": "b",
+   "to": "n8",
+   "in": "g"
+  },
+  {
+   "from": "n12",
+   "out": "b",
+   "to": "n9",
+   "in": "g"
+  },
+  {
+   "from": "n10",
+   "out": "b",
+   "to": "n14",
+   "in": "a"
+  },
+  {
+   "from": "n9",
+   "out": "s",
+   "to": "n17",
+   "in": "0V"
+  },
+  {
+   "from": "n13",
+   "out": "b",
+   "to": "n18",
+   "in": "0V"
   },
   {
    "from": "n14",
-   "out": "128 Hz",
+   "out": "b",
+   "to": "n19",
+   "in": "0V"
+  },
+  {
+   "from": "n8",
+   "out": "d",
+   "to": "n20",
+   "in": "in"
+  },
+  {
+   "from": "n4",
+   "out": "+",
+   "to": "n5",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n7",
+   "in": "power"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n6",
+   "in": "a"
+  },
+  {
+   "from": "n5",
+   "out": "b",
+   "to": "n21",
+   "in": "sel"
+  },
+  {
+   "from": "n6",
+   "out": "b",
+   "to": "n22",
+   "in": "0V"
+  },
+  {
+   "from": "n3",
+   "out": "clk",
+   "to": "n21",
+   "in": "0"
+  },
+  {
+   "from": "n7",
+   "out": "swings",
+   "to": "n21",
+   "in": "1"
+  },
+  {
+   "from": "n21",
+   "out": "y",
    "to": "n23",
    "in": "in"
   },
   {
-   "from": "n26",
-   "out": "out",
-   "to": "n25",
-   "in": "clk"
-  },
-  {
-   "from": "n25",
-   "out": "q",
-   "to": "n27",
-   "in": "clk"
-  },
-  {
    "from": "n27",
+   "out": "out",
+   "to": "n26",
+   "in": "clk"
+  },
+  {
+   "from": "n26",
    "out": "q",
    "to": "n28",
    "in": "clk"
@@ -579,132 +807,228 @@
    "from": "n30",
    "out": "q",
    "to": "n31",
+   "in": "clk"
+  },
+  {
+   "from": "n31",
+   "out": "q",
+   "to": "n32",
    "in": "in"
   },
   {
-   "from": "n14",
+   "from": "n35",
    "out": "out",
-   "to": "n24",
+   "to": "n34",
+   "in": "clk"
+  },
+  {
+   "from": "n34",
+   "out": "q",
+   "to": "n36",
+   "in": "clk"
+  },
+  {
+   "from": "n36",
+   "out": "q",
+   "to": "n37",
+   "in": "clk"
+  },
+  {
+   "from": "n37",
+   "out": "q",
+   "to": "n38",
    "in": "in"
   },
   {
-   "from": "n32",
-   "out": "out",
-   "to": "n6",
+   "from": "n37",
+   "out": "q",
+   "to": "n39",
+   "in": "clk"
+  },
+  {
+   "from": "n39",
+   "out": "q",
+   "to": "n40",
+   "in": "clk"
+  },
+  {
+   "from": "n40",
+   "out": "q",
+   "to": "n41",
    "in": "in"
   },
   {
-   "from": "n24",
+   "from": "n25",
    "out": "out",
    "to": "n33",
    "in": "in"
   },
   {
-   "from": "n41",
+   "from": "n33",
+   "out": "128 Hz",
+   "to": "n42",
+   "in": "in"
+  },
+  {
+   "from": "n45",
    "out": "out",
-   "to": "n35",
+   "to": "n44",
    "in": "clk"
   },
   {
-   "from": "n42",
-   "out": "out",
-   "to": "n36",
+   "from": "n44",
+   "out": "q",
+   "to": "n46",
    "in": "clk"
   },
   {
-   "from": "n35",
+   "from": "n46",
    "out": "q",
-   "to": "n36",
-   "in": "d"
+   "to": "n47",
+   "in": "clk"
   },
   {
-   "from": "n35",
+   "from": "n47",
    "out": "q",
-   "to": "n39",
-   "in": "a"
+   "to": "n48",
+   "in": "clk"
   },
   {
-   "from": "n35",
+   "from": "n48",
    "out": "q",
-   "to": "n37",
-   "in": "a"
+   "to": "n49",
+   "in": "clk"
   },
   {
-   "from": "n36",
+   "from": "n49",
    "out": "q",
-   "to": "n38",
-   "in": "a"
+   "to": "n50",
+   "in": "in"
   },
   {
-   "from": "n36",
-   "out": "q",
-   "to": "n40",
-   "in": "a"
-  },
-  {
-   "from": "n38",
-   "out": "y",
-   "to": "n39",
-   "in": "b"
-  },
-  {
-   "from": "n37",
-   "out": "y",
-   "to": "n40",
-   "in": "b"
-  },
-  {
-   "from": "n39",
-   "out": "y",
+   "from": "n33",
+   "out": "out",
    "to": "n43",
    "in": "in"
   },
   {
-   "from": "n40",
+   "from": "n51",
+   "out": "out",
+   "to": "n25",
+   "in": "in"
+  },
+  {
+   "from": "n43",
+   "out": "out",
+   "to": "n52",
+   "in": "in"
+  },
+  {
+   "from": "n60",
+   "out": "out",
+   "to": "n54",
+   "in": "clk"
+  },
+  {
+   "from": "n61",
+   "out": "out",
+   "to": "n55",
+   "in": "clk"
+  },
+  {
+   "from": "n54",
+   "out": "q",
+   "to": "n55",
+   "in": "d"
+  },
+  {
+   "from": "n54",
+   "out": "q",
+   "to": "n58",
+   "in": "a"
+  },
+  {
+   "from": "n54",
+   "out": "q",
+   "to": "n56",
+   "in": "a"
+  },
+  {
+   "from": "n55",
+   "out": "q",
+   "to": "n57",
+   "in": "a"
+  },
+  {
+   "from": "n55",
+   "out": "q",
+   "to": "n59",
+   "in": "a"
+  },
+  {
+   "from": "n57",
    "out": "y",
-   "to": "n44",
+   "to": "n58",
+   "in": "b"
+  },
+  {
+   "from": "n56",
+   "out": "y",
+   "to": "n59",
+   "in": "b"
+  },
+  {
+   "from": "n58",
+   "out": "y",
+   "to": "n62",
+   "in": "in"
+  },
+  {
+   "from": "n59",
+   "out": "y",
+   "to": "n63",
    "in": "in"
   },
   {
    "from": "n2",
    "out": "swings",
-   "to": "n5",
+   "to": "n24",
    "in": "swings"
   },
   {
-   "from": "n5",
+   "from": "n24",
    "out": "1 Hz",
-   "to": "n34",
+   "to": "n53",
    "in": "1 Hz"
   },
   {
-   "from": "n5",
+   "from": "n24",
    "out": "128 Hz",
-   "to": "n34",
+   "to": "n53",
    "in": "128 Hz"
   },
   {
-   "from": "n34",
+   "from": "n53",
    "out": "one way",
-   "to": "n45",
+   "to": "n64",
    "in": "a"
   },
   {
-   "from": "n34",
+   "from": "n53",
    "out": "one way",
-   "to": "n46",
+   "to": "n65",
    "in": "A"
   },
   {
-   "from": "n34",
+   "from": "n53",
    "out": "the other",
-   "to": "n46",
+   "to": "n65",
    "in": "B"
   },
   {
-   "from": "n45",
+   "from": "n64",
    "out": "b",
-   "to": "n46",
+   "to": "n65",
    "in": "B"
   }
  ]

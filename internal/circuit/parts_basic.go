@@ -80,6 +80,7 @@ type Capacitor struct {
 	c, v00 float64
 	s      slope
 	begun  bool
+	mate   *Inductor // a coil in a row with it, see inTune
 }
 
 func NewCapacitor() *Capacitor { return &Capacitor{two: twoPins("a", "b")} }
@@ -94,12 +95,18 @@ func (e *Capacitor) Set(v []float64) { // farads, starting volts
 	e.begun = true
 }
 func (e *Capacitor) Load(a *Island) {
-	g, c := e.s.next(a) // v = g·dv + c → i = C/g · (v − c)
+	g, c := e.next(a) // v = g·dv + c → i = C/g · (v − c)
 	k := e.c / g
 	e.load(a, k, -k*c)
 }
+func (e *Capacitor) next(a *Island) (g, c float64) {
+	if e.mate != nil {
+		return inTune(a, &e.s, e.mate.l, e.c)
+	}
+	return e.s.next(a)
+}
 func (e *Capacitor) Accept(a *Island) {
-	g, c := e.s.next(a)
+	g, c := e.next(a)
 	v := e.v(a)
 	d := (v - c) / g
 	e.i = e.c * d
@@ -118,6 +125,37 @@ type Inductor struct {
 	nk, mk, kn, km int32
 	kk             int32
 	s              slope
+	mate           *Capacitor // a capacitor in a row with it, see inTune
+}
+
+// inTune: a coil and a capacitor in a row, with nothing else at the wire
+// between them, swing at one pitch, 1/(2π√(LC)). The trapezoidal rule
+// runs slightly slow (more so the longer the step). Stretching the step in
+// both of them by the same bit makes the pitch exact, as Crystal does.
+//
+// The steps in between that calm false ringing (see slope.accept) would
+// brake a crystal, so it doesn't take part in them.
+func inTune(a *Island, s *slope, l, c float64) (g, k float64) {
+	x := a.H / 2 / math.Sqrt(l*c)
+	if !a.Trap && !quartz(l, c) || x > 1 {
+		return s.next(a)
+	}
+	g = a.H / 2
+	if x > 1e-3 {
+		g *= math.Tan(x) / x
+	}
+	return g, s.x0 + g*s.d0
+}
+
+// quartz: √(L/C) above a megohm. No real coil has that, but a crystal
+// drawn as a circuit.
+func quartz(l, c float64) bool { return l > 1e12*c }
+
+func (e *Inductor) next(a *Island) (g, c float64) {
+	if e.mate != nil {
+		return inTune(a, &e.s, e.l, e.mate.c)
+	}
+	return e.s.next(a)
 }
 
 func NewInductor() *Inductor        { return &Inductor{two: twoPins("a", "b")} }
@@ -128,7 +166,7 @@ func (e *Inductor) Setup(b *Builder, n []int) {
 	e.nk, e.mk, e.kn, e.km, e.kk = b.Slot(e.n, e.k), b.Slot(e.m, e.k), b.Slot(e.k, e.n), b.Slot(e.k, e.m), b.Slot(e.k, e.k)
 }
 func (e *Inductor) Load(a *Island) {
-	g, c := e.s.next(a) // i = g·di + c, v = R·i + L·di → v − (R + L/g)·i = −L/g·c
+	g, c := e.next(a) // i = g·di + c, v = R·i + L·di → v − (R + L/g)·i = −L/g·c
 	a.Add(e.nk, 1)
 	a.Add(e.mk, -1)
 	a.Add(e.kn, 1)
@@ -137,11 +175,21 @@ func (e *Inductor) Load(a *Island) {
 	a.Inject(e.k, -e.l/g*c)
 }
 func (e *Inductor) Accept(a *Island) {
-	g, c := e.s.next(a)
+	g, c := e.next(a)
 	e.i = a.V(e.k)
 	e.s.accept(a, e.i, (e.i-c)/g)
 }
-func (e *Inductor) Limit(a *Island) float64 { return e.s.limit(a, a.V(e.k), 1e-4, 1e-8) }
+func (e *Inductor) Limit(a *Island) float64 {
+	h := e.s.limit(a, a.V(e.k), 1e-4, 1e-8)
+	// A crystal's first swings are picoamperes, far below what counts
+	// otherwise.
+	if m := e.mate; m != nil && quartz(e.l, m.c) {
+		if w := 1 / math.Sqrt(e.l*m.c); e.s.pk > 0.01*w*m.c {
+			return min(h, 2*math.Pi/w/32)
+		}
+	}
+	return h
+}
 
 // Transformer: two coils sharing their field. Coil 2 has ratio² times
 // coil 1's inductance; coupling says how much of the field is shared.
@@ -274,7 +322,11 @@ func (e *Crystal) Accept(a *Island) {
 	e.s0.accept(a, v, d)
 }
 func (e *Crystal) Limit(a *Island) float64 {
-	return min(e.s0.limit(a, e.v(a), 1e-3, 1e-3), 2*math.Pi/e.w/32)
+	h := e.s0.limit(a, e.v(a), 1e-3, 1e-3)
+	if e.amp < 0.01 && math.Abs(e.s0.d0)*a.H < 1e-3 {
+		return h // (at rest, and nobody pushes: no need to look 32 times per swing)
+	}
+	return min(h, 2*math.Pi/e.w/32)
 }
 
 // View: the bend of the fork (−1..1 of its largest lately) and its size.

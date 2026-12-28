@@ -3,7 +3,7 @@
  "sim": {},
  "nodes": [
   {
-   "id": "n5",
+   "id": "n24",
    "type": "cluster",
    "label": "Divide by 32768",
    "note": "Fifteen T flip-flops in three groups of five. Each changes over at every pulse of the one before it: half as fast each time.",
@@ -11,26 +11,26 @@
    "y": 0
   },
   {
-   "id": "n6",
+   "id": "n25",
    "type": "cluster",
    "label": "32 768 → 1 024 Hz",
-   "parent": "n5",
+   "parent": "n24",
    "x": 0,
    "y": 120
   },
   {
-   "id": "n7",
+   "id": "n26",
    "type": "tff",
    "label": "16384 Hz",
-   "parent": "n6",
+   "parent": "n25",
    "x": 0,
    "y": 120
   },
   {
-   "id": "n8",
+   "id": "n27",
    "type": "cin",
    "label": "in",
-   "parent": "n6",
+   "parent": "n25",
    "x": 0,
    "y": 240,
    "settings": {
@@ -39,42 +39,42 @@
    }
   },
   {
-   "id": "n9",
+   "id": "n28",
    "type": "tff",
    "label": "8192 Hz",
-   "parent": "n6",
+   "parent": "n25",
    "x": 0,
    "y": 360
   },
   {
-   "id": "n10",
+   "id": "n29",
    "type": "tff",
    "label": "4096 Hz",
-   "parent": "n6",
+   "parent": "n25",
    "x": 0,
    "y": 480
   },
   {
-   "id": "n11",
+   "id": "n30",
    "type": "tff",
    "label": "2048 Hz",
-   "parent": "n6",
+   "parent": "n25",
    "x": 0,
    "y": 600
   },
   {
-   "id": "n12",
+   "id": "n31",
    "type": "tff",
    "label": "1024 Hz",
-   "parent": "n6",
+   "parent": "n25",
    "x": 0,
    "y": 720
   },
   {
-   "id": "n13",
+   "id": "n32",
    "type": "cout",
    "label": "out",
-   "parent": "n6",
+   "parent": "n25",
    "x": 0,
    "y": 840,
    "settings": {
@@ -83,26 +83,26 @@
    }
   },
   {
-   "id": "n14",
+   "id": "n33",
    "type": "cluster",
    "label": "1 024 → 32 Hz",
-   "parent": "n5",
+   "parent": "n24",
    "x": 0,
    "y": 240
   },
   {
-   "id": "n15",
+   "id": "n34",
    "type": "tff",
    "label": "512 Hz",
-   "parent": "n14",
+   "parent": "n33",
    "x": 0,
    "y": 120
   },
   {
-   "id": "n16",
+   "id": "n35",
    "type": "cin",
    "label": "in",
-   "parent": "n14",
+   "parent": "n33",
    "x": 0,
    "y": 240,
    "settings": {
@@ -111,26 +111,26 @@
    }
   },
   {
-   "id": "n17",
+   "id": "n36",
    "type": "tff",
    "label": "256 Hz",
-   "parent": "n14",
+   "parent": "n33",
    "x": 0,
    "y": 360
   },
   {
-   "id": "n18",
+   "id": "n37",
    "type": "tff",
    "label": "128 Hz",
-   "parent": "n14",
+   "parent": "n33",
    "x": 0,
    "y": 480
   },
   {
-   "id": "n19",
+   "id": "n38",
    "type": "cout",
    "label": "128 Hz",
-   "parent": "n14",
+   "parent": "n33",
    "x": 0,
    "y": 600,
    "settings": {
@@ -139,26 +139,26 @@
    }
   },
   {
-   "id": "n20",
+   "id": "n39",
    "type": "tff",
    "label": "64 Hz",
-   "parent": "n14",
+   "parent": "n33",
    "x": 0,
    "y": 720
   },
   {
-   "id": "n21",
+   "id": "n40",
    "type": "tff",
    "label": "32 Hz",
-   "parent": "n14",
+   "parent": "n33",
    "x": 0,
    "y": 840
   },
   {
-   "id": "n22",
+   "id": "n41",
    "type": "cout",
    "label": "out",
-   "parent": "n14",
+   "parent": "n33",
    "x": 0,
    "y": 960,
    "settings": {
@@ -167,10 +167,10 @@
    }
   },
   {
-   "id": "n23",
+   "id": "n42",
    "type": "cout",
    "label": "128 Hz",
-   "parent": "n5",
+   "parent": "n24",
    "x": 0,
    "y": 360,
    "settings": {
@@ -179,26 +179,26 @@
    }
   },
   {
-   "id": "n24",
+   "id": "n43",
    "type": "cluster",
    "label": "32 → 1 Hz",
-   "parent": "n5",
+   "parent": "n24",
    "x": 0,
    "y": 480
   },
   {
-   "id": "n25",
+   "id": "n44",
    "type": "tff",
    "label": "16 Hz",
-   "parent": "n24",
+   "parent": "n43",
    "x": 0,
    "y": 120
   },
   {
-   "id": "n26",
+   "id": "n45",
    "type": "cin",
    "label": "in",
-   "parent": "n24",
+   "parent": "n43",
    "x": 0,
    "y": 240,
    "settings": {
@@ -207,42 +207,42 @@
    }
   },
   {
-   "id": "n27",
+   "id": "n46",
    "type": "tff",
    "label": "8 Hz",
-   "parent": "n24",
+   "parent": "n43",
    "x": 0,
    "y": 360
   },
   {
-   "id": "n28",
+   "id": "n47",
    "type": "tff",
    "label": "4 Hz",
-   "parent": "n24",
+   "parent": "n43",
    "x": 0,
    "y": 480
   },
   {
-   "id": "n29",
+   "id": "n48",
    "type": "tff",
    "label": "2 Hz",
-   "parent": "n24",
+   "parent": "n43",
    "x": 0,
    "y": 600
   },
   {
-   "id": "n30",
+   "id": "n49",
    "type": "tff",
    "label": "1 Hz",
-   "parent": "n24",
+   "parent": "n43",
    "x": 0,
    "y": 720
   },
   {
-   "id": "n31",
+   "id": "n50",
    "type": "cout",
    "label": "out",
-   "parent": "n24",
+   "parent": "n43",
    "x": 0,
    "y": 840,
    "settings": {
@@ -251,10 +251,10 @@
    }
   },
   {
-   "id": "n32",
+   "id": "n51",
    "type": "cin",
    "label": "swings",
-   "parent": "n5",
+   "parent": "n24",
    "x": 0,
    "y": 600,
    "settings": {
@@ -263,10 +263,10 @@
    }
   },
   {
-   "id": "n33",
+   "id": "n52",
    "type": "cout",
    "label": "1 Hz",
-   "parent": "n5",
+   "parent": "n24",
    "x": 0,
    "y": 720,
    "settings": {
@@ -277,109 +277,13 @@
  ],
  "wires": [
   {
-   "from": "n8",
+   "from": "n27",
    "out": "out",
-   "to": "n7",
+   "to": "n26",
    "in": "clk"
-  },
-  {
-   "from": "n7",
-   "out": "q",
-   "to": "n9",
-   "in": "clk"
-  },
-  {
-   "from": "n9",
-   "out": "q",
-   "to": "n10",
-   "in": "clk"
-  },
-  {
-   "from": "n10",
-   "out": "q",
-   "to": "n11",
-   "in": "clk"
-  },
-  {
-   "from": "n11",
-   "out": "q",
-   "to": "n12",
-   "in": "clk"
-  },
-  {
-   "from": "n12",
-   "out": "q",
-   "to": "n13",
-   "in": "in"
-  },
-  {
-   "from": "n16",
-   "out": "out",
-   "to": "n15",
-   "in": "clk"
-  },
-  {
-   "from": "n15",
-   "out": "q",
-   "to": "n17",
-   "in": "clk"
-  },
-  {
-   "from": "n17",
-   "out": "q",
-   "to": "n18",
-   "in": "clk"
-  },
-  {
-   "from": "n18",
-   "out": "q",
-   "to": "n19",
-   "in": "in"
-  },
-  {
-   "from": "n18",
-   "out": "q",
-   "to": "n20",
-   "in": "clk"
-  },
-  {
-   "from": "n20",
-   "out": "q",
-   "to": "n21",
-   "in": "clk"
-  },
-  {
-   "from": "n21",
-   "out": "q",
-   "to": "n22",
-   "in": "in"
-  },
-  {
-   "from": "n6",
-   "out": "out",
-   "to": "n14",
-   "in": "in"
-  },
-  {
-   "from": "n14",
-   "out": "128 Hz",
-   "to": "n23",
-   "in": "in"
   },
   {
    "from": "n26",
-   "out": "out",
-   "to": "n25",
-   "in": "clk"
-  },
-  {
-   "from": "n25",
-   "out": "q",
-   "to": "n27",
-   "in": "clk"
-  },
-  {
-   "from": "n27",
    "out": "q",
    "to": "n28",
    "in": "clk"
@@ -400,24 +304,120 @@
    "from": "n30",
    "out": "q",
    "to": "n31",
+   "in": "clk"
+  },
+  {
+   "from": "n31",
+   "out": "q",
+   "to": "n32",
    "in": "in"
   },
   {
-   "from": "n14",
+   "from": "n35",
    "out": "out",
-   "to": "n24",
+   "to": "n34",
+   "in": "clk"
+  },
+  {
+   "from": "n34",
+   "out": "q",
+   "to": "n36",
+   "in": "clk"
+  },
+  {
+   "from": "n36",
+   "out": "q",
+   "to": "n37",
+   "in": "clk"
+  },
+  {
+   "from": "n37",
+   "out": "q",
+   "to": "n38",
    "in": "in"
   },
   {
-   "from": "n32",
-   "out": "out",
-   "to": "n6",
+   "from": "n37",
+   "out": "q",
+   "to": "n39",
+   "in": "clk"
+  },
+  {
+   "from": "n39",
+   "out": "q",
+   "to": "n40",
+   "in": "clk"
+  },
+  {
+   "from": "n40",
+   "out": "q",
+   "to": "n41",
    "in": "in"
   },
   {
-   "from": "n24",
+   "from": "n25",
    "out": "out",
    "to": "n33",
+   "in": "in"
+  },
+  {
+   "from": "n33",
+   "out": "128 Hz",
+   "to": "n42",
+   "in": "in"
+  },
+  {
+   "from": "n45",
+   "out": "out",
+   "to": "n44",
+   "in": "clk"
+  },
+  {
+   "from": "n44",
+   "out": "q",
+   "to": "n46",
+   "in": "clk"
+  },
+  {
+   "from": "n46",
+   "out": "q",
+   "to": "n47",
+   "in": "clk"
+  },
+  {
+   "from": "n47",
+   "out": "q",
+   "to": "n48",
+   "in": "clk"
+  },
+  {
+   "from": "n48",
+   "out": "q",
+   "to": "n49",
+   "in": "clk"
+  },
+  {
+   "from": "n49",
+   "out": "q",
+   "to": "n50",
+   "in": "in"
+  },
+  {
+   "from": "n33",
+   "out": "out",
+   "to": "n43",
+   "in": "in"
+  },
+  {
+   "from": "n51",
+   "out": "out",
+   "to": "n25",
+   "in": "in"
+  },
+  {
+   "from": "n43",
+   "out": "out",
+   "to": "n52",
    "in": "in"
   }
  ]

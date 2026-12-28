@@ -69,7 +69,10 @@
    "type": "crystal",
    "label": "quartz",
    "x": 0,
-   "y": 840
+   "y": 840,
+   "params": {
+    "hertz": 32768
+   }
   },
   {
    "id": "n8",

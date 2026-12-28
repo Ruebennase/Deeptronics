@@ -302,10 +302,51 @@ func (s *Sim) buildIslands() {
 				is.curvy = true
 			}
 		}
+		between := is.pairUp()
 		for i := range is.nets {
+			if between[i+1] {
+				continue // (the tiny leak every other net has would drain a crystal)
+			}
 			is.diag = append(is.diag, b.Slot(i+1, i+1))
 		}
 	}
+}
+
+// pairUp finds each coil and capacitor in a row (see inTune), and says
+// which nets are between two.
+func (a *Island) pairUp() map[int]bool {
+	between := map[int]bool{}
+	at := make([][]Element, a.n+1) // what is at each net
+	for _, p := range a.parts {
+		switch e := p.el.(type) {
+		case *Inductor:
+			e.mate = nil
+		case *Capacitor:
+			e.mate = nil
+		}
+		if _, ok := p.el.(Sampler); ok {
+			continue // (a meter only looks)
+		}
+		for _, n := range p.node {
+			if n > 0 && n <= a.n {
+				at[n] = append(at[n], p.el)
+			}
+		}
+	}
+	for n, x := range at {
+		if len(x) != 2 {
+			continue
+		}
+		for _, o := range [2][2]Element{{x[0], x[1]}, {x[1], x[0]}} {
+			l, ok1 := o[0].(*Inductor)
+			c, ok2 := o[1].(*Capacitor)
+			if ok1 && ok2 && l.mate == nil && c.mate == nil {
+				l.mate, c.mate = c, l
+				between[n] = true
+			}
+		}
+	}
+	return between
 }
 
 func (s *Sim) buildLogic() {

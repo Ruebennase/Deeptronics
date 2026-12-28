@@ -86,8 +86,11 @@ func TestLookInAPatch(t *testing.T) {
 	if _, err := Close(r, in); err == nil {
 		t.Error("closed something that never was open")
 	}
-	big := add("ram")
-	if _, err := Look(r, big); err == nil || find(big) == nil {
-		t.Error("a large RAM must refuse, and stay")
+	_, err = Look(r, add("ram")) // (a large one: into two halves)
+	ok(err)
+	m := add("multiplier")
+	ok(r.SetParam(m, "unit", 1000))
+	if _, err := Look(r, m); err == nil || find(m) == nil {
+		t.Error("a multiplier its inside can't be built for must refuse, and stay")
 	}
 }

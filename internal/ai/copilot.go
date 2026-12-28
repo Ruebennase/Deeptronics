@@ -316,7 +316,7 @@ var tools = []Tool{
 		}, "nodes", "into")},
 	{Name: "ungroup", Description: "Dissolve a cluster: its nodes move out to where it was, and wires through its ports become direct wires again.",
 		Schema: obj(map[string]any{"node": str("cluster id")}, "node")},
-	{Name: "look_inside", Description: "Open a part one level: a group with the same pins that does the same with simpler parts takes its place, wires stay (counter → flip-flops and gates → NANDs → transistors; op-amp, comparator, timer555 → transistors). These are fixed, tested plans: use them instead of building the inside yourself. Parts that can be opened have \"opens\": true in list_parts. A memory starts from 0. Returns the group's id.",
+	{Name: "look_inside", Description: "Open a part one level: a group with the same pins that does the same with simpler parts takes its place, wires stay (counter → flip-flops and gates → NANDs → transistors; op-amp, comparator, multiplier, analogswitch, timer555 → transistors; crystal → coil, capacitors, resistor; seven → LEDs; ram and rom → two halves, then cells). These are fixed, tested plans: use them instead of building the inside yourself. Parts that can be opened have \"opens\": true in list_parts. A memory starts from 0. Returns the group's id.",
 		Schema: obj(map[string]any{"node": str("part id")}, "node")},
 	{Name: "close_again", Description: "Put the simple part back in the place of a group made by look_inside (\"opened_from\" in get_patch). Changes made inside are lost.",
 		Schema: obj(map[string]any{"node": str("group id")}, "node")},

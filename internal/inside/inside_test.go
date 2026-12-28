@@ -2,6 +2,7 @@ package inside
 
 import (
 	"fmt"
+	"math"
 	"testing"
 	"time"
 
@@ -61,7 +62,10 @@ func TestDigitalPlans(t *testing.T) {
 	add("adder", set{"bits": "1"}, set{"bits": "16"})
 	add("compare", set{"bits": "1"}, set{"bits": "2"}, set{"bits": "8"})
 	add("alu", set{"bits": "2"}, set{"bits": "16"})
-	all = append(all, variant{"ram", set{"addr": "2", "bits": "4"}, nil}, variant{"ram", set{"addr": "4", "bits": "1"}, nil})
+	all = append(all, variant{"ram", set{"addr": "2", "bits": "4"}, nil}, variant{"ram", set{"addr": "4", "bits": "1"}, nil},
+		variant{"ram", set{"addr": "3", "bits": "32"}, nil}, variant{"ram", set{"addr": "6", "bits": "8"}, nil}, variant{"ram", set{"addr": "10", "bits": "1"}, nil})
+	add("rom", set{"addr": "2", "bits": "4", "text": "5 A F"}, set{"addr": "3", "bits": "12", "text": "123 456 789 ABC DEF"}, set{"addr": "4", "bits": "24", "text": "123456 FF00FF @E ABCDEF 1"},
+		set{"addr": "6", "bits": "8", "text": "01 02 03 @1F 55 AA @3F 77"}, set{"addr": "5", "bits": "8", "language": "6502", "text": "start: LDA #$41\nSTA $20\nJMP start"})
 	seen := map[string]bool{}
 	for _, v := range all {
 		seen[v.typ] = true
@@ -78,7 +82,7 @@ func TestDigitalPlans(t *testing.T) {
 		})
 	}
 	for typ := range plans {
-		if !seen[typ] && !analogPart[typ] {
+		if !seen[typ] && !analogPart[typ] && typ != "seven" {
 			t.Errorf("%s is not tested", typ)
 		}
 	}
@@ -367,6 +371,140 @@ func Test555Inside(t *testing.T) {
 		b := newBench(t, part, "vcc=v thres=c trig=c gnd=0 reset=0 out=o", depth, other{"ground", "0V=0", nil}, other{"battery", "+=v -=0", nil}, other{"resistor", "a=v b=c", nil}, other{"resistor", "a=c b=0", val{"ohms": 1}}, other{"voltmeter", "+=o", nil})
 		if r := b.measure(1e-3)[0]; r.hi > 0.1 {
 			t.Errorf("reset: %+v", r)
+		}
+	}
+}
+
+// The memories open again and again, down to cells and transistors, and
+// still hold the same.
+func TestMemoriesAllTheWay(t *testing.T) {
+	for _, v := range []variant{{"rom", set{"addr": "5", "bits": "8", "text": "01 02 04 08 10 20 40 80 @10 FF 81 @1F A5"}, nil}, {"ram", set{"addr": "5", "bits": "4"}, nil}} {
+		t.Run(v.typ, func(t *testing.T) {
+			t.Parallel()
+			g, err := Open(v.node(), nil, 5)
+			for l := 0; l < 3 && err == nil; l++ { // (only the memories: all the gates would take too long)
+				g, err = openOnly(g, v.typ)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, nd := range g.Nodes {
+				if nd.Type == v.typ {
+					t.Errorf("a %s is left", v.typ)
+				}
+			}
+			if d, err := Compare(g, v.node(), 5, 300); d != "" || err != nil {
+				t.Error(d, err)
+			}
+		})
+	}
+}
+func openOnly(g graph.Doc, typ string) (graph.Doc, error) {
+	return openLevels(g, 5, 1, func(nd graph.NodeDoc) bool { return nd.Type == typ })
+}
+
+func TestSevenInside(t *testing.T) {
+	part := variant{"seven", nil, nil}.node()
+	delete(part.Params, "delay")
+	b := newBench(t, part, "a=h b=l c=h d=l e=h f=l g=h", 1, other{"ground", "0V=0", nil}, other{"input", "y=h", val{"value": 1}}, other{"input", "y=l", val{"value": 0}})
+	b.rt.Sim().Run(1e9, 10*time.Second)
+	n := 0
+	for _, nd := range b.rt.State().Nodes {
+		if nd.Type != "led" {
+			continue
+		}
+		n++
+		look := fmt.Sprint(b.rt.Look(map[string]bool{nd.ID: true}).Nodes[nd.ID])
+		t.Log(nd.Label, look)
+	}
+	if n != 7 {
+		t.Errorf("%d bars", n)
+	}
+}
+
+func TestSwitchInside(t *testing.T) {
+	for _, c := range []struct{ ohms, th, closed float32 }{{85, 2, 0}, {200, 0.75, 0}, {85, 2, 1}, {5, -1, 0}} {
+		part := variant{"analogswitch", nil, map[string]float32{"ohms": c.ohms, "threshold": c.th, "closed": c.closed}}.node()
+		delete(part.Params, "delay")
+		for depth := 0; depth < 2; depth++ {
+			for _, on := range []float32{c.th - 0.2, c.th + 0.2} {
+				for _, v := range []float64{-10, -3, 0.5, 5, 10} {
+					// as a divider with a resistor of its own size
+					b := newBench(t, part, "a=in b=o on=ctl", depth, other{"ground", "0V=0", nil}, other{"supply", "+=in", val{"volts": v}}, other{"supply", "+=ctl", val{"volts": float64(on)}},
+						other{"resistor", "a=o b=0", val{"ohms": 10 * float64(c.ohms)}}, other{"voltmeter", "+=o", nil})
+					r, want := b.measure(1e-3)[0], 0.0
+					if (on > c.th) != (c.closed == 1) {
+						want = v * 10 / 11
+					}
+					if d := r.mean - want; d > 0.02 || d < -0.02 {
+						t.Errorf("%+v depth %d, control %g: %g V gives %.4f, want %.4f", c, depth, on, v, r.mean, want)
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestCrystalInside(t *testing.T) {
+	// The oscillator of a7: it settles at the pitch the crystal has with
+	// the capacitors around it, whether closed or open.
+	fet := val{"threshold": 0.8, "gain": 1e-5, "gate": 1e-13}
+	for _, hz := range []float32{32768, 60000} {
+		t.Run(fmt.Sprint(hz), func(t *testing.T) {
+			t.Parallel()
+			part := variant{"crystal", nil, map[string]float32{"hertz": hz, "quality": 20000, "motion": 3e-15, "plates": 1.5e-12}}.node()
+			delete(part.Params, "delay")
+			want := float64(hz) * (1 + 3e-15/2/(1.5e-12+6e-12)) // (the capacitors pull it up a little)
+			var was result
+			for depth := 0; depth < 2; depth++ {
+				b := newBench(t, part, "a=x b=g", depth, other{"ground", "0V=0", nil}, other{"supply", "+=v", val{"volts": 3}},
+					other{"pmos", "g=g d=o s=v", fet}, other{"nmos", "g=g d=o s=0", fet}, other{"resistor", "a=o b=g", val{"ohms": 10e6}}, other{"resistor", "a=o b=x", val{"ohms": 330e3}},
+					other{"capacitor", "a=x b=0", val{"farads": 12e-12}}, other{"capacitor", "a=g b=0", val{"farads": 12e-12}}, other{"voltmeter", "+=g", nil})
+				b.measure(0.6)
+				start := time.Now()
+				r := b.measure(0.05)[0]
+				t.Logf("depth %d: %.2f Hz (formula %.2f), %.3f … %.3f V, %v", depth, r.freq, want, r.lo, r.hi, time.Since(start).Round(time.Millisecond))
+				if math.Abs(r.freq/want-1) > 6e-5 || depth == 1 && math.Abs(r.freq/was.freq-1) > 3e-6 {
+					t.Error("pitch")
+				}
+				if depth == 0 {
+					was = r
+				} else if math.Abs((r.hi-r.lo)/(was.hi-was.lo)-1) > 0.03 {
+					t.Error("strength")
+				}
+			}
+		})
+	}
+}
+
+func TestMultiplierInside(t *testing.T) {
+	for _, c := range []struct{ unit, limit float32 }{{10, 11}, {1, 5}} {
+		part := variant{"multiplier", nil, map[string]float32{"unit": c.unit, "limit": c.limit, "bandwidth": 1e6}}.node()
+		delete(part.Params, "delay")
+		worst := 0.0
+		for _, x := range []float64{-10, -6, -2, 0, 3, 7, 10} {
+			for _, y := range []float64{-10, -5, 0, 4, 10} {
+				x, y := x, y
+				if c.unit == 1 {
+					x, y = x/5, y/5
+				}
+				b := newBench(t, part, "X=x Y=y out=o", 1, other{"ground", "0V=0", nil}, other{"supply", "+=x", val{"volts": x}}, other{"supply", "+=y", val{"volts": y}},
+					other{"resistor", "a=o b=0", val{"ohms": 10e3}}, other{"voltmeter", "+=o", nil})
+				b.measure(1e-4)
+				r := b.measure(1e-4)[0]
+				d := r.mean - x*y/float64(c.unit)
+				worst = max(worst, math.Abs(d))
+			}
+		}
+		if worst > 0.004*10 {
+			t.Errorf("unit %g: off by up to %.3f V", c.unit, worst)
+		}
+		t.Logf("unit %g: off by up to %.3f V", c.unit, worst)
+		for depth := 0; depth < 2; depth++ { // how much is left of a fast wave
+			b := newBench(t, part, "X=x Y=y out=o", depth, other{"ground", "0V=0", nil}, other{"generator", "+=x -=0", val{"hertz": 1e6, "volts": 1}}, other{"supply", "+=y", val{"volts": float64(min(c.unit, 10))}},
+				other{"resistor", "a=o b=0", val{"ohms": 10e3}}, other{"voltmeter", "+=o", nil})
+			b.measure(1e-5)
+			t.Logf("depth %d at 1 MHz: %+v", depth, b.measure(1e-5)[0])
 		}
 	}
 }

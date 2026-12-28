@@ -43,7 +43,8 @@ header button { white-space: nowrap; flex: none; }
 header > * { flex-shrink: 0; }
 header > .right { flex-shrink: 1; min-width: 0; overflow: hidden; } /* (the engine figures give way) */
 #engine { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-#patchName { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+#patchName { max-width: 260px; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+header > .group:not(.right) { flex: none; } header > .group:has(#patchName) { flex: 0 1 auto; min-width: 0; } /* (the name gives way first) */
 #patchList { max-width: 200px; }
 /* A browse window: a saved patch shown read-only (see BROWSE in app.js).
    A clear frame and banner; nothing live, no controls that edit. */

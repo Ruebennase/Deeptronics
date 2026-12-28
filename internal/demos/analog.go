@@ -146,15 +146,19 @@ Try C = 100n: now it is a tone. Wire a loudspeaker with 100 Ω in front of it fr
 }
 
 // pierce is a quartz oscillator as in a watch: a CMOS inverter that hears
-// itself through the crystal. Returns its output and its input.
-func pierce(b *B, volts float32) (out, gate string) {
-	v := b.part("supply", "battery", V{"volts": volts}, nil)
+// itself through the crystal, fed from the pin power. Returns its output and its input. hertz is
+// the crystal's own pitch; the capacitors pull it up a little.
+func pierce(b *B, power string, hertz float32) (out, gate string) {
 	p := b.part("pmos", "", V{"threshold": 0.8, "gain": 1e-5, "gate": 1e-13}, nil)
 	n := b.part("nmos", "", V{"threshold": 0.8, "gain": 1e-5, "gate": 1e-13}, nil)
 	rf, rd := b.r("wakes it up", 10e6), b.r("gently", 330e3)
-	x := b.part("crystal", "quartz", nil, nil)
+	x := b.part("crystal", "quartz", V{"hertz": hertz}, nil)
 	c1, c2 := b.c("", 12e-12), b.c("", 12e-12)
-	b.net(v+".+", p+".s")
+	if power == "" { // (inside a group: from outside)
+		b.in("power", p+".s")
+	} else {
+		b.net(power, p+".s")
+	}
 	b.net(p+".d", n+".d", rf+".a", rd+".a")
 	b.net(rd+".b", x+".a", c1+".a")
 	b.net(x+".b", rf+".b", c2+".a", p+".g", n+".g")
@@ -170,7 +174,7 @@ A tiny tuning fork cut from quartz. Quartz bends when a voltage pulls at it, and
 It has to start by itself: the first swings are far too small to see. Set the speed to "real time" for a few seconds, then back to "100 µs per second" to watch it.
 
 It always finds 32 768 = 2^15 swings a second. Halve that 15 times and you have one second: see d2_quartz_watch.`)
-	out, in := pierce(b, 3)
+	out, in := pierce(b, b.part("supply", "battery", V{"volts": 3}, nil)+".+", 32768)
 	sc := b.scope("A out, B at the quartz", 1e-5, 1.5)
 	b.net(out, sc+".A")
 	b.net(in, sc+".B")

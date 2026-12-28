@@ -11,13 +11,17 @@ import (
 	"github.com/Ruebennase/Deeptronics/internal/graph"
 )
 
-// analogPins: these parts are compared by their own tests (inside_test.go).
-var analogPart = map[string]bool{"timer555": true, "opamp": true, "comparator": true}
+// analogPart: these parts are compared by their own tests (inside_test.go).
+var analogPart = map[string]bool{"timer555": true, "opamp": true, "comparator": true,
+	"crystal": true, "analogswitch": true, "multiplier": true}
 
 // Compare runs a group side by side with the part it is meant to be, both
 // given the same inputs, changed at random one at a time, and says where
 // they differ first ("" nowhere). It is for digital parts.
 func Compare(group graph.Doc, part graph.NodeDoc, vdd float64, steps int) (string, error) {
+	if part.Type == "seven" {
+		return "", fmt.Errorf("a display has no outputs to compare: look at its bars")
+	}
 	if analogPart[part.Type] {
 		return "", fmt.Errorf("only digital parts can be compared this way: measure both")
 	}
@@ -207,6 +211,9 @@ func Compare(group graph.Doc, part graph.NodeDoc, vdd float64, steps int) (strin
 // OpenAll opens the parts of a group too, and theirs, down to the
 // transistors (levels: how far at most).
 func OpenAll(d graph.Doc, vdd float64, levels int) (graph.Doc, error) {
+	return openLevels(d, vdd, levels, func(graph.NodeDoc) bool { return true })
+}
+func openLevels(d graph.Doc, vdd float64, levels int, want func(graph.NodeDoc) bool) (graph.Doc, error) {
 	for l := 0; l < levels; l++ {
 		var next graph.Doc
 		any := false
@@ -221,7 +228,7 @@ func OpenAll(d graph.Doc, vdd float64, levels int) (graph.Doc, error) {
 		}
 		next.Sim, next.Wires = d.Sim, d.Wires
 		for _, nd := range d.Nodes {
-			if _, ok := plans[nd.Type]; !ok {
+			if _, ok := plans[nd.Type]; !ok || !want(nd) {
 				next.Nodes = append(next.Nodes, nd)
 				continue
 			}

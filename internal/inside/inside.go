@@ -21,6 +21,7 @@ import (
 type plan struct {
 	part  graph.NodeDoc
 	bits  int
+	wires map[string]bool // the pins that have one (nil: all)
 	vdd   float64
 	delay float64 // of the parts inside, set by speed
 	doc   graph.Doc
@@ -66,7 +67,7 @@ func Open(nd graph.NodeDoc, wired map[string]bool, vdd float64) (graph.Doc, erro
 	if t, ok := graph.Lookup(nd.Type); ok && title == "" {
 		title = t.Title
 	}
-	p := &plan{part: nd, vdd: vdd, nets: map[string]*net{}, bits: 1}
+	p := &plan{part: nd, vdd: vdd, wires: wired, nets: map[string]*net{}, bits: 1}
 	if n, err := strconv.Atoi(nd.Settings["bits"]); err == nil {
 		p.bits = min(max(n, 1), 32)
 	}
@@ -89,7 +90,7 @@ func Open(nd graph.NodeDoc, wired map[string]bool, vdd float64) (graph.Doc, erro
 		switch bits := strconv.Itoa(q.Width()); {
 		case slices.Contains(ones, q.Name):
 			p.addWith("pullup", "", "y="+q.Name, set{"bits": bits}, nil)
-		case wired != nil && !wired[q.Name] && !strings.Contains("timer555 opamp comparator", nd.Type):
+		case wired != nil && !wired[q.Name] && !analogPart[nd.Type]:
 			p.addWith("pulldown", "", "y="+q.Name, set{"bits": bits}, nil)
 		}
 	}
@@ -103,6 +104,8 @@ func Open(nd graph.NodeDoc, wired map[string]bool, vdd float64) (graph.Doc, erro
 
 type set = map[string]string
 type val = map[string]float64
+
+func (p *plan) wired(pin string) bool { return p.wires == nil || p.wires[pin] }
 
 func (p *plan) fail(err error) {
 	if p.err == nil {

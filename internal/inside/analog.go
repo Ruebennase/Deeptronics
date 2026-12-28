@@ -96,3 +96,94 @@ func comparator(p *plan) {
 	fet("pmos", "", "z", "out", "high", vt, 0.02)
 	fet("nmos", "", "z", "out", "0", vt, 0.02)
 }
+
+// crystal: the same mass, spring and friction the part works with. The
+// small capacitor gets the part's nudge, or it would never begin.
+func crystal(p *plan) {
+	v := p.part.Params
+	w, c := 2*math.Pi*float64(v["hertz"]), float64(v["motion"])
+	l := 1 / (w * w * c)
+	p.addWith("inductor", "mass", "a=a b=1", nil, val{"henries": l, "ohms": 0})
+	p.addWith("capacitor", "stiffness", "a=1 b=2", nil, val{"farads": c, "start": 0.02})
+	p.r("friction", "2", "b", w*l/float64(v["quality"]))
+	p.addWith("capacitor", "the plates", "a=a b=b", nil, val{"farads": float64(v["plates"])})
+}
+
+// analogSwitch: at ±15 V on the gates the two transistors' conductances
+// add up to gain·(30 V − 2·threshold), whatever the signal.
+func analogSwitch(p *plan) {
+	v := p.part.Params
+	const vt = 1.0
+	p.volts("own supply +", "V+", 15)
+	p.volts("own supply −", "V-", -15)
+	p.volts("threshold", "level", float64(v["threshold"]))
+	p.addWith("comparator", "1 or 0?", "+=on -=level out=high", nil, val{"volts": 15, "dead band": 0.1})
+	small := val{"threshold": vt, "gain": 0.01, "gate": 1e-13}
+	fet := func(kind, label, g, d, s string, v val) {
+		p.addWith(kind, label, fmt.Sprintf("g=%s d=%s s=%s", g, d, s), nil, v)
+	}
+	fet("pmos", "shifts to ±15 V", "high", "not", "V+", small)
+	p.r("", "not", "V-", 22e3)
+	fet("pmos", "", "not", "yes", "V+", small)
+	fet("nmos", "turns it round", "not", "yes", "V-", small)
+	n, q := "yes", "not"
+	if v["closed"] >= 0.5 {
+		n, q = q, n
+	}
+	pass := val{"threshold": vt, "gain": 1 / (float64(v["ohms"]) * (30 - 2*vt)), "gate": 1e-13}
+	fet("nmos", "low voltages", n, "a", "b", pass)
+	fet("pmos", "high voltages", q, "a", "b", pass)
+}
+
+// multiplier: a Gilbert cell. With x = X/(R·I) the share X shifts, and y
+// likewise, the outer currents differ by 2·I·x·y.
+func multiplier(p *plan) {
+	v := p.part.Params
+	const (
+		amps  = 1e-3
+		re    = 22e3 // turns X and Y into currents
+		rc    = 3e3
+		r1    = 30e3
+		trims = 1.034 // what base currents and the like take away: set as at the factory, by measuring
+	)
+	p.volts("own supply +", "V+", 18)
+	p.volts("own supply −", "V-", -18)
+	p.volts("a quiet voltage", "top", 13.5)
+	p.ground("0")
+	npn := func(label, b, c, e string) {
+		p.addWith("npn", label, fmt.Sprintf("b=%s c=%s e=%s", b, c, e), nil, val{"beta": 1000})
+	}
+	for _, s := range []string{"X", "Y"} {
+		x := s == "X"
+		in, zero := s, "0"
+		if !p.wired(s) {
+			p.r("", in, "0", 1000)
+		}
+		npn(s, in, map[bool]string{true: "log1", false: "tail1"}[x], s+"e1")
+		npn("0", zero, map[bool]string{true: "log2", false: "tail2"}[x], s+"e2")
+		p.r(s+" shifts the current", s+"e1", s+"e2", re)
+		for _, e := range []string{"e1", "e2"} {
+			p.addWith("current", "", "-="+s+e+" +=V-", nil, val{"amps": amps})
+		}
+	}
+	npn("log", "top", "top", "log1")
+	npn("log", "top", "top", "log2")
+	npn("", "log2", "c1", "tail1")
+	npn("", "log1", "c2", "tail1")
+	npn("", "log1", "c1", "tail2")
+	npn("", "log2", "c2", "tail2")
+	p.r("", "V+", "c1", rc)
+	p.r("", "V+", "c2", rc)
+	p.r("", "c1", "m", r1)
+	p.r("", "c2", "p", r1)
+	const all = re + 2*0.02585/amps
+	r2 := all * all * amps * (r1 + rc) / (2 * rc * float64(v["unit"])) * trims
+	c := 1 / (2 * math.Pi * r2 * float64(v["bandwidth"]))
+	p.r("sets the unit", "m", "out", r2)
+	p.r("", "p", "0", r2)
+	p.addWith("capacitor", "", "a=m b=out", nil, val{"farads": math.Max(c, 1e-15)})
+	p.addWith("capacitor", "", "a=p b=0", nil, val{"farads": math.Max(c, 1e-15)})
+	lim := float64(v["limit"])
+	p.addWith("opamp", "the difference", "+=p -=m out=out", nil, val{"supply +": lim, "supply -": -lim,
+		"bandwidth": math.Min(1e9, 10*(1+r2/(r1+rc))*float64(v["bandwidth"])), "slew": 1000})
+}

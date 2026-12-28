@@ -316,6 +316,21 @@ func TestDigital(t *testing.T) {
 		l.run(10)
 		l.want("ten seconds", num(l.view("watchmotor")["steps"])-s0, 10, 0)
 	})
+	each("d2_quartz_watch", func(l lab) { // driven by the quartz itself
+		l.set("real quartz", "closed", 1)
+		l.run(0.8)
+		hz := l.measure("real quartz oscillator", "swings", 0.2).Freq
+		l.t.Logf("%.3f Hz", hz)
+		l.want("the quartz (a second a day is 12 millionths)", hz, 32768, 0.05)
+		s0 := num(l.view("watchmotor")["steps"])
+		l.run(1)
+		l.want("a second", num(l.view("watchmotor")["steps"])-s0, 1, 0)
+		l.set("real quartz", "closed", 0) // and back: the resting quartz costs little
+		l.run(3)
+		start := time.Now()
+		l.run(2)
+		l.t.Logf("two seconds with the quartz off again: %v", time.Since(start))
+	})
 	each("e1_adder_from_gates", func(l lab) {
 		for i := 0; i < 256; i += 5 {
 			l.set("A", "value", float32(i&15))

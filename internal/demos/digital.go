@@ -146,6 +146,10 @@ Try: more "hertz". Or a third digit: copy the group "tens" (⌘D) and wire its c
 	b.net(ones+".carry", tens+".en")
 }
 
+// The watch's quartz is ground to be right together with its capacitors,
+// as real ones are.
+const watchQuartz = 32760.3
+
 func watch(b *B) {
 	b.sim(1, 1.5)
 	b.note(`HOW A QUARTZ WATCH WORKS
@@ -155,10 +159,28 @@ func watch(b *B) {
 
 The pulse goes one way, then the other: a magnet that has just been pulled round will only go on if the coil's poles are swapped.
 
+The switch "real quartz" on the first block: off, an exact clock takes the quartz's place, so that the watch runs in real time. On, the quartz itself drives it. Every one of its swings is then worked out in some 50 steps, which is more than most computers manage in real time: the watch goes slow, but right.
+
 Zoom into each block (double-click it).`)
-	osc := b.group("quartz oscillator", `32 768 swings a second. Here an exact clock stands for it, so the watch runs in real time. The real one, with the crystal and its two transistors, is the circuit "a7_quartz_crystal".`, func() {
-		c := b.part("clock", "32 768 Hz", V{"hertz": 32768}, nil)
-		b.out("swings", c+".clk")
+	osc := b.group("quartz oscillator", `32 768 swings a second. The switch gives the real quartz oscillator its power, and lets it drive the watch as soon as it has. Off, the exact clock does.
+
+How the quartz gets going: see the circuit "a7_quartz_crystal". And ⋯ → Look inside shows what the quartz itself is made of.`, func() {
+		c := b.part("clock", "exact clock", V{"hertz": 32768}, nil)
+		v := b.part("supply", "battery", V{"volts": 3}, nil)
+		sw := b.part("switch", "real quartz", V{"closed": 0}, nil)
+		b.try("face", b.rt.SetOnCard(sw, true))
+		r := b.r("", 1e6)
+		q := b.group("real quartz oscillator", "Two transistors push the quartz at each of its swings. The two capacitors belong to it: with them it swings at exactly 32 768 Hz, without them a little slower.", func() {
+			out, _ := pierce(b, "", watchQuartz)
+			b.out("swings", out)
+		})
+		m := b.part("mux", "", nil, S{"inputs": "2"})
+		b.net(v+".+", sw+".a")
+		b.net(sw+".b", q+".power", r+".a", m+".sel")
+		b.ground(r + ".b")
+		b.net(c+".clk", m+".0")
+		b.net(q+".swings", m+".1")
+		b.out("swings", m+".y")
 	})
 	div := b.group("÷ 32 768", "Fifteen T flip-flops in three groups of five. Each changes over at every pulse of the one before it: half as fast each time.", func() {
 		var in, last string

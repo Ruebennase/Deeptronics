@@ -2,8 +2,10 @@ package inside
 
 import (
 	"fmt"
+	"math"
 	"math/bits"
 	"strconv"
+	"strings"
 
 	"github.com/Ruebennase/Deeptronics/internal/circuit"
 	"github.com/Ruebennase/Deeptronics/internal/graph"
@@ -130,16 +132,34 @@ The carry has to run through all places one after the other. That takes time, an
 Everything is worked out at the same time: sum, AND, OR, XOR, shifted. The multiplexer picks the one result that op asks for, the others are thrown away.
 
 Subtracting is adding: b turned round (the XOR) plus 1 is −b.`},
-		"ram": {build: ram, ones: "cs rw clk", can: func(nd graph.NodeDoc) string {
-			a, _ := strconv.Atoi(nd.Settings["addr"])
-			b, _ := strconv.Atoi(nd.Settings["bits"])
-			if a > 4 || b<<a > 64 {
-				return fmt.Sprintf("this RAM has %d memory cells: that is too many to draw. Set it to at most 64 (for example 4 address bits and 4 bits)", b<<a)
-			}
-			return ""
-		}, note: "One latch for each bit. The decoder turns the address into one wire per word. Writing opens the doors of that word only; reading picks its outputs with the multiplexer."},
+		"ram": {build: ram, ones: "cs rw clk", note: "One latch for each bit. The decoder turns the address into one wire per word. Writing opens the doors of that word only; reading picks its outputs with the multiplexer."},
+
+		"rom": {build: rom, ones: "cs", note: `
+The decoder turns the address into one wire per word. Where a word has a 1, a transistor sits between its wire and the wire of that bit, and pulls it down; where it has a 0, there is nothing. The NOTs turn it round again.
+
+So the contents are the pattern of the transistors (3.0 is word 3, bit 0): written once, when the chip is made.`},
+		"seven": {build: seven, note: "Seven LEDs shaped like bars, each with its resistor so that it doesn't burn out. All their minus poles are joined: a digit with a \"common cathode\".\n\nBelow about 2 V of logic they stay dark."},
 
 		// ---- analog chips (analog.go)
+		"crystal": {build: crystal, note: `
+What a quartz looks like to a circuit. Its mass acts as a coil (thousands of henries: no real coil could do it), its stiffness as a tiny capacitor, its friction as a resistor. The metal plates on it are a real capacitor beside them.
+
+Coil and small capacitor pass the energy to and fro, at one exact pitch. The coil and the resistor are worked out from pitch, Q and motion: L = 1/((2πf)²·C), R = 2πf·L/Q.`},
+		"analogswitch": {build: analogSwitch, note: `
+Two transistors side by side: the N type is good at low voltages, the P type at high ones, and together their resistance hardly depends on the signal. Both are opened and shut at once, so they need opposite voltages at their gates: the two stages on the left make them.
+
+It has a supply of ±15 V of its own (as the DG212 has) and passes signals up to about ±13 V.`},
+		"multiplier": {build: multiplier, can: func(nd graph.NodeDoc) string {
+			if u, l := nd.Params["unit"], nd.Params["limit"]; u < 0.05 || u > 100 || l < 1 || l > 50 {
+				return "its inside works for a unit of 0.05 to 100 V and a limit of 1 to 50 V: outside that it would need another supply"
+			}
+			return ""
+		}, note: `
+A Gilbert cell, as in the AD633. A transistor's current grows with the power of its voltage; so voltages that add up make currents that multiply. That is the whole trick.
+
+X and Y each shift a steady current between two transistors. The two "log" ones turn X's shares into a voltage, the four in the middle turn it back into currents, but multiplied by Y's shares. The op-amp takes the difference.
+
+It is right to about a hundredth only if all transistors are exactly alike and equally warm. On one chip they are; from single ones it is hard to build. It has its own supply of ±18 V and takes inputs up to about ±12 V.`},
 		"timer555": {build: timer555, note: `
 Three equal resistors cut the supply into thirds. One comparator watches whether thres climbs above ⅔, the other whether trig falls below ⅓. Between them they push a latch to and fro. The latch drives the output and, through the transistor, empties the capacitor outside.`},
 		"opamp": {build: opamp, note: `
@@ -517,6 +537,9 @@ func alu(p *plan) {
 func ram(p *plan) {
 	n := p.bits
 	a, _ := strconv.Atoi(p.part.Settings["addr"])
+	if p.halves("ram", a, n, "cs=%s rw=rw clk=clk", nil) {
+		return
+	}
 	words := 1 << a
 	p.speed(4)
 	p.gate("not", "write", "rw")
@@ -539,4 +562,134 @@ func ram(p *plan) {
 	p.addWith("mux", "", m, set{"inputs": strconv.Itoa(words), "bits": strconv.Itoa(n)}, nil)
 	p.gate("and", "read", "cs", "rw")
 	p.addWith("tristate", "", "a=out en=read y=d", set{"bits": strconv.Itoa(n)}, nil)
+}
+
+// halves: a memory with more than 64 cells is two of half the size, with
+// half as many words (the highest address bit says which one), or, if it
+// has only 16, with half as many bits. more gives each half's settings.
+func (p *plan) halves(typ string, a, n int, conns string, more func(h, bits int, wide bool) set) bool {
+	if a <= 4 && n<<a <= 64 {
+		return false
+	}
+	p.speed(1.25)
+	add := func(h, a, n int, label, addr, cs, d string, wide bool) {
+		s := set{}
+		if more != nil {
+			s = more(h, n, wide)
+		}
+		s["addr"], s["bits"] = strconv.Itoa(a), strconv.Itoa(n)
+		p.addWith(typ, label, "addr="+addr+" d="+d+" "+fmt.Sprintf(conns, cs), s, nil)
+	}
+	if a > 4 {
+		p.doc.Nodes[0].Note = "Too many cells for one picture, so: two of half the size. The highest bit of the address says which of them is meant; the other one lets go of the data wires. Look inside again, until it is small enough to see the cells.\n\nLarge memories are really built like this, from blocks."
+		p.split("addr", a)
+		c := "bus=low"
+		for i := 0; i < a-1; i++ {
+			c += fmt.Sprintf(" %d=%s", i, bit("addr", i, a))
+		}
+		p.addWith("join", "", c, set{"bits": strconv.Itoa(a - 1), "each": "1"}, nil)
+		top := bit("addr", a-1, a)
+		p.gate("not", "nottop", top)
+		p.gate("and", "cs0", "cs", "nottop")
+		p.gate("and", "cs1", "cs", top)
+		add(0, a-1, n, "lower half", "low", "cs0", "d", false)
+		add(1, a-1, n, "upper half", "low", "cs1", "d", false)
+		return true
+	}
+	p.doc.Nodes[0].Note = "Too many cells for one picture, so: two side by side. Both get the same address, each keeps a part of the bits of every word."
+	low := 4
+	for low*2 < n {
+		low *= 2
+	}
+	c := "bus=d"
+	for i := 0; i < n; i++ {
+		c += fmt.Sprintf(" %d=%s", i, bit("d", i, n))
+	}
+	p.addWith("split", "", c, set{"bits": strconv.Itoa(n), "each": "1"}, nil)
+	for h, r := range [][2]int{{0, low}, {low, n}} {
+		w := r[1] - r[0]
+		c := fmt.Sprint("bus=part", h)
+		for i := 0; i < w; i++ {
+			c += fmt.Sprintf(" %d=%s", i, bit("d", r[0]+i, n))
+		}
+		p.addWith("join", "", c, set{"bits": strconv.Itoa(w), "each": "1"}, nil)
+		add(h, a, w, fmt.Sprintf("bits %d to %d", r[0], r[1]-1), "addr", "cs", fmt.Sprint("part", h), true)
+	}
+	return true
+}
+
+// contents of a ROM, as the part reads them.
+func contents(nd graph.NodeDoc, a int) []uint32 {
+	var data []uint32
+	var err error
+	if nd.Settings["language"] == "6502" {
+		data, err = circuit.Assemble(nd.Settings["text"], a)
+	} else {
+		data, err = circuit.ParseWords(nd.Settings["text"])
+	}
+	if err != nil || len(data) > 1<<a {
+		data = nil
+	}
+	return append(data, make([]uint32, 1<<a-len(data))...)
+}
+
+func rom(p *plan) {
+	n := p.bits
+	a, _ := strconv.Atoi(p.part.Settings["addr"])
+	data := contents(p.part, a)
+	low := 4
+	for low*2 < n {
+		low *= 2
+	}
+	if p.halves("rom", a, n, "cs=%s", func(h, bits int, wide bool) set {
+		mine, shift := data, 0
+		if wide {
+			shift = h * low
+		} else {
+			mine = data[h<<(a-1) : (h+1)<<(a-1)]
+		}
+		var t strings.Builder
+		for i, w := range mine {
+			sep := " "
+			if i%16 == 15 {
+				sep = "\n"
+			}
+			fmt.Fprintf(&t, "%0*X%s", (bits+3)/4, uint64(w)>>shift&(1<<bits-1), sep)
+		}
+		return set{"language": "hex", "text": strings.TrimSpace(t.String())}
+	}) {
+		return
+	}
+	p.speed(4)
+	c := "a=addr"
+	for k := range data {
+		c += fmt.Sprintf(" y%d=w%d", k, k)
+	}
+	p.addWith("decoder", "which word?", c, set{"bits": strconv.Itoa(a)}, nil)
+	p.plus("+")
+	p.ground("0")
+	m := p.mos()
+	m["gate"] = 5e-13 // (small ones: up to 16 hang on a wire)
+	for i := 0; i < n; i++ {
+		line := fmt.Sprint("line", i)
+		p.r(fmt.Sprint("bit ", i), "+", line, 2200)
+		for k, w := range data {
+			if w>>i&1 == 1 {
+				p.addWith("nmos", fmt.Sprintf("%d.%d", k, i), fmt.Sprintf("g=w%d d=%s s=0", k, line), nil, m)
+			}
+		}
+		p.gate("not", bit("word", i, n), line)
+	}
+	p.join("word", n)
+	p.addWith("tristate", "", "a=word en=cs y=d", set{"bits": strconv.Itoa(n)}, nil)
+}
+
+// seven: about 10 mA for each bar.
+func seven(p *plan) {
+	p.ground("0")
+	for _, s := range []string{"a", "b", "c", "d", "e", "f", "g"} {
+		p.r("", s, "led"+s, max(math.Round((p.vdd-1.9)/0.01/10)*10, 47))
+		p.addWith("led", s, "a=led"+s+" k=0", nil, nil)
+		p.doc.Nodes[len(p.doc.Nodes)-1].OnCard = true
+	}
 }

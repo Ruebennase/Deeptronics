@@ -1182,7 +1182,9 @@ This card's menu (also on a right-click anywhere on the card): a note, rename, d
 ### ui lookinside
 Swap this part for what is in it: a group with the same pins, made of simpler parts. All wires stay, and the circuit goes on running.
 
-It goes one level at a time: a counter opens into flip-flops and gates, a flip-flop into gates, a gate into transistors. Look inside again there, as deep as it goes.
+It goes one level at a time: a counter opens into flip-flops and gates, a flip-flop into gates, a gate into transistors. Look inside again there, as deep as it goes. A large memory opens into two of half the size, until the cells are few enough to see.
+
+The inside is built from this part's own settings: a different pitch of a quartz gives another coil, a ROM's contents another pattern of transistors. It is a copy: changing the parts inside doesn't change the closed part's settings.
 
 Parts that remember start again from 0. Transistors take much more computing than a finished gate, so a circuit with many of them runs in slow motion: open what you are curious about, and leave the rest closed.
 
