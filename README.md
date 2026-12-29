@@ -9,6 +9,8 @@ An electronics studio in your browser. Build a circuit, watch the volts and the 
 - **You can measure.** Voltmeter, ammeter, oscilloscope, X-Y scope. Slow time down until you see single gates switch.
 - **It explains.** Every part, pin and value has a text: point at it. An optional AI tutor explains, measures, finds faults and builds with you.
 
+**[The guide](docs/guide.md)** shows all of it, with many pictures: your first circuit, measuring, looking inside, a tour of the 28 circuits, the tutor, and every shortcut.
+
 ## Start
 
 You need [Go](https://go.dev/dl/) 1.27 or later and a C compiler, for the sound (on a Mac: `xcode-select --install`).
@@ -62,6 +64,8 @@ RUN
 | Time | `P` pauses, `.` steps, the speed menu slows it down |
 | Find mistakes | **Check** |
 
+More in [the guide](docs/guide.md).
+
 ## The tutor
 
 It is optional and needs an API key from [OpenAI](https://platform.openai.com/api-keys) or [Anthropic](https://platform.claude.com/settings/keys). Press **Tutor**, then **🔑**, and paste it.
@@ -78,7 +82,7 @@ Deeptronics was created with the help of [Claude Code](https://claude.com/claude
 
 ## Changing it
 
-`go test ./...` runs the tests. The simulator is in `internal/circuit`, the parts and their explanations in `internal/parts`, the shipped circuits in `internal/demos` (`go run ./tools/circuits` writes them out), the tutor in `internal/ai`, and the page in `web`, in plain JavaScript without a build step.
+`go test ./...` runs the tests. The simulator is in `internal/circuit`, the parts and their explanations in `internal/parts`, the shipped circuits in `internal/demos` (`go run ./tools/circuits` writes them out), the tutor in `internal/ai`, and the page in `web`, in plain JavaScript without a build step. The guide's pictures are taken by `tools/guide.mjs`.
 
 ## Thanks
 

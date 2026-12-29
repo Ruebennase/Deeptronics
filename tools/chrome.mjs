@@ -49,7 +49,7 @@ export const waitFor = async (expr, what, ms = 3000) => {
   while (Date.now() < end) { if (await ev(expr)) return; await sleep(50); }
   throw new Error('timeout: ' + what);
 };
-export const mouse = (type, x, y, extra = {}) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, ...extra });
+export const mouse = (type, x, y, extra = {}) => cdp('Input.dispatchMouseEvent', { type, x, y, button: extra.buttons === 0 ? 'none' : 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, ...extra });
 // settled: no layout pending or moving (every structural change is laid
 // out within 150 ms and glides into place: read positions after that).
 const SETTLED = `!layingOut && !anim && !arrangeTimer && !fadeIn && !dirtyFrames.size && !loadPending && !arrangeQueue.length`;
@@ -93,7 +93,7 @@ export const key = async (k, code) => {
 export const open = async url => {
   await cdp('Runtime.enable'); await cdp('Page.enable');
   await cdp('Page.navigate', { url });
-  try { await waitFor(`typeof send === 'function' && ws?.readyState === 1 && !!structKeys`, 'the page ready', 6000); }
+  try { await waitFor(`typeof send === 'function' && ws?.readyState === 1 && !!structKeys`, 'the page ready', 20000); }
   catch (err) { for (const e of errors) console.log('ERROR', e); throw err; }
   await settled();
 };

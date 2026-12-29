@@ -6,7 +6,7 @@ import (
 	"github.com/Ruebennase/Deeptronics/internal/graph"
 )
 
-// Library is the groups the studio comes with ("Saved clusters" in the
+// Library is the groups the studio comes with ("Library" in the
 // finder): blocks taken out of the shipped circuits. from: the circuit,
 // label: the group's name there.
 var Library = []struct{ Name, from, label string }{ // (THAT's elements are added in that.go)

@@ -1399,11 +1399,11 @@ measure and rewire at leisure.
 While stopped: go on by one event (the next gate that switches, or the next small step of the analog solver). Shortcut: . (full stop)
 
 ### ui speed
-How fast time runs in the circuit: ×1 is real time. Drag it, or type "1ms/s" or 0.001.
+How fast time runs in the circuit, from 100 times faster than real to 10 ns per second.
 
-Electronics is fast. A gate takes ten billionths of a second; at ×0.00000001
-you can watch the bits walk through it. Below, the speed really reached is
-shown when the computer can't keep up with what you asked for (many analog
+Electronics is fast. A gate takes ten billionths of a second; at 10 ns per
+second you can watch the bits walk through it. Beside it, the share of that
+speed really reached is shown when the computer can't keep up with what you asked for (many analog
 parts at high frequencies are hard work).
 
 ### ui simtime

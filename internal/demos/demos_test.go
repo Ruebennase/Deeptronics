@@ -793,3 +793,21 @@ func TestOpenedDemosWork(t *testing.T) {
 		l.want("ones", shown("ones"), 7, 1)
 	})
 }
+
+// Flipping a switch must not wipe what the oscilloscope has drawn, and the
+// numbers below it are there from the start.
+func TestScopeKeepsItsPicture(t *testing.T) {
+	l := load(t, "a2_capacitor")
+	l.run(2)
+	x := l.view("scope")
+	l.want("highest after 2 s", num(x["max"]), 5*(1-math.Exp(-2)), 0.05)
+	l.set("fill / empty", "to", 0)
+	l.run(1.5)
+	ch := l.view("scope")["ch"].([]any)[0].(map[string]any)
+	pts := ch["p"].([]float32)
+	if n := len(pts) / 2; n < 170 {
+		t.Fatalf("%d columns left of 175", n)
+	}
+	l.want("1 s after the start", float64(pts[2*50]), 5*(1-math.Exp(-1)), 0.1)
+	l.want("now", float64(pts[len(pts)-1]), 5*(1-math.Exp(-2))*math.Exp(-1.5), 0.05)
+}

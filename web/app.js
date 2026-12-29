@@ -200,6 +200,7 @@ function handle(m) {
     case 'duplicated': if (m.nodes?.length) select(m.nodes.length === 1 ? { kind: 'node', id: m.nodes[0] } : { kind: 'nodes', ids: m.nodes }); break;
     case 'saved': patchName = m.name; renderPatchControls(); toast(`Saved: ${m.path}`); break;
     case 'loaded':
+      $('#faults')?.remove(); // (they were the other circuit's)
       patchName = m.name; renderPatchControls();
       // A patch you load is laid out at once: the engine sent its state
       // before this reply, so it's drawn. Its widgets get their first
@@ -208,7 +209,7 @@ function handle(m) {
       // that request (the first may have left before it arrived).
       if (m.name) { seenView.clear(); lastViews.clear(); lastWatch = null; queueDetail(); layoutAll(true); }
       break;
-    case 'clustersaved': toast(`Saved "${m.name}" to your cluster library: add it from the finder (double-click the canvas).`); break;
+    case 'clustersaved': toast(`Saved "${m.name}" to your library: add it from the finder (double-click the canvas).`); break;
     case 'error':
       if (m.op === 'ai_talk') talkState('');
       if (m.op === 'ai_key') { aiKeySay(m.msg, true); break; }
@@ -3560,7 +3561,7 @@ function openCardMenu(id, at) {
     ...card, h('div', { class: 'cmsep' }),
     ...(n.closed ? [item('Close again', '', 'ui:closeagain', () => { actOn('new'); send({ op: 'closeagain', node: id }); })] : []),
     item('Save to library…', '', 'ui:save', () => {
-      const name = prompt('Save to your cluster library as (letters, digits, spaces, - and _):', n.label || 'Cluster');
+      const name = prompt('Save to your library as (letters, digits, spaces, - and _):', n.label || 'Group');
       if (name) send({ op: 'savecluster', node: id, name: name.trim() });
     }),
     item('Ungroup', '⇧⌘G', 'ui:ungroup', () => send({ op: 'ungroup', node: id })),
@@ -4325,7 +4326,7 @@ function filterFinder() {
     if (name.includes(q)) return 2;
     return 3;
   };
-  const saved = clusters.map(c => ({ name: 'cluster', saved: c, title: c, category: 'Saved clusters', doc: 'From your cluster library' }));
+  const saved = clusters.map(c => ({ name: 'cluster', saved: c, title: c, category: 'Library', doc: 'A group from your library' }));
   finderItems = [...catalog, ...saved]
     .filter(t => !q || (t.title + ' ' + t.name + ' ' + t.category + ' ' + t.doc).toLowerCase().includes(q))
     .map((t, i) => [rank(t), i, t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);

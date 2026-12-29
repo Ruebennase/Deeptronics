@@ -199,6 +199,11 @@ func (e *Scope) Sample(pin int, t Time, v float64, step bool) {
 }
 func (c *scopeCh) add(t Time, v float64, step bool, dt Time) {
 	k := int64(t / dt)
+	if c.begun && k < c.k && k >= c.from {
+		// Flush was a little ahead of the solver, and then a switch was
+		// flipped: go on from here, what is drawn before it stays.
+		c.k, c.t, c.v = k, t, v
+	}
 	if !c.begun || k-c.k > 4*scopeRing || k < c.k {
 		c.begun, c.k, c.from = true, k, k
 		i := k % scopeRing
@@ -268,7 +273,11 @@ func (e *Scope) View(now Time) any {
 		e.res = e.st.Result()
 		e.st.restart()
 	}
-	return map[string]any{"ch": ch, "freq": e.res.Freq, "min": e.res.Min, "max": e.res.Max, "mean": e.res.Mean}
+	res := e.res
+	if res == (Result{}) && e.st.t > e.st.t0 {
+		res = e.st.Result() // (the first while: what there is so far)
+	}
+	return map[string]any{"ch": ch, "freq": res.Freq, "min": res.Min, "max": res.Max, "mean": res.Mean}
 }
 
 // sig rounds to about 4 digits, for shorter messages.

@@ -258,16 +258,16 @@ same:   CMP #0
 
 count:  LDX #5        ; and a number that grows
         LDA #$B0
-zero:   STA $6B2,X
+zero:   STA $6C0,X
         DEX
         BPL zero
 more:   LDX #5
-digit:  INC $6B2,X
-        LDA $6B2,X
+digit:  INC $6C0,X
+        LDA $6C0,X
         CMP #$BA
         BNE more
         LDA #$B0
-        STA $6B2,X
+        STA $6C0,X
         DEX
         BPL digit
         BMI more

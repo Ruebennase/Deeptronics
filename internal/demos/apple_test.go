@@ -190,10 +190,14 @@ func TestPictureFromChips(t *testing.T) {
 	// Where on the television is it? Its first line of text tells.
 	diff := func(x0, y0 int) (n int) {
 		for y := 0; y < 192; y++ {
-			if line := y / 8; line == 13 || line == 10 { // (the counter, the flashing)
+			line := y / 8
+			if line == 10 { // (the flashing)
 				continue
 			}
 			for x := 0; x < 280; x++ {
+				if line == 13 && x >= 24*7 && x < 30*7 { // (the number that counts)
+					continue
+				}
 				if (want[y*280+x] != 0) != (pix[(y+y0)*w+x+x0] != '0') {
 					n++
 				}
