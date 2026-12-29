@@ -11,6 +11,7 @@ createServer((req, res) => {
   req.on('data', d => { body += d; });
   req.on('end', () => {
     res.setHeader('Content-Type', 'application/json');
+    if (/wrong/.test(req.headers.authorization)) { res.statusCode = 401; res.end('{"error":{"message":"Incorrect API key"}}'); return; }
     if (req.url.startsWith('/v1/models')) { res.end(JSON.stringify({ data: [{ id: 'gpt-fake', created: 1 }] })); return; }
     const input = JSON.parse(body).input, last = input[input.length - 1];
     // "point at n5": points there. "offer x": a button for that circuit. "echo": what the program told about the place.

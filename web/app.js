@@ -161,7 +161,7 @@ function sendParam(node, param, value) {
 
 function handle(m) {
   // A browse window shows its own copy: nothing live reaches it.
-  if (BROWSE && ['state', 'param', 'view', 'loaded', 'added', 'duplicated', 'saved', 'ai', 'ai_talk', 'ai_heard', 'ai_models'].includes(m.type)) return;
+  if (BROWSE && ['state', 'param', 'view', 'loaded', 'added', 'duplicated', 'saved', 'ai', 'ai_talk', 'ai_heard', 'ai_models', 'ai_info', 'ai_key'].includes(m.type)) return;
   if (m.type !== 'view') (window.__msgs ||= []).push(Math.round(performance.now()) + ' ' + m.type + (m.msg ? ': ' + m.msg : '') + (m.type === 'state' ? ' ' + m.state.nodes.length : ''));
   if (window.__msgs?.length > 40) window.__msgs.shift();
   switch (m.type) {
@@ -183,6 +183,8 @@ function handle(m) {
     case 'ai_heard': talkHeard(m.text); break;
     case 'ai': aiMessage(m); break;
     case 'ai_models': aiModels(m); break;
+    case 'ai_info': aiHello(m.ai); talkHello(!!m.speech); break;
+    case 'ai_key': aiKeySaved(m); break;
     case 'state': setGraph(m.state); break;
     case 'faults': showFaults(m.faults || []); break;
     case 'undo': showUndo(m); break; // (a value changed: the step names, without a whole state)
@@ -209,6 +211,7 @@ function handle(m) {
     case 'clustersaved': toast(`Saved "${m.name}" to your cluster library: add it from the finder (double-click the canvas).`); break;
     case 'error':
       if (m.op === 'ai_talk') talkState('');
+      if (m.op === 'ai_key') { aiKeySay(m.msg, true); break; }
       toast(m.msg);
       break;
   }
@@ -4425,6 +4428,9 @@ $('#aiBtn').addEventListener('click', () => aiTogglePanel($('#ai').hidden));
 
 function aiHello(info) {
   ai.providers = info?.providers || [];
+  ai.keys = info?.keys || null;
+  $('#aiKeysBtn').hidden = !ai.keys;
+  aiKeysShow(!ai.providers.length || !$('#aiKeys').hidden);
   const sel = $('#aiProvider');
   sel.replaceChildren(...ai.providers.map(p => h('option', { value: p.id }, p.title)));
   const saved = localStorage.getItem('deeptronics.aiProvider');
@@ -4433,9 +4439,8 @@ function aiHello(info) {
   aiLog.replaceChildren();
   if (!ai.providers.length) {
     aiLog.append(h('div', { class: 'aimsg info' },
-      'No AI key found. Quit Deeptronics, then in the terminal run for example ',
-      h('code', {}, 'export OPENAI_API_KEY=sk-…'), ' (or ', h('code', {}, 'ANTHROPIC_API_KEY'),
-      ' for Claude) and start it again from that terminal. You can set both and switch here.'));
+      'The tutor needs an API key from OpenAI or Anthropic: enter one above, or set it as an environment variable before the start. With both you can switch between them. ',
+      'Everything else in Deeptronics works without it.'));
   } else if (!(info.log || []).length) {
     aiLog.append(h('div', { class: 'aimsg info' },
       'Ask anything about the circuit or about electronics: “how does this work?”, “why doesn’t the LED light up?”, ',
@@ -4446,6 +4451,53 @@ function aiHello(info) {
   aiSetBusy(!!info?.busy);
   if (localStorage.getItem('deeptronics.aiOpen')) aiTogglePanel(true);
 }
+
+// The keys. What you type goes to the program on this computer and nowhere
+// else: the field is emptied as it is sent, nothing is stored in the browser
+// or on disk, and the program never sends a key back. (Not a field of type password: the
+// browser would offer to keep it.)
+const KEY_PAGES = { openai: 'https://platform.openai.com/api-keys', anthropic: 'https://platform.claude.com/settings/keys' };
+function aiKeysShow(open) {
+  const box = $('#aiKeys');
+  open = open && !!ai.keys;
+  box.hidden = !open;
+  $('#aiKeysBtn').classList.toggle('on', open);
+  box.replaceChildren();
+  if (!open) return;
+  for (const k of ai.keys.list) {
+    const field = h('input', { class: 'secret', 'data-key': k.id, autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', 'data-1p-ignore': '', 'data-lpignore': 'true',
+      placeholder: k.from ? 'another key' : 'paste the key here' });
+    const save = () => {
+      const text = field.value.trim();
+      field.value = '';
+      if (!text) return;
+      if (ws?.readyState !== WebSocket.OPEN) { aiKeySay('Not taken: there is no connection to Deeptronics.', true); return; }
+      aiKeySay('Checking the key…');
+      send({ op: 'ai_key', provider: k.id, text });
+    };
+    field.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') save(); });
+    box.append(h('div', { class: 'keyrow' }, h('b', {}, k.title), ' ',
+      h('span', { class: 'dim' }, { typed: '✓ ready, until you quit Deeptronics', env: `✓ from ${k.env}` }[k.from] || 'no key'), ' ',
+      h('a', { href: KEY_PAGES[k.id], target: '_blank', rel: 'noopener noreferrer' }, 'get one')),
+    h('div', { class: 'keyrow' }, field, h('button', { onclick: save }, 'Use'),
+      ...(k.from === 'typed' ? [h('button', { onclick: () => send({ op: 'ai_key', provider: k.id, text: '' }) }, 'Forget')] : [])));
+  }
+  box.append(h('div', { id: 'aiKeySays' }), h('div', { class: 'dim' }, 'A key is stored nowhere, neither on disk nor in the browser: it lives in the memory of the program until you quit it. Or set OPENAI_API_KEY or ANTHROPIC_API_KEY before you start Deeptronics: then you needn\'t enter anything here. You pay the company for what the tutor uses.'));
+}
+function aiKeySay(text, bad) {
+  const el = $('#aiKeySays');
+  if (!el) { toast(text); return; }
+  el.textContent = text; el.classList.toggle('bad', !!bad);
+}
+function aiKeySaved(m) {
+  aiKeysShow(true);
+  aiKeySay(m.removed ? 'Forgotten.' : m.note || 'The key works.');
+  if (!m.removed && ai.providers.some(p => p.id === m.provider)) {
+    $('#aiProvider').value = m.provider; localStorage.setItem('deeptronics.aiProvider', m.provider);
+    aiShowModel(); aiRequestModels();
+  }
+}
+$('#aiKeysBtn').addEventListener('click', () => aiKeysShow($('#aiKeys').hidden));
 
 function aiProvider() { return $('#aiProvider').value; }
 function aiShowModel() {

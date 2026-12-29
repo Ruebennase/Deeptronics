@@ -330,7 +330,7 @@ func TestClosingThePageWhileTalkingFreesTheMic(t *testing.T) {
 func TestTalkWithoutKeyExplains(t *testing.T) {
 	c, _, _ := dial(t)
 	c.send(map[string]any{"op": "ai_talk", "value": 1})
-	if m := c.expect("error"); !strings.Contains(fmt.Sprint(m["msg"]), "OPENAI_API_KEY") {
+	if m := c.expect("error"); !strings.Contains(fmt.Sprint(m["msg"]), "OpenAI key") {
 		t.Fatalf("error %v", m)
 	}
 }

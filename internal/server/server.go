@@ -24,7 +24,9 @@ import (
 	"io/fs"
 	"log"
 	"math"
+	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -63,10 +65,42 @@ type Server struct {
 
 	speech *ai.Speech // spoken commands (nil without an OpenAI key)
 	talker *client    // the page holding the talk key, under mu
+
+	keys        *ai.Keys // the API keys (nil in tests)
+	keysChanged func()
 }
 
 // SetSpeech enables spoken commands (push-to-talk → text in the AI box).
-func (s *Server) SetSpeech(sp *ai.Speech) { s.speech = sp }
+func (s *Server) SetSpeech(sp *ai.Speech) {
+	s.mu.Lock()
+	old := s.speech
+	s.speech = sp
+	talking := s.talker != nil
+	s.talker = nil
+	s.mu.Unlock()
+	if talking && old != nil {
+		old.Cancel()
+	}
+}
+
+func (s *Server) spoken() *ai.Speech {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.speech
+}
+
+// SetKeys lets the page enter API keys; changed is called after one was.
+// Call before serving.
+func (s *Server) SetKeys(k *ai.Keys, changed func()) { s.keys, s.keysChanged = k, changed }
+
+// aiInfo is what the page knows about the tutor.
+func (s *Server) aiInfo() map[string]any {
+	m := s.copilot.Info()
+	if s.keys != nil {
+		m["keys"] = s.keys.Info()
+	}
+	return m
+}
 
 // SetClusterDir sets the folder of saved clusters (the library). Call
 // before serving.
@@ -88,6 +122,7 @@ type client struct {
 	// watch: the nodes this browser shows live (op "watch"); nil until
 	// it says, which means all of them. Guarded by Server.mu.
 	watch map[string]bool
+	here  bool // on this computer, not over the network
 }
 
 // New creates a server. web holds index.html and friends.
@@ -255,15 +290,36 @@ func (s *Server) Autosave() {
 	}
 }
 
+func loopback(addr string) bool {
+	a, err := netip.ParseAddrPort(addr)
+	return err == nil && a.Addr().Unmap().IsLoopback()
+}
+
+// ownName says whether the page was opened under a name of this computer.
+// (Another website can have its own name lead here; then "the same
+// origin" proves nothing.)
+func ownName(host string) bool {
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	host = strings.ToLower(strings.Trim(host, "[]"))
+	_, err := netip.ParseAddr(host)
+	return err == nil || host == "localhost" || strings.HasSuffix(host, ".localhost") || strings.HasSuffix(host, ".local") || !strings.Contains(host, ".")
+}
+
 func (s *Server) serveWS(w http.ResponseWriter, r *http.Request) {
 	// Accept checks that the page asking is our own page (same origin),
 	// so another website open in your browser can't drive the engine.
+	if !ownName(r.Host) {
+		http.Error(w, "open Deeptronics as http://localhost", http.StatusForbidden)
+		return
+	}
 	conn, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		return
 	}
 	conn.SetReadLimit(1 << 20)
-	c := &client{send: make(chan []byte, 256), conn: conn}
+	c := &client{send: make(chan []byte, 256), conn: conn, here: loopback(r.RemoteAddr)}
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
 
@@ -298,7 +354,7 @@ func (s *Server) serveWS(w http.ResponseWriter, r *http.Request) {
 		}
 		s.mu.Unlock()
 		if talking {
-			s.speech.Cancel() // the page went away mid-sentence: give the mic back to the patch
+			s.spoken().Cancel() // the page went away mid-sentence: give the mic back to the patch
 		}
 		conn.CloseNow()
 	}()
@@ -308,9 +364,9 @@ func (s *Server) serveWS(w http.ResponseWriter, r *http.Request) {
 		"patches": s.patches(), "clusters": s.clusters(), "patch": current,
 	}
 	if s.copilot != nil {
-		hello["ai"] = s.copilot.Info()
+		hello["ai"] = s.aiInfo()
 	}
-	hello["speech"] = s.speech != nil
+	hello["speech"] = s.spoken() != nil
 	if h, ok := graph.HelpFor("app"); ok {
 		hello["appHelp"] = h // explanations for the header and panels
 	}
@@ -343,7 +399,7 @@ func (s *Server) serveWS(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(cmd.Op, "ai_") {
 			// Copilot ops may wait on the network: never in the read loop.
 			go func() {
-				if reply, err := s.applyAI(ctx, cmd); err != nil {
+				if reply, err := s.applyAI(ctx, c, cmd); err != nil {
 					s.sendTo(c, map[string]any{"type": "error", "op": cmd.Op, "msg": err.Error()})
 				} else if reply != nil {
 					s.sendTo(c, reply)
@@ -475,8 +531,9 @@ func (s *Server) undoStep(c command) (label, key string, ok bool) {
 // and sends the transcription back to that page ("ai_heard"), which puts
 // it into the copilot's box.
 func (s *Server) talk(ctx context.Context, c *client, on bool) {
-	if s.speech == nil {
-		s.sendTo(c, map[string]any{"type": "error", "op": "ai_talk", "msg": "spoken commands need OPENAI_API_KEY (set it before starting Deeptronics)"})
+	speech := s.spoken()
+	if speech == nil {
+		s.sendTo(c, map[string]any{"type": "error", "op": "ai_talk", "msg": "spoken commands need an OpenAI key: enter it with 🔑 in the tutor panel (or set OPENAI_API_KEY)"})
 		return
 	}
 	s.mu.Lock()
@@ -488,7 +545,7 @@ func (s *Server) talk(ctx context.Context, c *client, on bool) {
 		}
 		s.talker = c
 		s.mu.Unlock()
-		s.speech.Start()
+		speech.Start()
 		s.sendTo(c, map[string]any{"type": "ai_talk", "on": true})
 		return
 	}
@@ -503,7 +560,7 @@ func (s *Server) talk(ctx context.Context, c *client, on bool) {
 	go func() {
 		tctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 		defer cancel()
-		text, err := s.speech.Stop(tctx, prompt)
+		text, err := speech.Stop(tctx, prompt)
 		if err != nil {
 			s.sendTo(c, map[string]any{"type": "error", "op": "ai_talk", "msg": err.Error()})
 			return
@@ -540,7 +597,7 @@ func (s *Server) speechPrompt() string {
 }
 
 // applyAI runs the copilot ops.
-func (s *Server) applyAI(ctx context.Context, c command) (map[string]any, error) {
+func (s *Server) applyAI(ctx context.Context, from *client, c command) (map[string]any, error) {
 	if s.copilot == nil {
 		return nil, errors.New("the copilot is not running")
 	}
@@ -557,6 +614,20 @@ func (s *Server) applyAI(ctx context.Context, c command) (map[string]any, error)
 	case "ai_reset":
 		s.copilot.Reset()
 		return nil, nil
+	case "ai_key": // {op, provider, text: the key, "" to forget it}
+		if s.keys == nil {
+			return nil, errors.New("no keys can be entered here")
+		}
+		if !from.here {
+			return nil, errors.New("not taken: a key would travel unencrypted; enter it on the computer Deeptronics runs on")
+		}
+		note, err := s.keys.Set(ctx, c.Provider, c.Text)
+		if err != nil {
+			return nil, err
+		}
+		s.keysChanged()
+		s.broadcast(map[string]any{"type": "ai_info", "ai": s.aiInfo(), "speech": s.spoken() != nil})
+		return map[string]any{"type": "ai_key", "provider": c.Provider, "removed": c.Text == "", "note": note}, nil
 	case "ai_models":
 		ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 		defer cancel()

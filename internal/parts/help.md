@@ -1271,8 +1271,16 @@ Open or close the AI tutor: ask how something works, or let it build, measure an
 ### ui provider
 Which AI answers: OpenAI or Claude (Anthropic).
 
-Only providers whose API key was set before starting appear here
-(OPENAI_API_KEY / ANTHROPIC_API_KEY).
+Only providers with an API key appear here: enter one with 🔑.
+
+### ui keys
+Enter, replace or forget the API keys for the tutor.
+
+A key is checked with its company (that costs nothing) and works at once.
+It is stored nowhere, neither on disk nor in the browser: it lives in the
+memory of the program until you quit it, so you enter it again after the
+next start. If you'd rather not, set OPENAI_API_KEY or ANTHROPIC_API_KEY
+before starting. A key entered here goes first.
 
 ### ui model
 Which model of that provider is used. Pick from the list or type a
@@ -1310,7 +1318,7 @@ Send the request; while the AI works this becomes Stop. All it did for one reque
 ### ui mic
 Hold to speak a request; let go and the text appears in the box. The key left of 1 (` or §) works too.
 
-The recording goes to OpenAI for transcription (with your OPENAI_API_KEY,
+The recording goes to OpenAI for transcription (with your OpenAI key,
 whichever AI you use), at most 60 seconds, and only while you hold.
 
 ### ui autosend

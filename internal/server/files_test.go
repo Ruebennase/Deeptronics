@@ -14,3 +14,14 @@ func TestCircuitNames(t *testing.T) {
 		}
 	}
 }
+
+func TestOwnName(t *testing.T) {
+	for host, want := range map[string]bool{"localhost:8770": true, "127.0.0.1:8770": true, "[::1]:8770": true, "192.168.1.5:80": true, "mac.local:8770": true, "evil.example:8770": false, "localhost.evil.example": false} {
+		if ownName(host) != want {
+			t.Errorf("%s: %v", host, !want)
+		}
+	}
+	if !loopback("127.0.0.1:5") || !loopback("[::1]:5") || loopback("192.168.1.5:5") {
+		t.Error("loopback")
+	}
+}

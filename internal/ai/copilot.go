@@ -69,6 +69,20 @@ func New(rt *graph.Runtime, providers []Provider, emit func(map[string]any)) *Co
 	return &Copilot{rt: rt, providers: providers, emit: emit}
 }
 
+// SetProviders replaces the providers (a key was entered or removed). A
+// request already running goes on with the one it has.
+func (c *Copilot) SetProviders(ps []Provider) {
+	c.mu.Lock()
+	c.providers = ps
+	c.mu.Unlock()
+}
+
+func (c *Copilot) available() []Provider {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.providers
+}
+
 // ProvidersFromEnv returns the providers whose API keys are set:
 // ANTHROPIC_API_KEY / OPENAI_API_KEY. Optional: default models
 // (DEEPTRONICS_CLAUDE_MODEL / DEEPTRONICS_OPENAI_MODEL) and API addresses for
@@ -88,7 +102,7 @@ func ProvidersFromEnv(getenv func(string) string) []Provider {
 // Info describes the copilot for the UI.
 func (c *Copilot) Info() map[string]any {
 	var ps []map[string]any
-	for _, p := range c.providers {
+	for _, p := range c.available() {
 		ps = append(ps, map[string]any{"id": p.ID(), "title": p.Title(), "model": p.DefaultModel()})
 	}
 	c.mu.Lock()
@@ -97,13 +111,14 @@ func (c *Copilot) Info() map[string]any {
 }
 
 func (c *Copilot) provider(id string) (Provider, error) {
-	for _, p := range c.providers {
+	ps := c.available()
+	for _, p := range ps {
 		if p.ID() == id {
 			return p, nil
 		}
 	}
-	if len(c.providers) == 0 {
-		return nil, errors.New("no AI configured: set OPENAI_API_KEY or ANTHROPIC_API_KEY in the terminal, then restart Deeptronics")
+	if len(ps) == 0 {
+		return nil, errors.New("no AI yet: enter an API key with 🔑 in the tutor panel (or set OPENAI_API_KEY or ANTHROPIC_API_KEY)")
 	}
 	return nil, fmt.Errorf("no API key for %q", id)
 }

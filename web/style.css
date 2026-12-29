@@ -176,6 +176,11 @@ button:hover { background: var(--node-hi); }
 #ai[hidden] { display: none; }
 .aihead { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid #000; }
 #aiModel { flex: 1; min-width: 0; }
+#aiKeys { padding: 8px; border-bottom: 1px solid #000; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+#aiKeys[hidden] { display: none; }
+.keyrow { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; } .keyrow a { color: var(--warm); margin-left: auto; }
+.keyrow input { flex: 1; min-width: 0; } .secret { -webkit-text-security: disc; }
+#aiKeySays { color: var(--warm); min-height: 18px; } #aiKeySays.bad { color: var(--error); }
 #aiLog { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
 .aimsg { padding: 6px 9px; border-radius: 6px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
 .aimsg.user { background: #2f4a6b; align-self: flex-end; max-width: 90%; }

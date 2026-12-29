@@ -356,6 +356,21 @@ await step('the header fits, whatever the window and the texts', async () => {
   for (const slow of ['', '83 %']) eq(await ev(`($('#simSlow').textContent = '${slow}', fitHeader(), $('.logo').offsetWidth > 0)`), true, `the logo stays, "${slow}"`);
   await cdp('Emulation.clearDeviceMetricsOverride');
 });
+await step('an API key: entered in the panel, checked, kept nowhere', async () => {
+  if (await ev(`$('#ai').hidden`)) await click('#aiBtn');
+  await click('#aiKeysBtn'); await waitFor(`!$('#aiKeys').hidden`, 'the keys');
+  const enter = async k => { await click('[data-key=openai]'); await type(k); await key('Enter', 'Enter'); };
+  await enter('sk-wrong-1'); await waitFor(`/doesn't accept/.test($('#aiKeySays').innerText)`, 'a wrong key is refused');
+  eq(await ev(`$('[data-key=openai]').value`), '', 'the field is empty');
+  await enter('sk-browsertest-1'); await waitFor(`/works/.test($('#aiKeySays').innerText)`, 'a good key is taken');
+  if (pics) await shot(`${pics}/keys.png`);
+  await cdp('Page.reload'); await sleep(1500); await waitFor(`typeof ai !== 'undefined' && ai.keys?.list.find(k => k.id === 'openai').from === 'typed'`, 'known after a reload', 6000);
+  eq(await ev(`[JSON.stringify({ ...localStorage }), JSON.stringify({ ...sessionStorage }), document.cookie, document.documentElement.outerHTML, JSON.stringify(ai), JSON.stringify(window.__msgs || [])].some(s => s.includes('browsertest') || s.includes('sk-wrong'))`), false, 'a key in the browser');
+  await ev(`$('#aiKeys').hidden && $('#aiKeysBtn').click()`);
+  await ev(`[...document.querySelectorAll('#aiKeys button')].find(b => b.innerText === 'Forget').click()`);
+  await waitFor(`ai.keys.list.find(k => k.id === 'openai').from === 'env'`, 'forgotten');
+  await click('#aiBtn');
+});
 await step('save: any name a file can have, shown as it is; files dropped in appear', async () => {
   await load('default');
   for (const name of ['analog Mandelbrot 2.0', 'Apfelmännchen', 'with_underline']) {

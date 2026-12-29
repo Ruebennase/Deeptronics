@@ -64,11 +64,9 @@ RUN
 
 ## The tutor
 
-It is optional and needs a key from OpenAI or Anthropic. Set it before you start the program:
+It is optional and needs an API key from [OpenAI](https://platform.openai.com/api-keys) or [Anthropic](https://platform.claude.com/settings/keys). Press **Tutor**, then **🔑**, and paste it.
 
-```
-export OPENAI_API_KEY=...        # or ANTHROPIC_API_KEY
-```
+The key is stored nowhere, neither on disk nor in the browser: it lives in the memory of the program and is forgotten when you quit. If you don't want to enter it each time, set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` before you start the program instead.
 
 Your questions and the circuit then go to that company, and you pay it for the use. Without the tutor, nothing leaves your computer.
 

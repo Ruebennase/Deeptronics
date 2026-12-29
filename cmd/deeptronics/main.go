@@ -83,16 +83,24 @@ func main() {
 	if eng != nil {
 		srv.SetUnmute(eng.Unmute)
 	}
-	providers := ai.ProvidersFromEnv(os.Getenv)
+	keys := ai.NewKeys(os.Getenv)
+	providers := ai.ProvidersFromEnv(keys.Getenv)
 	cop := ai.New(rt, providers, srv.AIEmit)
 	cop.SetLibrary(srv)
 	cop.SetShelf(srv)
 	srv.SetCopilot(cop)
-	var speech *ai.Speech
-	if eng != nil {
-		speech = ai.SpeechFromEnv(os.Getenv, rt)
+	newSpeech := func() *ai.Speech {
+		if eng == nil {
+			return nil
+		}
+		return ai.SpeechFromEnv(keys.Getenv, rt)
 	}
+	speech := newSpeech()
 	srv.SetSpeech(speech)
+	srv.SetKeys(keys, func() {
+		cop.SetProviders(ai.ProvidersFromEnv(keys.Getenv))
+		srv.SetSpeech(newSpeech())
+	})
 
 	ln, err := net.Listen("tcp", *addr)
 	if err != nil {
@@ -122,7 +130,7 @@ func main() {
 		fmt.Printf("Sound: %s, %d Hz, %d-frame buffer; the microphone (%s) only while you hold Talk.\n", outDev, *rate, *period, inDev)
 	}
 	if len(providers) == 0 {
-		fmt.Println("AI tutor: off. Set OPENAI_API_KEY and/or ANTHROPIC_API_KEY before starting to use it.")
+		fmt.Println("AI tutor: off. To use it, enter an API key in its panel (Tutor, then 🔑), or set OPENAI_API_KEY and/or ANTHROPIC_API_KEY before starting.")
 	} else {
 		for _, p := range providers {
 			fmt.Printf("AI tutor: %s ready (model %s)\n", p.Title(), p.DefaultModel())

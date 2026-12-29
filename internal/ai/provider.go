@@ -60,6 +60,14 @@ type Provider interface {
 
 var httpClient = &http.Client{Timeout: 3 * time.Minute} // thinking models can take a while
 
+// refusal is an answer of the API that says no.
+type refusal struct {
+	status int
+	msg    string
+}
+
+func (e *refusal) Error() string { return e.msg }
+
 // postJSON sends body as JSON and decodes the reply into out. APIs
 // report errors as {"error": {"message": ...}}; that message is returned.
 func postJSON(ctx context.Context, method, url string, headers map[string]string, body, out any) error {
@@ -95,9 +103,9 @@ func postJSON(ctx context.Context, method, url string, headers map[string]string
 			} `json:"error"`
 		}
 		if json.Unmarshal(data, &e) == nil && e.Error.Message != "" {
-			return fmt.Errorf("%s (HTTP %d)", e.Error.Message, resp.StatusCode)
+			return &refusal{resp.StatusCode, fmt.Sprintf("%s (HTTP %d)", e.Error.Message, resp.StatusCode)}
 		}
-		return fmt.Errorf("HTTP %d: %.300s", resp.StatusCode, data)
+		return &refusal{resp.StatusCode, fmt.Sprintf("HTTP %d: %.300s", resp.StatusCode, data)}
 	}
 	return json.Unmarshal(data, out)
 }
