@@ -79,7 +79,7 @@ type oItem struct {
 	Arguments string `json:"arguments"` // JSON text
 }
 
-func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message, tools []Tool) (Message, error) {
+func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message, tools []Tool, progress func(Progress)) (Message, error) {
 	// The conversation is a flat list of items: messages, the model's
 	// function calls (with the reasoning that led to them) and our
 	// function results.
@@ -123,13 +123,20 @@ func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message,
 	// No temperature or token limit: reasoning models reject settings
 	// they don't support, and the defaults are fine.
 	body := map[string]any{"model": model, "instructions": system, "input": input, "tools": ts}
+	if progress != nil {
+		progress(Progress{Doing: "thinking"}) // it comes in one piece: no more to tell
+	}
 	var r struct {
+		Status     string `json:"status"`
+		Incomplete *struct {
+			Reason string `json:"reason"`
+		} `json:"incomplete_details"`
 		Output []json.RawMessage `json:"output"`
 	}
-	if err := postJSON(ctx, "POST", o.url("/v1/responses"), o.headers(), body, &r); err != nil {
+	if err := exchange(ctx, chatClient, "POST", o.url("/v1/responses"), o.headers(), body, &r); err != nil {
 		return Message{}, err
 	}
-	if len(r.Output) == 0 {
+	if len(r.Output) == 0 && r.Status != "incomplete" {
 		return Message{}, errEmpty
 	}
 	reply := Message{Role: "assistant", RawFrom: o.ID()}
@@ -152,11 +159,12 @@ func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message,
 		}
 	}
 	reply.Text = strings.Join(texts, "\n")
+	if r.Status == "incomplete" { // its calls may be half finished
+		err := errCut
+		if r.Incomplete != nil && r.Incomplete.Reason == "content_filter" {
+			err = &apiError{"the model declined to answer this"}
+		}
+		return Message{Role: "assistant", Text: reply.Text}, err
+	}
 	return reply, nil
 }
-
-var errEmpty = &apiError{"the model returned no answer"}
-
-type apiError struct{ msg string }
-
-func (e *apiError) Error() string { return e.msg }

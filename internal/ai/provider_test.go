@@ -66,10 +66,10 @@ func TestAnthropicRequestAndReply(t *testing.T) {
 		if tool["input_schema"] == nil {
 			t.Errorf("tool without input_schema: %v", tool)
 		}
-	}, `{"content":[{"type":"text","text":"Adding."},{"type":"tool_use","id":"tu1","name":"connect","input":{"from":"n1"}}],"stop_reason":"tool_use"}`)
+	}, stream(block("text", "", "text_delta", "text", "Adding."), block("tool_use", `"id":"tu1","name":"connect","input":{}`, "input_json_delta", "partial_json", `{"from"`, `:"n1"}`), end("tool_use")))
 
 	a := &Anthropic{Key: "k", BaseURL: srv.URL}
-	m, err := a.Chat(context.Background(), "claude-test", "sys", convo, testTools)
+	m, err := a.Chat(context.Background(), "claude-test", "sys", convo, testTools, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +115,7 @@ func TestOpenAIRequestAndReply(t *testing.T) {
 	}, `{"output":[{"type":"reasoning","id":"rs_1","summary":[]},{"type":"function_call","id":"fc_1","call_id":"call_1","name":"connect","arguments":"{\"from\":\"n1\"}"}]}`)
 
 	o := &OpenAI{Key: "k", BaseURL: srv.URL}
-	m, err := o.Chat(context.Background(), "", "sys", convo, testTools)
+	m, err := o.Chat(context.Background(), "", "sys", convo, testTools, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,7 +136,7 @@ func TestOpenAIReplaysItsOwnItems(t *testing.T) {
 	o := &OpenAI{Key: "k", BaseURL: srv.URL}
 	prev := Message{Role: "assistant", RawFrom: "openai", Calls: []ToolCall{{ID: "call_1", Name: "get_patch"}},
 		Raw: json.RawMessage(`[{"type":"reasoning","id":"rs_1","summary":[]},{"type":"function_call","id":"fc_1","call_id":"call_1","name":"get_patch","arguments":"{}"}]`)}
-	m, err := o.Chat(context.Background(), "", "", []Message{{Role: "user", Text: "hi"}, prev, {Role: "tool", CallID: "call_1", Text: "{}"}}, nil)
+	m, err := o.Chat(context.Background(), "", "", []Message{{Role: "user", Text: "hi"}, prev, {Role: "tool", CallID: "call_1", Text: "{}"}}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestAPIErrorsAreReadable(t *testing.T) {
 		io.WriteString(w, `{"error":{"message":"Incorrect API key provided"}}`)
 	}))
 	defer srv.Close()
-	_, err := (&OpenAI{Key: "bad", BaseURL: srv.URL}).Chat(context.Background(), "", "", nil, nil)
+	_, err := (&OpenAI{Key: "bad", BaseURL: srv.URL}).Chat(context.Background(), "", "", nil, nil, nil)
 	if err == nil || !strings.Contains(err.Error(), "Incorrect API key") || !strings.Contains(err.Error(), "401") {
 		t.Fatalf("error %v", err)
 	}

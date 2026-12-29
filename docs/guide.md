@@ -416,7 +416,7 @@ It doesn't only talk. It sees your circuit, and it can build, wire, measure, ope
 
 - The key is stored nowhere, neither on disk nor in the browser. The program forgets it when you quit.
 - If you don't want to enter it each time, set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` before starting.
-- Each request costs a little, and that company sends you the bill.
+- Each request costs a little, and that company sends you the bill. Click the model's name to choose another: small ones are cheaper and quicker, big ones build better.
 - Your questions and the circuit go to that company. Without the tutor, nothing leaves your computer.
 
 **You can also speak.** Hold **Talk**, or the key to the left of 1. This needs an OpenAI key, and the microphone is on only while you hold.

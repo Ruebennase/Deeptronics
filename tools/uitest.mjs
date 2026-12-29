@@ -2,7 +2,7 @@
 // headless Chrome) and checks what the engine makes of it.
 //
 //   node tools/fakeai.mjs 8798 &
-//   OPENAI_API_KEY=test DEEPTRONICS_OPENAI_BASE_URL=http://localhost:8798 \
+//   OPENAI_API_KEY=test DEEPTRONICS_OPENAI_BASE_URL=http://localhost:8798 DEEPTRONICS_ANTHROPIC_BASE_URL=http://localhost:8798 \
 //     go run ./cmd/deeptronics -noaudio -addr localhost:8799 -patches /tmp/dt-c -parts /tmp/dt-p
 //   node tools/uitest.mjs http://localhost:8799 [folder for pictures]
 //
@@ -390,6 +390,29 @@ await step('an API key: entered in the panel, checked, kept nowhere', async () =
   await ev(`[...document.querySelectorAll('#aiKeys button')].find(b => b.innerText === 'Forget').click()`);
   await waitFor(`ai.keys.list.find(k => k.id === 'openai').from === 'env'`, 'forgotten');
   await click('#aiBtn');
+});
+await step('Claude: shows what it does and for how long, and says when it was cut off', async () => {
+  if (await ev(`$('#ai').hidden`)) await click('#aiBtn');
+  await ev(`$('#aiKeys').hidden && $('#aiKeysBtn').click()`); await waitFor(`!$('#aiKeys').hidden`, 'the keys');
+  await click('[data-key=anthropic]'); await type('sk-ant-test'); await key('Enter', 'Enter');
+  await waitFor(`aiProvider() === 'anthropic' && $('#aiModels').children.length === 4`, 'Claude and its models');
+  await click('#aiKeysBtn');
+  const model = await ev(`$('#aiModel').value`);
+  await click('#aiModel'); eq(await ev(`[$('#aiModel').value, $('#aiModel').placeholder]`), ['', model], 'all models are offered');
+  await click('#aiText'); eq(await ev(`$('#aiModel').value`), model, 'the model stays if none is chosen');
+  await click('#aiModel'); await type('claude-haiku-5-5'); await click('#aiText'); eq(await ev(`localStorage.getItem('deeptronics.aiModel.anthropic')`), 'claude-haiku-5-5', 'another model');
+  const before = await ev('graph.nodes.length');
+  await type('something long'); await click('#aiSend');
+  await waitFor(`/^thinking… · [34] s$/.test($('.aithinking')?.textContent)`, 'thinking, with the time', 6000);
+  await waitFor(`/^preparing the circuit… \\d[\\d,]+ characters · \\d s$/.test($('.aithinking')?.textContent)`, 'what it prepares', 6000);
+  if (pics) await shot(`${pics}/claude.png`);
+  await waitFor(`!ai.busy && /cut off/.test([...document.querySelectorAll('.aimsg.error')].at(-1)?.innerText)`, 'the reason', 6000);
+  eq(await ev('graph.nodes.length'), before, 'nothing half built');
+  await click('#aiText'); await type('go on'); await click('#aiSend');
+  await waitFor(`!ai.busy && /Yes\\. Yes/.test([...document.querySelectorAll('.aimsg.assistant')].at(-1)?.innerText)`, 'it goes on', 9000);
+  await ev(`$('#aiKeys').hidden && $('#aiKeysBtn').click()`);
+  await ev(`[...document.querySelectorAll('#aiKeys button')].find(b => b.innerText === 'Forget').click()`);
+  await waitFor(`aiProvider() === 'openai'`, 'back to the other'); await click('#aiBtn');
 });
 await step('save: any name a file can have, shown as it is; files dropped in appear', async () => {
   await load('default');

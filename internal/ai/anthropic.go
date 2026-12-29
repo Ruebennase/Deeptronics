@@ -50,7 +50,7 @@ func (a *Anthropic) Models(ctx context.Context) ([]string, error) {
 	return ids, nil
 }
 
-// Content blocks of the Messages API.
+// Content blocks of the Messages API, as we write them.
 type aBlock struct {
 	Type      string          `json:"type"`
 	Text      string          `json:"text,omitempty"`
@@ -62,20 +62,25 @@ type aBlock struct {
 }
 
 type aMessage struct {
-	Role    string   `json:"role"`
-	Content []aBlock `json:"content"`
+	Role    string `json:"role"`
+	Content []any  `json:"content"` // aBlock, or Claude's own block as it came
 }
 
-func (a *Anthropic) Chat(ctx context.Context, model, system string, msgs []Message, tools []Tool) (Message, error) {
+// maxAnswer is the most tokens one answer may have. Claude's thinking counts
+// too, so a low limit cuts long steps off, or leaves nothing but thinking.
+// It is a limit, not a wish: only what is written costs.
+const maxAnswer = 64000
+
+func (a *Anthropic) Chat(ctx context.Context, model, system string, msgs []Message, tools []Tool, progress func(Progress)) (Message, error) {
 	// Claude wants tool results inside a user turn, and consecutive
 	// results for one assistant turn in the same user message.
 	var out []aMessage
-	add := func(role string, b aBlock) {
+	add := func(role string, b any) {
 		if n := len(out); n > 0 && out[n-1].Role == role {
 			out[n-1].Content = append(out[n-1].Content, b)
 			return
 		}
-		out = append(out, aMessage{Role: role, Content: []aBlock{b}})
+		out = append(out, aMessage{Role: role, Content: []any{b}})
 	}
 	for _, m := range msgs {
 		switch m.Role {
@@ -84,6 +89,17 @@ func (a *Anthropic) Chat(ctx context.Context, model, system string, msgs []Messa
 		case "tool":
 			add("user", aBlock{Type: "tool_result", ToolUseID: m.CallID, Content: m.Text})
 		case "assistant":
+			var raw []json.RawMessage
+			if m.RawFrom == a.ID() && json.Unmarshal(m.Raw, &raw) == nil && len(raw) > 0 {
+				// Claude's own blocks, unchanged: with its thinking it
+				// goes on where it was instead of starting again. (A
+				// model that can't read another's thinking ignores it.)
+				for _, b := range raw {
+					add("assistant", b)
+				}
+				continue
+			}
+			// Written by another provider or by us ("(failed …)").
 			if m.Text != "" {
 				add("assistant", aBlock{Type: "text", Text: m.Text})
 			}
@@ -98,28 +114,178 @@ func (a *Anthropic) Chat(ctx context.Context, model, system string, msgs []Messa
 	}
 	var ts []map[string]any
 	for _, t := range tools {
-		ts = append(ts, map[string]any{"name": t.Name, "description": t.Description, "input_schema": t.Schema})
+		// eager: a long call arrives while it is written, not after
+		// minutes of silence; in return its JSON is not checked for us.
+		ts = append(ts, map[string]any{"name": t.Name, "description": t.Description, "input_schema": t.Schema, "eager_input_streaming": true})
 	}
 	if model == "" {
 		model = a.DefaultModel()
 	}
-	body := map[string]any{"model": model, "max_tokens": 8192, "system": system, "messages": out, "tools": ts}
-	var r struct {
-		Content []aBlock `json:"content"`
+	body := map[string]any{"model": model, "max_tokens": maxAnswer, "stream": true, "system": system, "messages": out, "tools": ts}
+	r := aReader{progress: progress}
+	if err := postStream(ctx, a.url("/v1/messages"), a.headers(), body, r.event); err != nil {
+		return Message{Role: "assistant", Text: r.text()}, err
 	}
-	if err := postJSON(ctx, "POST", a.url("/v1/messages"), a.headers(), body, &r); err != nil {
-		return Message{}, err
+	return r.message(a.ID())
+}
+
+// aReader puts an answer together from the events of its stream.
+type aReader struct {
+	progress func(Progress)
+	blocks   []*aPart
+	stop     string // why it ended
+	why      string // for a refusal
+}
+
+type aPart struct {
+	fields map[string]json.RawMessage // as it came, unknown fields too
+	kind   string
+	// What the deltas add up to.
+	text, thinking, signature, input strings.Builder
+}
+
+func (r *aReader) event(data []byte) (last bool, err error) {
+	var e struct {
+		Type  string                     `json:"type"`
+		Index int                        `json:"index"`
+		Block map[string]json.RawMessage `json:"content_block"`
+		Delta struct {
+			Type      string `json:"type"`
+			Text      string `json:"text"`
+			Thinking  string `json:"thinking"`
+			Signature string `json:"signature"`
+			JSON      string `json:"partial_json"`
+			Stop      string `json:"stop_reason"`
+			Details   *struct {
+				Explanation string `json:"explanation"`
+			} `json:"stop_details"`
+		} `json:"delta"`
+		Error struct {
+			Message string `json:"message"`
+		} `json:"error"`
 	}
-	reply := Message{Role: "assistant"}
+	if err := json.Unmarshal(data, &e); err != nil {
+		return false, err
+	}
+	switch e.Type {
+	case "content_block_start":
+		if e.Index != len(r.blocks) || e.Block == nil {
+			return false, errBroke
+		}
+		p := &aPart{fields: e.Block}
+		for name, to := range map[string]*strings.Builder{"text": &p.text, "thinking": &p.thinking, "signature": &p.signature} {
+			to.WriteString(p.field(name))
+		}
+		p.kind = p.field("type")
+		r.blocks = append(r.blocks, p)
+		r.tell(p)
+	case "content_block_delta":
+		if e.Index < 0 || e.Index >= len(r.blocks) {
+			return false, errBroke
+		}
+		p := r.blocks[e.Index]
+		p.text.WriteString(e.Delta.Text)
+		p.thinking.WriteString(e.Delta.Thinking)
+		p.signature.WriteString(e.Delta.Signature)
+		p.input.WriteString(e.Delta.JSON)
+		r.tell(p)
+	case "message_delta":
+		if e.Delta.Stop != "" {
+			r.stop = e.Delta.Stop
+		}
+		if e.Delta.Details != nil {
+			r.why = e.Delta.Details.Explanation
+		}
+	case "message_stop":
+		return true, nil
+	case "error": // e.g. overloaded, in the middle of an answer
+		return false, &apiError{"Claude reports: " + e.Error.Message + ". Ask again"}
+	}
+	return false, nil // (ping, and events yet to be invented)
+}
+
+func (p *aPart) field(name string) (s string) {
+	json.Unmarshal(p.fields[name], &s)
+	return s
+}
+
+func (r *aReader) tell(p *aPart) {
+	if r.progress == nil {
+		return
+	}
+	switch p.kind {
+	case "thinking", "redacted_thinking":
+		r.progress(Progress{Doing: "thinking"})
+	case "text":
+		r.progress(Progress{Doing: "writing", Chars: p.text.Len()})
+	case "tool_use":
+		r.progress(Progress{Doing: "preparing", Tool: p.field("name"), Chars: p.input.Len()})
+	}
+}
+
+func (r *aReader) text() string {
 	var texts []string
-	for _, b := range r.Content {
-		switch b.Type {
-		case "text":
-			texts = append(texts, b.Text)
-		case "tool_use":
-			reply.Calls = append(reply.Calls, ToolCall{ID: b.ID, Name: b.Name, Args: b.Input})
+	for _, p := range r.blocks {
+		if p.text.Len() > 0 {
+			texts = append(texts, p.text.String())
 		}
 	}
-	reply.Text = strings.Join(texts, "\n")
-	return reply, nil
+	return strings.Join(texts, "\n")
+}
+
+func (r *aReader) message(id string) (Message, error) {
+	m := Message{Role: "assistant", Text: r.text()}
+	switch r.stop {
+	case "end_turn", "stop_sequence", "tool_use":
+	case "max_tokens":
+		return m, errCut
+	case "model_context_window_exceeded":
+		return m, errFull
+	case "refusal":
+		msg := "Claude declined to answer this"
+		if r.why != "" {
+			msg += ": " + r.why
+		}
+		return m, &apiError{msg}
+	case "":
+		return m, errBroke
+	default:
+		return m, &apiError{"Claude stopped early (" + r.stop + "). Ask again"}
+	}
+	quote := func(s string) json.RawMessage { b, _ := json.Marshal(s); return b }
+	var raw []map[string]json.RawMessage
+	for _, p := range r.blocks {
+		switch p.kind {
+		case "text":
+			if p.text.Len() == 0 {
+				continue // (the API doesn't take empty ones back)
+			}
+			p.fields["text"] = quote(p.text.String())
+		case "thinking": // often without text; the signature is what counts
+			p.fields["thinking"] = quote(p.thinking.String())
+			p.fields["signature"] = quote(p.signature.String())
+		case "tool_use":
+			if r.stop != "tool_use" {
+				return m, errCut // a call that isn't meant to run
+			}
+			c := ToolCall{ID: p.field("id"), Name: p.field("name"), Args: json.RawMessage("{}")}
+			if in := p.input.String(); in != "" {
+				var o map[string]any
+				if json.Unmarshal([]byte(in), &o) == nil && o != nil {
+					c.Args = json.RawMessage(in)
+				} else {
+					c.Bad = in
+				}
+			}
+			p.fields["input"] = c.Args
+			m.Calls = append(m.Calls, c)
+		}
+		raw = append(raw, p.fields)
+	}
+	if m.Text == "" && len(m.Calls) == 0 {
+		return m, errEmpty
+	}
+	m.Raw, _ = json.Marshal(raw)
+	m.RawFrom = id
+	return m, nil
 }

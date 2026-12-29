@@ -1287,11 +1287,11 @@ next start. If you'd rather not, set OPENAI_API_KEY or ANTHROPIC_API_KEY
 before starting. A key entered here goes first.
 
 ### ui model
-Which model of that provider is used. Pick from the list or type a
-name.
+Which model of that provider is used. Click for the list of all that your
+key can use, or type a name.
 
-Bigger models build better patches but cost more and take longer per
-request.
+Bigger models build better circuits but cost more and take longer per
+request. Claude comes as Haiku (cheapest), Sonnet and Opus.
 
 ### ui newchat
 Start a new conversation. The patch stays as it is; the AI just forgets

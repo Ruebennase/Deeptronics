@@ -24,7 +24,7 @@ func (f *fakeModel) ID() string                               { return "fake" }
 func (f *fakeModel) Title() string                            { return "Fake" }
 func (f *fakeModel) DefaultModel() string                     { return "fake-1" }
 func (f *fakeModel) Models(context.Context) ([]string, error) { return []string{"fake-1"}, nil }
-func (f *fakeModel) Chat(_ context.Context, _, _ string, msgs []Message, _ []Tool) (Message, error) {
+func (f *fakeModel) Chat(_ context.Context, _, _ string, msgs []Message, _ []Tool, _ func(Progress)) (Message, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.seen = append(f.seen, append([]Message(nil), msgs...))

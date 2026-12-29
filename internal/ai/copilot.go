@@ -33,6 +33,7 @@ type Copilot struct {
 	history []Message
 	log     []map[string]any // what browsers have been shown, replayed to new ones
 	busy    bool
+	since   time.Time // when the running request was asked
 	cancel  context.CancelFunc
 	types   string    // cached list_node_types result
 	lib     Library   // the cluster library (nil: none)
@@ -107,7 +108,15 @@ func (c *Copilot) Info() map[string]any {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return map[string]any{"providers": ps, "log": c.log, "busy": c.busy}
+	return map[string]any{"providers": ps, "log": c.log, "busy": c.busy, "seconds": c.seconds()}
+}
+
+// seconds: how long the running request has taken (c.mu is held).
+func (c *Copilot) seconds() float64 {
+	if !c.busy {
+		return 0
+	}
+	return time.Since(c.since).Seconds()
 }
 
 func (c *Copilot) provider(id string) (Provider, error) {
@@ -161,7 +170,7 @@ func (c *Copilot) Ask(providerID, model, text string, at Place) error {
 		return errors.New("still working on the last request (press Stop to cancel it)")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	c.busy, c.cancel = true, cancel
+	c.busy, c.cancel, c.since = true, cancel, time.Now()
 	c.mu.Unlock()
 
 	c.mu.Lock()
@@ -223,11 +232,15 @@ func (c *Copilot) run(ctx context.Context, p Provider, model, text string) error
 	}()
 
 	for range maxRounds {
-		reply, err := p.Chat(ctx, model, systemPrompt, hist, tools)
+		reply, err := p.Chat(ctx, model, systemPrompt, hist, tools, c.teller())
 		if err != nil {
 			// Close the turn (after the user's text or the last tool
 			// results), so the next request starts from a valid history.
-			hist = append(hist, Message{Role: "assistant", Text: "(failed: " + err.Error() + ")"})
+			if reply.Text != "" { // what there was of the answer
+				c.show(map[string]any{"kind": "assistant", "text": reply.Text})
+				reply.Text += "\n"
+			}
+			hist = append(hist, Message{Role: "assistant", Text: reply.Text + "(failed: " + err.Error() + ")"})
 			return err
 		}
 		hist = append(hist, reply)
@@ -258,6 +271,20 @@ func (c *Copilot) run(ctx context.Context, p Provider, model, text string) error
 	}
 	hist = append(hist, Message{Role: "assistant", Text: "(stopped: too many steps)"})
 	return fmt.Errorf("stopped after %d steps", maxRounds)
+}
+
+// teller passes the model's progress on to the browsers: when it turns to
+// something else, and twice a second how far it is. (Not kept in the log.)
+func (c *Copilot) teller() func(Progress) {
+	var last Progress
+	var at time.Time
+	return func(p Progress) {
+		if p == last || p.Doing == last.Doing && p.Tool == last.Tool && time.Since(at) < 500*time.Millisecond {
+			return
+		}
+		last, at = p, time.Now()
+		c.emit(map[string]any{"type": "ai", "kind": "progress", "doing": p.Doing, "tool": p.Tool, "chars": p.Chars})
+	}
 }
 
 // ----------------------------------------------------------- tools
@@ -402,6 +429,9 @@ func (c *Copilot) exec(call ToolCall) (result, summary string, err error) {
 		Open, On, Paused, Restart                                                                                  *bool
 		Parts                                                                                                      []partSpec
 		Wires                                                                                                      [][]string
+	}
+	if call.Bad != "" {
+		return "", call.Name, errors.New("the arguments were not valid JSON, so nothing was done. Send the call again; you wrote: " + clip(call.Bad, 300))
 	}
 	if len(call.Args) > 0 {
 		if err := json.Unmarshal(call.Args, &a); err != nil {

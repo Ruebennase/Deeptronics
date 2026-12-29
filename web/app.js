@@ -4504,7 +4504,7 @@ function aiHello(info) {
       'The tutor sees the circuit, builds and measures in it. Select parts first to ask about just those; ⌘Z undoes what it did.'));
   }
   for (const m of info?.log || []) aiMessage(m, true);
-  aiSetBusy(!!info?.busy);
+  aiSetBusy(!!info?.busy, info?.seconds);
   if (localStorage.getItem('deeptronics.aiOpen')) aiTogglePanel(true);
 }
 
@@ -4575,7 +4575,12 @@ $('#aiProvider').addEventListener('change', () => {
   localStorage.setItem('deeptronics.aiProvider', aiProvider());
   aiShowModel(); aiRequestModels();
 });
+// The browser offers only the models whose name has in it what is in the field:
+// so it is empty while you choose, or you would see just the present one's kin.
+$('#aiModel').addEventListener('focus', () => { const f = $('#aiModel'); f.placeholder = f.value || 'model'; f.value = ''; });
+$('#aiModel').addEventListener('blur', () => { const f = $('#aiModel'); if (!f.value.trim()) aiShowModel(); f.placeholder = 'model'; });
 $('#aiModel').addEventListener('change', () => {
+  if (!$('#aiModel').value.trim()) return;
   localStorage.setItem('deeptronics.aiModel.' + aiProvider(), $('#aiModel').value.trim());
 });
 $('#aiReset').addEventListener('click', () => send({ op: 'ai_reset' }));
@@ -4692,11 +4697,22 @@ document.addEventListener('keyup', e => { if (isTalkKey(e)) talkUp(); });
 window.addEventListener('blur', talkUp); // switching apps mid-sentence ends it
 
 let aiHad = null; // the parts there were when the tutor was asked
-function aiSetBusy(busy) {
+// While it works: what it is doing, and for how long already.
+const PREPARING = { build: 'preparing the circuit', add_node: 'preparing a part', set_note: 'writing a note', configure: 'preparing a setting' };
+function aiShowProgress() {
+  const el = aiLog.querySelector('.aithinking'); if (!el) return;
+  const p = ai.progress || {}, s = Math.floor((performance.now() - ai.since) / 1000);
+  const what = p.doing === 'preparing' ? PREPARING[p.tool] || 'preparing the next step' : p.doing || 'thinking';
+  el.textContent = what + '…' + (p.chars >= 500 ? ` ${p.chars.toLocaleString('en')} characters` : '') + (s < 3 ? '' : ' · ' + (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`));
+}
+function aiSetBusy(busy, seconds = 0) {
+  clearInterval(ai.ticker); ai.progress = null;
+  if (busy) { ai.since = performance.now() - seconds * 1000; ai.ticker = setInterval(aiShowProgress, 1000); }
   ai.busy = busy;
   $('#aiSend').textContent = busy ? 'Stop' : 'Send';
   aiLog.querySelector('.aithinking')?.remove();
   if (busy) aiLog.append(h('div', { class: 'aithinking' }, 'thinking…'));
+  if (busy) aiShowProgress();
   // What the tutor built should be seen: if new parts lie outside the
   // window once laid out, the view fits the circuit.
   if (busy) aiHad ||= new Set(graph.nodes.map(n => n.id));
@@ -4736,6 +4752,7 @@ function aiMessage(m, old) { // (old: from the log, shown again after a reload)
   const add = el => { thinking ? aiLog.insertBefore(el, thinking) : aiLog.append(el); aiScroll(); };
   switch (m.kind) {
     case 'busy': aiSetBusy(m.busy); return;
+    case 'progress': ai.progress = m; aiShowProgress(); return;
     case 'reset': aiLog.replaceChildren(); return;
     case 'user': aiLog.querySelector('.aimsg.info')?.remove(); add(h('div', { class: 'aimsg user' }, m.text)); return;
     case 'assistant': add(h('div', { class: 'aimsg assistant' }, ...aiFormat(m.text))); return;
@@ -4750,6 +4767,7 @@ function aiMessage(m, old) { // (old: from the log, shown again after a reload)
       } }, '▸ Open ' + m.name));
       return;
     case 'tool':
+      ai.progress = null; aiShowProgress();
       if (m.name === 'point_at' && !m.error || m.name === 'offer_circuit' && !m.error) return; // (its button says it)
       add(h('div', { class: 'aitool' + (m.error ? ' bad' : '') }, (m.error ? '✗ ' : '✓ ') + m.summary + (m.error ? ': ' + m.error : '')));
       return;
