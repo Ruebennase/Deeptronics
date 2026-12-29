@@ -82,6 +82,7 @@ const pictures = {
   async scope() { await load('a5_amplifier'); await part('scope', 'scope'); },
   async lissajous() { await load('a9_two_waves_one_picture'); await sleep(1500); await part('lissajous', 'xyscope'); },
   async chaos() { await load('c1_chaos'); await sleep(9000); await part('chaos', 'xyscope'); },
+  async scrolls() { await load('c2_three_scrolls'); await sleep(24000); await part('scrolls', 'xyscope'); },
   async inside() {
     await load('b4_dice'); await near('counter'); await canvas('inside-1-counter');
     let was = await id('counter'), n = 2;

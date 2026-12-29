@@ -18,6 +18,7 @@ Deeptronics is under the MIT licence (`LICENSE`), except for the parts named her
 - **Bernd Ulmann** ([ulmann-labs.org](https://ulmann-labs.org)): the hourglass attractor on an analog computer (his note "The hourglass attractor") and the sample-and-hold circuit (application note 56). The circuits here were built from these descriptions; the notes themselves are not included.
 - **Steve Wozniak's Apple II** of 1977: "e6 home computer 1977" follows its memory map and the way it works, "e7 picture from chips" how it made its picture. No ROM, code or drawing of Apple's is included. Apple II is a trademark of Apple Inc., used only to say what the circuits are modelled on.
 - **Edward Lorenz**: the butterfly attractor.
+- **M. E. Yalçın, J. A. K. Suykens, J. Vandewalle and S. Özoğuz**, "Families of scroll grid attractors" (International Journal of Bifurcation and Chaos, 2002): the equations behind "c2 three scrolls". The circuit is our own.
 - **SPICE** (L. W. Nagel, University of California, Berkeley): the methods of our analog simulation, among them the rule that holds back junction voltages. The code is our own; `docs/simulation.md` lists the papers.
 - **Klaus Dormann's** [6502 functional test](https://github.com/Klaus2m5/6502_65C02_functional_tests) (GPL) checked our 6502. It is not included.
 

@@ -227,7 +227,7 @@ Three more tricks:
 
 ## A tour of the circuits
 
-Deeptronics comes with 28 circuits. They build on each other from **a** to **g**, but you can jump in anywhere. Choose one in the list at the top left and press **Load**. Whatever you change, the original stays as it is until you save under the same name.
+Deeptronics comes with 29 circuits. They build on each other from **a** to **g**, but you can jump in anywhere. Choose one in the list at the top left and press **Load**. Whatever you change, the original stays as it is until you save under the same name.
 
 ### a: analog electronics
 
@@ -273,6 +273,12 @@ These four small circuits are the step from electricity to thinking. If you only
 `c1_chaos` has only a coil, two capacitors and a few other parts. Nothing in it is random, and still nobody can say what it will do next. The point circles one centre, then jumps to the other when you don't expect it.
 
 **Try this:** turn the resistor called "the knob". At 2.1 kΩ it comes to rest, at 1.95 kΩ it runs in one loop, at 1.9 kΩ in loops within loops, and from 1.85 kΩ down it goes wild.
+
+<img src="guide/scrolls.webp" width="420" alt="Three scrolls side by side: a line circles three centres and never repeats">
+
+`c2_three_scrolls` adds a third centre. Here op-amps keep track of the point's position, velocity and acceleration, and two comparators decide which centre it circles. Give it a few seconds: the third scroll comes when it wants to.
+
+**Try this:** set "Left Threshold" to −10 V and restart. The point never gets that far, and two scrolls are left.
 
 ### d: counting, and the quartz watch
 

@@ -1,0 +1,616 @@
+{
+  "name": "c2_three_scrolls",
+  "sim": {
+    "speed": 0.01,
+    "vdd": 5
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "note",
+      "note": "THREE SCROLLS\nA relative of Chua's circuit in c1: chaos again, but round three centres instead of two. Nothing in it is random, and still nobody can say where the point goes next.\n\nThree op-amps follow the point: its position X, its velocity Y and its acceleration Z. Two comparators watch X. Left of −1 V they pull the point towards −2 V, right of +1 V towards +2 V, and in between towards 0 V. It spirals outwards round that centre until it crosses a threshold; then another centre takes over.\n\nTry this, and restart each time:\n- Set \"Left Threshold\" to −10 V. The point never gets there, and two scrolls are left.\n- In \"Three Integrators\", turn \"the knob\" from 150 kΩ down to 80 kΩ. That brakes the swing, and the point comes to rest.\n\nShown 100 times slower than real. After M. E. Yalçın, J. A. K. Suykens, J. Vandewalle and S. Özoğuz, \"Families of scroll grid attractors\", 2002.",
+      "x": -758,
+      "y": 1320
+    },
+    {
+      "id": "n27",
+      "type": "ground",
+      "parent": "n60",
+      "x": -130,
+      "y": 1202
+    },
+    {
+      "id": "n28",
+      "type": "opamp",
+      "label": "Position X",
+      "parent": "n60",
+      "x": 370,
+      "y": 1273
+    },
+    {
+      "id": "n29",
+      "type": "opamp",
+      "label": "Velocity −Y",
+      "parent": "n60",
+      "x": -130,
+      "y": 1750
+    },
+    {
+      "id": "n30",
+      "type": "opamp",
+      "label": "Acceleration Z",
+      "parent": "n60",
+      "x": 904,
+      "y": 1033
+    },
+    {
+      "id": "n31",
+      "type": "opamp",
+      "label": "Velocity Y",
+      "parent": "n60",
+      "x": 370,
+      "y": 1590
+    },
+    {
+      "id": "n32",
+      "type": "capacitor",
+      "parent": "n60",
+      "x": 375,
+      "y": 1430,
+      "params": {
+        "farads": 1e-8,
+        "start": -0.15
+      }
+    },
+    {
+      "id": "n33",
+      "type": "capacitor",
+      "parent": "n60",
+      "x": -125,
+      "y": 1903,
+      "params": {
+        "farads": 1e-8
+      }
+    },
+    {
+      "id": "n34",
+      "type": "capacitor",
+      "parent": "n60",
+      "x": 909,
+      "y": 873,
+      "params": {
+        "farads": 1e-8
+      }
+    },
+    {
+      "id": "n35",
+      "type": "resistor",
+      "parent": "n60",
+      "x": 130,
+      "y": 1307,
+      "params": {
+        "ohms": 100000
+      }
+    },
+    {
+      "id": "n36",
+      "type": "resistor",
+      "parent": "n60",
+      "x": 1164,
+      "y": 1186,
+      "params": {
+        "ohms": 100000
+      }
+    },
+    {
+      "id": "n37",
+      "type": "resistor",
+      "parent": "n60",
+      "x": 130,
+      "y": 1710,
+      "params": {
+        "ohms": 100000
+      }
+    },
+    {
+      "id": "n38",
+      "type": "resistor",
+      "parent": "n60",
+      "x": 380,
+      "y": 1747,
+      "params": {
+        "ohms": 100000
+      }
+    },
+    {
+      "id": "n39",
+      "type": "resistor",
+      "parent": "n60",
+      "x": 630,
+      "y": 1343,
+      "params": {
+        "ohms": 150000
+      }
+    },
+    {
+      "id": "n40",
+      "type": "resistor",
+      "parent": "n60",
+      "x": 630,
+      "y": 1540,
+      "params": {
+        "ohms": 150000
+      }
+    },
+    {
+      "id": "n41",
+      "type": "resistor",
+      "label": "the knob",
+      "parent": "n60",
+      "x": 1164,
+      "y": 1030,
+      "params": {
+        "ohms": 150000
+      }
+    },
+    {
+      "id": "n42",
+      "type": "resistor",
+      "parent": "n60",
+      "x": 630,
+      "y": 1116,
+      "params": {
+        "ohms": 150000
+      }
+    },
+    {
+      "id": "n43",
+      "type": "resistor",
+      "parent": "n60",
+      "x": 630,
+      "y": 956,
+      "params": {
+        "ohms": 150000
+      }
+    },
+    {
+      "id": "n44",
+      "type": "resistor",
+      "parent": "n60",
+      "x": 630,
+      "y": 740,
+      "params": {
+        "ohms": 150000
+      }
+    },
+    {
+      "id": "n45",
+      "type": "supply",
+      "label": "Left Threshold",
+      "parent": "n61",
+      "x": -154,
+      "y": 1579,
+      "params": {
+        "volts": -1
+      }
+    },
+    {
+      "id": "n46",
+      "type": "supply",
+      "label": "Right Threshold",
+      "parent": "n61",
+      "x": -154,
+      "y": 1441,
+      "params": {
+        "volts": 1
+      }
+    },
+    {
+      "id": "n47",
+      "type": "supply",
+      "label": "Offset",
+      "parent": "n61",
+      "x": 86,
+      "y": 1774,
+      "params": {
+        "volts": -2
+      }
+    },
+    {
+      "id": "n48",
+      "type": "comparator",
+      "label": "Left Step",
+      "parent": "n61",
+      "x": 96,
+      "y": 1632,
+      "params": {
+        "dead band": 0.001,
+        "volts": 2
+      }
+    },
+    {
+      "id": "n49",
+      "type": "comparator",
+      "label": "Right Step",
+      "parent": "n61",
+      "x": 96,
+      "y": 1490,
+      "params": {
+        "dead band": 0.001,
+        "volts": 2
+      }
+    },
+    {
+      "id": "n50",
+      "type": "xyscope",
+      "label": "Three Scrolls",
+      "x": -42,
+      "y": 1781,
+      "params": {
+        "glow": 1
+      }
+    },
+    {
+      "id": "n52",
+      "type": "junction",
+      "parent": "n60",
+      "x": -200.5,
+      "y": 1255,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n53",
+      "type": "junction",
+      "parent": "n60",
+      "x": 323.5,
+      "y": 1273,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n54",
+      "type": "junction",
+      "parent": "n60",
+      "x": 571.5,
+      "y": 1503,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n55",
+      "type": "junction",
+      "parent": "n60",
+      "x": -200.5,
+      "y": 1817.5,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n56",
+      "type": "junction",
+      "parent": "n60",
+      "x": 59.5,
+      "y": 1870,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n57",
+      "type": "junction",
+      "parent": "n60",
+      "x": 871.5,
+      "y": 919.5,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n58",
+      "type": "junction",
+      "parent": "n60",
+      "x": 1093.5,
+      "y": 993,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n59",
+      "type": "junction",
+      "parent": "n60",
+      "x": 559.5,
+      "y": 1793.5,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n60",
+      "type": "cluster",
+      "label": "Three Integrators",
+      "note": "An integrator adds up what comes in, as a bathtub collects water. Added-up acceleration is velocity, and added-up velocity is position. Each one here also turns the sign round, so a fourth op-amp turns −Y back into Y.\n\nPosition, velocity and acceleration all act back on the acceleration, each through 150 kΩ. \"The knob\" is the one for the acceleration itself: a smaller resistor brakes more.",
+      "x": -390,
+      "y": 1757
+    },
+    {
+      "id": "n61",
+      "type": "cluster",
+      "label": "Two Thresholds",
+      "note": "Each comparator gives 2 V while X is below its threshold, otherwise 0 V. Together with the −2 V of \"Offset\" that makes three levels:\n\nX below −1 V: +2 V\nX in between: 0 V\nX above +1 V: −2 V\n\nEach level gives the point another centre to circle: −2 V, 0 V or +2 V.",
+      "x": -738,
+      "y": 1757
+    }
+  ],
+  "wires": [
+    {
+      "from": "n52",
+      "out": "b",
+      "to": "n27",
+      "in": "0V"
+    },
+    {
+      "from": "n52",
+      "out": "b",
+      "to": "n28",
+      "in": "+"
+    },
+    {
+      "from": "n52",
+      "out": "b",
+      "to": "n29",
+      "in": "+"
+    },
+    {
+      "from": "n52",
+      "out": "b",
+      "to": "n30",
+      "in": "+"
+    },
+    {
+      "from": "n52",
+      "out": "b",
+      "to": "n31",
+      "in": "+"
+    },
+    {
+      "from": "n53",
+      "out": "b",
+      "to": "n28",
+      "in": "-"
+    },
+    {
+      "from": "n53",
+      "out": "b",
+      "to": "n32",
+      "in": "a"
+    },
+    {
+      "from": "n28",
+      "out": "out",
+      "to": "n54",
+      "in": "a"
+    },
+    {
+      "from": "n32",
+      "out": "b",
+      "to": "n54",
+      "in": "a"
+    },
+    {
+      "from": "n55",
+      "out": "b",
+      "to": "n29",
+      "in": "-"
+    },
+    {
+      "from": "n55",
+      "out": "b",
+      "to": "n33",
+      "in": "a"
+    },
+    {
+      "from": "n29",
+      "out": "out",
+      "to": "n56",
+      "in": "a"
+    },
+    {
+      "from": "n33",
+      "out": "b",
+      "to": "n56",
+      "in": "a"
+    },
+    {
+      "from": "n57",
+      "out": "b",
+      "to": "n30",
+      "in": "-"
+    },
+    {
+      "from": "n57",
+      "out": "b",
+      "to": "n34",
+      "in": "a"
+    },
+    {
+      "from": "n30",
+      "out": "out",
+      "to": "n58",
+      "in": "a"
+    },
+    {
+      "from": "n34",
+      "out": "b",
+      "to": "n58",
+      "in": "a"
+    },
+    {
+      "from": "n29",
+      "out": "out",
+      "to": "n35",
+      "in": "a"
+    },
+    {
+      "from": "n35",
+      "out": "b",
+      "to": "n28",
+      "in": "-"
+    },
+    {
+      "from": "n30",
+      "out": "out",
+      "to": "n36",
+      "in": "a"
+    },
+    {
+      "from": "n36",
+      "out": "b",
+      "to": "n29",
+      "in": "-"
+    },
+    {
+      "from": "n29",
+      "out": "out",
+      "to": "n37",
+      "in": "a"
+    },
+    {
+      "from": "n37",
+      "out": "b",
+      "to": "n31",
+      "in": "-"
+    },
+    {
+      "from": "n37",
+      "out": "b",
+      "to": "n38",
+      "in": "a"
+    },
+    {
+      "from": "n38",
+      "out": "b",
+      "to": "n59",
+      "in": "a"
+    },
+    {
+      "from": "n31",
+      "out": "out",
+      "to": "n59",
+      "in": "a"
+    },
+    {
+      "from": "n28",
+      "out": "out",
+      "to": "n39",
+      "in": "a"
+    },
+    {
+      "from": "n31",
+      "out": "out",
+      "to": "n40",
+      "in": "a"
+    },
+    {
+      "from": "n30",
+      "out": "out",
+      "to": "n41",
+      "in": "a"
+    },
+    {
+      "from": "n48",
+      "out": "out",
+      "to": "n42",
+      "in": "a"
+    },
+    {
+      "from": "n49",
+      "out": "out",
+      "to": "n43",
+      "in": "a"
+    },
+    {
+      "from": "n47",
+      "out": "+",
+      "to": "n44",
+      "in": "a"
+    },
+    {
+      "from": "n39",
+      "out": "b",
+      "to": "n30",
+      "in": "-"
+    },
+    {
+      "from": "n40",
+      "out": "b",
+      "to": "n30",
+      "in": "-"
+    },
+    {
+      "from": "n41",
+      "out": "b",
+      "to": "n30",
+      "in": "-"
+    },
+    {
+      "from": "n42",
+      "out": "b",
+      "to": "n30",
+      "in": "-"
+    },
+    {
+      "from": "n43",
+      "out": "b",
+      "to": "n30",
+      "in": "-"
+    },
+    {
+      "from": "n44",
+      "out": "b",
+      "to": "n30",
+      "in": "-"
+    },
+    {
+      "from": "n45",
+      "out": "+",
+      "to": "n48",
+      "in": "+"
+    },
+    {
+      "from": "n46",
+      "out": "+",
+      "to": "n49",
+      "in": "+"
+    },
+    {
+      "from": "n28",
+      "out": "out",
+      "to": "n48",
+      "in": "-"
+    },
+    {
+      "from": "n28",
+      "out": "out",
+      "to": "n49",
+      "in": "-"
+    },
+    {
+      "from": "n28",
+      "out": "out",
+      "to": "n50",
+      "in": "X"
+    },
+    {
+      "from": "n31",
+      "out": "out",
+      "to": "n50",
+      "in": "Y"
+    }
+  ]
+}

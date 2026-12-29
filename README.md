@@ -9,7 +9,7 @@ An electronics studio in your browser. Build a circuit, watch the volts and the 
 - **You can measure.** Voltmeter, ammeter, oscilloscope, X-Y scope. Slow time down until you see single gates switch.
 - **It explains.** Every part, pin and value has a text: point at it. An optional AI tutor explains, measures, finds faults and builds with you.
 
-**[The guide](docs/guide.md)** shows all of it, with many pictures: your first circuit, measuring, looking inside, a tour of the 28 circuits, the tutor, and every shortcut. **[How it simulates](docs/simulation.md)** is for those who want to know the physics and the maths behind it, and how exact it is.
+**[The guide](docs/guide.md)** shows all of it, with many pictures: your first circuit, measuring, looking inside, a tour of the 29 circuits, the tutor, and every shortcut. **[How it simulates](docs/simulation.md)** is for those who want to know the physics and the maths behind it, and how exact it is.
 
 > **⚠ For learning only. Not for planning or building anything dangerous.** Deeptronics simulates harmless, low-power electronics. Its results, and the tutor's answers, can be wrong and never show that a real circuit is safe. Do not use it for anything that involves mains voltage, high currents or energies, large batteries, or safety-related equipment. No warranty, no liability: read the **[disclaimer](DISCLAIMER.md)**.
 
@@ -35,7 +35,7 @@ They are in the menu at the top left. Each has a note that explains it. Go throu
 |---|---|
 | **a** | Analog: LED, capacitor, amplifier, blinker, quartz crystal, radio |
 | **b** | Gates from transistors, a memory of one bit, a dice |
-| **c** | Chaos on the oscilloscope |
+| **c** | Chaos on the oscilloscope, round two centres and round three |
 | **d** | A counter, and how a quartz watch works |
 | **e** | Computers: an adder, an ALU, a small processor, two 6502 computers, a home computer of 1977 with BASIC, and the chips that made its picture |
 | **f** | An analog computer: a spring, the Lorenz butterfly, the hourglass attractor, and the Mandelbrot set calculated with voltages |
