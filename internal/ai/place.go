@@ -49,7 +49,9 @@ type snapshot struct {
 func (c *Copilot) remember() {
 	s := &snapshot{c.rt.Doc(), c.circuitName()}
 	c.mu.Lock()
-	c.last = s
+	if !c.dropped {
+		c.last = s
+	}
 	c.mu.Unlock()
 }
 

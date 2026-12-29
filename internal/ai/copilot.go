@@ -33,6 +33,7 @@ type Copilot struct {
 	history []Message
 	log     []map[string]any // what browsers have been shown, replayed to new ones
 	busy    bool
+	dropped bool      // New chat was pressed while it worked: the rest is not wanted
 	warned  bool      // that the conversation is long
 	since   time.Time // when the running request was asked
 	cancel  context.CancelFunc
@@ -146,6 +147,10 @@ func (c *Copilot) Models(ctx context.Context, providerID string) ([]string, erro
 func (c *Copilot) show(msg map[string]any) {
 	msg["type"] = "ai"
 	c.mu.Lock()
+	if c.dropped {
+		c.mu.Unlock()
+		return
+	}
 	c.log = append(c.log, msg)
 	if len(c.log) > 500 {
 		c.log = c.log[len(c.log)-500:]
@@ -171,7 +176,7 @@ func (c *Copilot) Ask(providerID, model, text string, at Place) error {
 		return errors.New("still working on the last request (press Stop to cancel it)")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	c.busy, c.cancel, c.since = true, cancel, time.Now()
+	c.busy, c.cancel, c.since, c.dropped = true, cancel, time.Now(), false
 	c.mu.Unlock()
 
 	c.mu.Lock()
@@ -186,9 +191,6 @@ func (c *Copilot) Ask(providerID, model, text string, at Place) error {
 		defer cancel()
 		used, steps, err := c.run(ctx, p, model, text)
 		c.remember()
-		c.mu.Lock()
-		c.busy, c.cancel = false, nil
-		c.mu.Unlock()
 		if err != nil {
 			msg := err.Error()
 			if errors.Is(err, context.Canceled) {
@@ -197,6 +199,9 @@ func (c *Copilot) Ask(providerID, model, text string, at Place) error {
 			c.show(map[string]any{"kind": "error", "text": msg})
 		}
 		c.showUsage(used, steps)
+		c.mu.Lock()
+		c.busy, c.cancel = false, nil
+		c.mu.Unlock()
 		c.emit(map[string]any{"type": "ai", "kind": "busy", "busy": false})
 	}()
 	return nil
@@ -211,11 +216,12 @@ func (c *Copilot) Stop() {
 	}
 }
 
-// Reset forgets the conversation.
+// Reset forgets the conversation, also what a running request would add.
 func (c *Copilot) Reset() {
 	c.Stop()
 	c.mu.Lock()
 	c.history, c.log, c.last, c.warned = nil, nil, nil, false
+	c.dropped = c.busy
 	c.mu.Unlock()
 	c.emit(map[string]any{"type": "ai", "kind": "reset"})
 }
@@ -229,7 +235,9 @@ func (c *Copilot) run(ctx context.Context, p Provider, model, text string) (used
 	// every tool call must have its result.
 	defer func() {
 		c.mu.Lock()
-		c.history = hist
+		if !c.dropped {
+			c.history = hist
+		}
 		c.mu.Unlock()
 	}()
 
@@ -295,7 +303,7 @@ func (c *Copilot) showUsage(u Usage, steps int) {
 	c.mu.Lock()
 	long := u.Size >= longTalk
 	warn := long && !c.warned
-	c.warned = long
+	c.warned = long && !c.dropped
 	c.mu.Unlock()
 	c.show(map[string]any{"kind": "usage", "steps": steps, "in": u.In, "cached": u.Cached, "out": u.Out, "size": u.Size, "long": warn})
 }
