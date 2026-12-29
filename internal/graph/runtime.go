@@ -180,7 +180,15 @@ func (r *Runtime) newInstance(nd *NodeDoc) (*instance, error) {
 	for k, v := range nd.Params {
 		params.Get(k, v).Store(v)
 	}
-	ctx := &Ctx{Params: params, Browse: r.browse, PortsChanged: func() { go r.portsChanged() }}
+	// (While it is being made nobody has asked for its ports yet: a rebuild
+	// then would only fall into the circuit's start, at a random moment.)
+	var made atomic.Bool
+	defer made.Store(true)
+	ctx := &Ctx{Params: params, Browse: r.browse, PortsChanged: func() {
+		if made.Load() {
+			go r.portsChanged()
+		}
+	}}
 	node, err := info.New(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("create %s: %w", nd.Type, err)

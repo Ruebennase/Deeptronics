@@ -136,6 +136,8 @@ func (s *Server) Run(ctx context.Context) {
 	save := time.NewTicker(time.Second)
 	defer view.Stop()
 	defer save.Stop()
+	files := func() string { return strings.Join(s.patches(), "/") + "//" + strings.Join(s.clusters(), "/") }
+	was := files()
 	for {
 		select {
 		case <-ctx.Done():
@@ -145,6 +147,11 @@ func (s *Server) Run(ctx context.Context) {
 			s.sendViews()
 		case <-save.C:
 			s.Autosave()
+			// Files put into the folders, renamed or deleted there show at once.
+			if now := files(); now != was {
+				was = now
+				s.FilesChanged()
+			}
 		}
 	}
 }
@@ -563,8 +570,10 @@ func (s *Server) applyAI(ctx context.Context, c command) (map[string]any, error)
 }
 
 var (
-	validPatch   = regexp.MustCompile(`^[A-Za-z0-9_\-]+$`)
-	validCluster = regexp.MustCompile(`^[A-Za-z0-9_\- ]{1,60}$`)
+	// A name is the file's name, whatever the language: only what a file
+	// system can't take is refused (and a dot in front, which hides it).
+	validPatch   = regexp.MustCompile(`^[^./\\:*?"<>|\x00-\x1f][^/\\:*?"<>|\x00-\x1f]{0,99}$`)
+	validCluster = validPatch
 )
 
 func (s *Server) apply(c command) (map[string]any, error) {
@@ -702,8 +711,9 @@ func (s *Server) apply(c command) (map[string]any, error) {
 	case "cardsize": // {op, node, w, h}: a folded cluster's card, sized by hand
 		return nil, s.rt.SetCardSize(c.Node, c.W, c.H)
 	case "save":
-		if !validPatch.MatchString(c.Name) {
-			return nil, errors.New("patch names may use letters, digits, - and _")
+		c.Name = strings.TrimSpace(c.Name)
+		if !validPatch.MatchString(c.Name) || c.Name == AutosaveName {
+			return nil, fmt.Errorf("not saved: a file can't be called %q", c.Name)
 		}
 		d := s.rt.Doc()
 		d.Name = c.Name
@@ -712,7 +722,11 @@ func (s *Server) apply(c command) (map[string]any, error) {
 		}
 		s.setCurrent(c.Name)
 		s.FilesChanged()
-		return map[string]any{"type": "saved", "name": c.Name}, nil
+		path := s.patchPath(c.Name)
+		if abs, err := filepath.Abs(path); err == nil {
+			path = abs
+		}
+		return map[string]any{"type": "saved", "name": c.Name, "path": path}, nil
 	case "load":
 		if !validPatch.MatchString(c.Name) {
 			return nil, errors.New("invalid patch name")
@@ -790,7 +804,7 @@ func (s *Server) patches() []string {
 func (s *Server) SaveCluster(node, name string) (string, error) {
 	name = strings.TrimSpace(name)
 	if !validCluster.MatchString(name) || s.clusterDir == "" {
-		return "", errors.New("cluster names may use letters, digits, spaces, - and _")
+		return "", errors.New("a file can't have this name")
 	}
 	if _, err := s.rt.DeclarePorts(node); err != nil {
 		return "", err

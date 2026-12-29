@@ -34,7 +34,7 @@ They are in the menu at the top left. Each has a note that explains it. Go throu
 | **c** | Chaos on the oscilloscope |
 | **d** | A counter, and how a quartz watch works |
 | **e** | Computers: an adder, an ALU, a small processor, two 6502 computers, a home computer of 1977 with BASIC, and the chips that made its picture |
-| **f** | An analog computer: a spring, the Lorenz butterfly, the hourglass attractor |
+| **f** | An analog computer: a spring, the Lorenz butterfly, the hourglass attractor, and the Mandelbrot set calculated with voltages |
 | **g** | Music: a synthesizer that plays by itself or from your keyboard, from the melody in its memory down to the transistors |
 
 ![The home computer of 1977 after a BASIC program has drawn coloured lines](docs/home-computer.png)

@@ -196,7 +196,7 @@ function handle(m) {
     case 'added': select({ kind: 'node', id: m.node }); break;
     case 'opened': select({ kind: 'node', id: m.node }); goInto(m.node); break; // ("Look inside")
     case 'duplicated': if (m.nodes?.length) select(m.nodes.length === 1 ? { kind: 'node', id: m.nodes[0] } : { kind: 'nodes', ids: m.nodes }); break;
-    case 'saved': patchName = m.name; renderPatchControls(); break;
+    case 'saved': patchName = m.name; renderPatchControls(); toast(`Saved: ${m.path}`); break;
     case 'loaded':
       patchName = m.name; renderPatchControls();
       // A patch you load is laid out at once: the engine sent its state
@@ -4358,10 +4358,17 @@ finderInput.addEventListener('blur', () => setTimeout(() => { if (document.activ
 
 // ------------------------------------------------------ patch controls
 
+let listShown = null; // the circuit the list was last drawn for
 function renderPatchControls() {
+  // The names are the files' names, letter by letter. What you picked but
+  // haven't loaded yet stays picked when the list changes.
   const sel = $('#patchList'), shown = BROWSE || patchName;
-  sel.replaceChildren(...patches.map(p => h('option', { value: p, selected: p === shown ? '' : null }, p.replaceAll('_', ' '))));
-  $('#patchName').textContent = BROWSE ? `Browsing: ${BROWSE} (read-only)` : patchName ? '' : 'not saved yet';
+  const pick = shown === listShown && patches.includes(sel.value) ? sel.value : shown;
+  listShown = shown;
+  sel.replaceChildren(...(patches.includes(shown) ? [] : [h('option', { value: '' }, 'not saved yet')]), ...patches.map(p => h('option', { value: p }, p)));
+  sel.value = patches.includes(pick) ? pick : '';
+  sel.title = sel.value;
+  $('#patchName').textContent = BROWSE ? `Browsing: ${BROWSE} (read-only)` : '';
 }
 // Browse: this window shows the chosen patch read-only (the live one
 // plays on); Back to live: this window shows the live patch again.
@@ -4384,8 +4391,17 @@ $('#loadBtn').onclick = () => {
   }
 };
 $('#saveBtn').onclick = () => {
-  const name = prompt('Save patch as (letters, digits, - and _):', patchName || 'my-patch');
-  if (name) send({ op: 'save', name: name.trim() });
+  // Asks again, with what you typed, until it can be saved or you cancel.
+  for (let name = patchName || 'my circuit', why = ''; ;) {
+    name = prompt(why + 'Save the circuit under this name:', name)?.trim();
+    if (!name) return;
+    if (/^[.]|[/\\:*?"<>|]/.test(name) || name.length > 100 || name === '_autosave') { why = 'Not saved yet: a file name can\'t start with a dot, contain / \\ : * ? " < > | or be longer than 100 letters.\n\n'; continue; }
+    if (ws?.readyState !== WebSocket.OPEN) { alert('Not saved: there is no connection to Deeptronics. Is it still running?'); return; }
+    const there = patches.find(p => p.normalize().toLowerCase() === name.normalize().toLowerCase()); // (a Mac's files don't tell A from a)
+    if (there && there !== patchName && !confirm(`There is already a circuit "${there}". Replace it?`)) { why = ''; continue; }
+    send({ op: 'save', name });
+    return;
+  }
 };
 $('#clearBtn').onclick = () => {
   if (confirm('Start an empty patch? The current one is replaced; save it first to keep it.')) send({ op: 'clear' });
@@ -4616,8 +4632,8 @@ function aiMessage(m, old) { // (old: from the log, shown again after a reload)
       return;
     case 'offer':
       add(h('button', { class: 'aioffer', 'data-help': 'ui:offer', onclick: () => {
-        if (confirm(`Open "${m.name.replaceAll('_', ' ')}"? It takes the place of the circuit on the canvas; save that first to keep it.`)) send({ op: 'load', name: m.name });
-      } }, '▸ Open ' + m.name.replaceAll('_', ' ')));
+        if (confirm(`Open "${m.name}"? It takes the place of the circuit on the canvas; save that first to keep it.`)) send({ op: 'load', name: m.name });
+      } }, '▸ Open ' + m.name));
       return;
     case 'tool':
       if (m.name === 'point_at' && !m.error || m.name === 'offer_circuit' && !m.error) return; // (its button says it)

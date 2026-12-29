@@ -1,6 +1,9 @@
 package circuit
 
-import "math/bits"
+import (
+	"hash/fnv"
+	"math/bits"
+)
 
 // chip is the common shape of digital parts: pins, a delay from input to
 // output, and the clock level seen last.
@@ -12,12 +15,15 @@ type chip struct {
 }
 
 // Two parts are never quite equally fast; that is what decides which way
-// a latch made of two gates falls when it is switched on.
-var chipCount uint32
+// a latch made of two gates falls when it is switched on. The difference
+// comes from the part's name in the circuit, so that the same circuit
+// starts the same way every time.
+func newChip(pins ...Pin) chip { return chip{pins: pins, slop: 1} }
 
-func newChip(pins ...Pin) chip {
-	chipCount++
-	return chip{pins: pins, slop: 0.97 + 0.06*float64(chipCount*2654435761%1000)/1000}
+func (c *chip) named(id string) {
+	h := fnv.New32a()
+	h.Write([]byte(id))
+	c.slop = 0.97 + 0.06*float64(h.Sum32()*2654435761>>8%1000)/1000
 }
 func (c *chip) Pins() []Pin { return c.pins }
 func (c *chip) Set(v []float64) {

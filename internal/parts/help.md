@@ -1211,7 +1211,8 @@ the copies yourself). The copies are selected afterwards.
 Remove the card and its wires (Delete or Backspace with it selected).
 
 ### ui patches
-Your saved patches (in the circuits folder). Pick one and click Load.
+The files in the circuits folder, under their file names: the examples and
+your own. A file you put there shows up by itself. Pick one and click Load.
 
 ### ui load
 Load the patch chosen in the list. The current patch is replaced, but
@@ -1232,9 +1233,10 @@ a reload stays there.
 Leave the read-only view: this window shows the live patch again, which you can edit.
 
 ### ui save
-Save the current patch under a name (in the circuits folder).
+Save the current patch under a name (in the circuits folder). Blanks and
+umlauts are fine; the file gets exactly this name.
 
-Saving under an existing name overwrites it. Patches are plain JSON
+It asks before it replaces another circuit. Patches are plain JSON
 files: you can copy them, share them, or keep them in git.
 
 ### ui new

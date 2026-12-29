@@ -1,0 +1,3232 @@
+{
+  "sim": {
+    "speed": 1,
+    "vdd": 5
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "ground",
+      "parent": "n171",
+      "x": -504,
+      "y": -7674
+    },
+    {
+      "id": "n2",
+      "type": "supply",
+      "label": "−2.5 V",
+      "parent": "n104",
+      "x": 380,
+      "y": 3258,
+      "params": {
+        "volts": -2.5
+      }
+    },
+    {
+      "id": "n3",
+      "type": "supply",
+      "label": "+2.5 V",
+      "parent": "n104",
+      "x": 910,
+      "y": 2340,
+      "params": {
+        "volts": 2.5
+      }
+    },
+    {
+      "id": "n4",
+      "type": "pot",
+      "label": "Center real",
+      "note": "Selects a, the horizontal coordinate: position 0 is −2.5, 0.5 is zero, and 1 is +2.5. Reset after changing it.",
+      "parent": "n104",
+      "oncard": true,
+      "x": 620,
+      "y": 3246,
+      "params": {
+        "position": 0.4
+      }
+    },
+    {
+      "id": "n5",
+      "type": "pot",
+      "label": "Center imaginary",
+      "note": "Selects b, the vertical coordinate: position 0 is −2.5, 0.5 is zero, and 1 is +2.5. Reset after changing it.",
+      "parent": "n104",
+      "oncard": true,
+      "x": 620,
+      "y": 3737,
+      "params": {
+        "position": 0.5
+      }
+    },
+    {
+      "id": "n6",
+      "type": "opamp",
+      "label": "Real buffer",
+      "parent": "n104",
+      "x": 890,
+      "y": 3161
+    },
+    {
+      "id": "n7",
+      "type": "opamp",
+      "label": "Imaginary buffer",
+      "parent": "n104",
+      "x": 890,
+      "y": 3558
+    },
+    {
+      "id": "n8",
+      "type": "multiplier",
+      "label": "x squared",
+      "parent": "n101",
+      "x": 1183,
+      "y": 387,
+      "params": {
+        "unit": 1
+      }
+    },
+    {
+      "id": "n10",
+      "type": "multiplier",
+      "label": "x times y",
+      "parent": "n101",
+      "x": 1180,
+      "y": 940,
+      "params": {
+        "unit": 1
+      }
+    },
+    {
+      "id": "n12",
+      "type": "resistor",
+      "parent": "n101",
+      "x": 1450,
+      "y": 387,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n13",
+      "type": "resistor",
+      "parent": "n101",
+      "x": 1450,
+      "y": 547,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n14",
+      "type": "resistor",
+      "parent": "n101",
+      "x": 1450,
+      "y": 707,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n15",
+      "type": "opamp",
+      "label": "Next x",
+      "note": "Adds x² and the real coordinate, then subtracts y². All three terms have unit gain.",
+      "parent": "n101",
+      "x": 1690,
+      "y": 526
+    },
+    {
+      "id": "n16",
+      "type": "resistor",
+      "parent": "n101",
+      "x": 1450,
+      "y": 1036,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n18",
+      "type": "resistor",
+      "parent": "n101",
+      "x": 1195,
+      "y": 1209,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n19",
+      "type": "resistor",
+      "parent": "n101",
+      "x": 1950,
+      "y": 1102,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n20",
+      "type": "opamp",
+      "label": "Next y",
+      "note": "This stage needs exactly twice xy plus b. The two 20 kΩ arms are each made from two 10 kΩ resistors in series.",
+      "parent": "n101",
+      "x": 1690,
+      "y": 1039
+    },
+    {
+      "id": "n21",
+      "type": "resistor",
+      "parent": "n101",
+      "x": 1450,
+      "y": 876,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n22",
+      "type": "resistor",
+      "parent": "n101",
+      "x": 2190,
+      "y": 1102,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n23",
+      "type": "analogswitch",
+      "label": "Feed next x",
+      "parent": "n103",
+      "x": -350,
+      "y": -1039,
+      "params": {
+        "closed": 1,
+        "ohms": 50
+      }
+    },
+    {
+      "id": "n24",
+      "type": "analogswitch",
+      "label": "Feed next y",
+      "parent": "n103",
+      "x": -350,
+      "y": -577,
+      "params": {
+        "closed": 1,
+        "ohms": 50
+      }
+    },
+    {
+      "id": "n25",
+      "type": "analogswitch",
+      "label": "Zero x",
+      "parent": "n103",
+      "x": -350,
+      "y": -884,
+      "params": {
+        "ohms": 50
+      }
+    },
+    {
+      "id": "n26",
+      "type": "analogswitch",
+      "label": "Zero y",
+      "parent": "n103",
+      "x": -350,
+      "y": -729,
+      "params": {
+        "ohms": 50
+      }
+    },
+    {
+      "id": "n28",
+      "type": "clock",
+      "label": "Iteration clock",
+      "parent": "n171",
+      "x": -1150,
+      "y": -7344,
+      "params": {
+        "hertz": 10000
+      }
+    },
+    {
+      "id": "n29",
+      "type": "and",
+      "label": "Step until escape",
+      "parent": "n102",
+      "x": 800,
+      "y": 715,
+      "settings": {
+        "bits": "1",
+        "inputs": "2"
+      }
+    },
+    {
+      "id": "n30",
+      "type": "not",
+      "label": "Check after settling",
+      "parent": "n102",
+      "x": 318,
+      "y": 490,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n31",
+      "type": "resistor",
+      "parent": "n102",
+      "x": 313,
+      "y": 58,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n32",
+      "type": "resistor",
+      "parent": "n102",
+      "x": 313,
+      "y": -102,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n33",
+      "type": "supply",
+      "label": "Escape reference",
+      "parent": "n102",
+      "x": 313,
+      "y": 218,
+      "params": {
+        "volts": 2.001
+      }
+    },
+    {
+      "id": "n34",
+      "type": "comparator",
+      "label": "Escape test",
+      "note": "The two equal resistors average x² and y². Comparing that average with just over 2 V tests whether x²+y² has passed 4, with a small circuit tolerance.",
+      "parent": "n102",
+      "x": 561,
+      "y": 61,
+      "params": {
+        "dead band": 0.0001
+      }
+    },
+    {
+      "id": "n35",
+      "type": "or",
+      "label": "Keep escape result",
+      "parent": "n102",
+      "x": 793,
+      "y": 336,
+      "settings": {
+        "bits": "1",
+        "inputs": "2"
+      }
+    },
+    {
+      "id": "n36",
+      "type": "dff",
+      "label": "Escape memory",
+      "note": "Read the comparator halfway through the cycle, after the voltages settle. A detected escape stays recorded until Reset and stops the iteration clock to the two memories.",
+      "parent": "n102",
+      "x": 553,
+      "y": 462
+    },
+    {
+      "id": "n37",
+      "type": "pulldown",
+      "parent": "n102",
+      "x": 313,
+      "y": 359,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n38",
+      "type": "resistor",
+      "parent": "n102",
+      "x": 793,
+      "y": 498,
+      "params": {
+        "ohms": 1000
+      }
+    },
+    {
+      "id": "n39",
+      "type": "led",
+      "label": "Escaped",
+      "parent": "n104",
+      "x": 325,
+      "y": 4177
+    },
+    {
+      "id": "n40",
+      "type": "voltmeter",
+      "label": "Selected real",
+      "parent": "n104",
+      "x": 890,
+      "y": 3028
+    },
+    {
+      "id": "n41",
+      "type": "voltmeter",
+      "label": "Selected imaginary",
+      "parent": "n104",
+      "x": 890,
+      "y": 3725
+    },
+    {
+      "id": "n42",
+      "type": "voltmeter",
+      "label": "Current x",
+      "parent": "n171",
+      "x": 226,
+      "y": -7686
+    },
+    {
+      "id": "n43",
+      "type": "voltmeter",
+      "label": "Current y",
+      "parent": "n171",
+      "x": 226,
+      "y": -7541
+    },
+    {
+      "id": "n44",
+      "type": "junction",
+      "x": -2187,
+      "y": -7578,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n45",
+      "type": "junction",
+      "x": -2319,
+      "y": -7967,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n46",
+      "type": "junction",
+      "x": -2319,
+      "y": -7909,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n47",
+      "type": "cluster",
+      "label": "Remember x",
+      "note": "Remembers a voltage: each time the clock rises, out takes the value in has at that moment, and keeps it until the clock rises again.\n\nTwo memories in a row, like a lock on a canal: one gate is always shut, so nothing runs straight through.",
+      "parent": "n103",
+      "x": -120,
+      "y": -942
+    },
+    {
+      "id": "n48",
+      "type": "cluster",
+      "label": "first: follows while the clock is 0",
+      "note": "One memory (the chip LF398 with its capacitor): while \"follow\" is 1 the capacitor is charged to the input, then the switch opens and the charge stays. The op-amps see to it that nobody drains it.",
+      "parent": "n47",
+      "x": 0,
+      "y": 914
+    },
+    {
+      "id": "n49",
+      "type": "opamp",
+      "parent": "n48",
+      "x": -780,
+      "y": 729,
+      "params": {
+        "supply +": 12,
+        "supply -": -12
+      }
+    },
+    {
+      "id": "n50",
+      "type": "opamp",
+      "parent": "n48",
+      "x": -270,
+      "y": 967,
+      "params": {
+        "supply +": 12,
+        "supply -": -12
+      }
+    },
+    {
+      "id": "n51",
+      "type": "analogswitch",
+      "parent": "n48",
+      "x": -510,
+      "y": 810,
+      "params": {
+        "ohms": 200
+      }
+    },
+    {
+      "id": "n52",
+      "type": "capacitor",
+      "parent": "n48",
+      "x": -265,
+      "y": 807,
+      "params": {
+        "farads": 4.7e-09
+      }
+    },
+    {
+      "id": "n53",
+      "type": "cin",
+      "label": "in",
+      "parent": "n48",
+      "x": 0,
+      "y": 600,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n54",
+      "type": "cin",
+      "label": "follow",
+      "parent": "n48",
+      "x": 0,
+      "y": 720,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n55",
+      "type": "ground",
+      "parent": "n48",
+      "x": 0,
+      "y": 840
+    },
+    {
+      "id": "n56",
+      "type": "cout",
+      "label": "out",
+      "parent": "n48",
+      "x": 0,
+      "y": 960,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n57",
+      "type": "cluster",
+      "label": "second: follows while it is 1",
+      "note": "One memory (the chip LF398 with its capacitor): while \"follow\" is 1 the capacitor is charged to the input, then the switch opens and the charge stays. The op-amps see to it that nobody drains it.",
+      "parent": "n47",
+      "x": 421,
+      "y": 968
+    },
+    {
+      "id": "n58",
+      "type": "opamp",
+      "parent": "n57",
+      "x": -780,
+      "y": 729,
+      "params": {
+        "supply +": 12,
+        "supply -": -12
+      }
+    },
+    {
+      "id": "n59",
+      "type": "opamp",
+      "parent": "n57",
+      "x": -270,
+      "y": 967,
+      "params": {
+        "supply +": 12,
+        "supply -": -12
+      }
+    },
+    {
+      "id": "n60",
+      "type": "analogswitch",
+      "parent": "n57",
+      "x": -510,
+      "y": 810,
+      "params": {
+        "ohms": 200
+      }
+    },
+    {
+      "id": "n61",
+      "type": "capacitor",
+      "parent": "n57",
+      "x": -265,
+      "y": 807,
+      "params": {
+        "farads": 4.7e-09
+      }
+    },
+    {
+      "id": "n62",
+      "type": "cin",
+      "label": "in",
+      "parent": "n57",
+      "x": 0,
+      "y": 600,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n63",
+      "type": "cin",
+      "label": "follow",
+      "parent": "n57",
+      "x": 0,
+      "y": 720,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n64",
+      "type": "ground",
+      "parent": "n57",
+      "x": 0,
+      "y": 840
+    },
+    {
+      "id": "n65",
+      "type": "cout",
+      "label": "out",
+      "parent": "n57",
+      "x": 0,
+      "y": 960,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n66",
+      "type": "not",
+      "parent": "n47",
+      "x": -200,
+      "y": 1061,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n67",
+      "type": "not",
+      "parent": "n47",
+      "x": 131,
+      "y": 1219,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n68",
+      "type": "resistor",
+      "parent": "n47",
+      "x": -240,
+      "y": 807,
+      "params": {
+        "ohms": 100000
+      }
+    },
+    {
+      "id": "n69",
+      "type": "cin",
+      "label": "in",
+      "parent": "n47",
+      "x": 0,
+      "y": 720,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n70",
+      "type": "ground",
+      "parent": "n47",
+      "x": 0,
+      "y": 840
+    },
+    {
+      "id": "n71",
+      "type": "cin",
+      "label": "clock",
+      "parent": "n47",
+      "x": 0,
+      "y": 960,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n72",
+      "type": "cout",
+      "label": "out",
+      "parent": "n47",
+      "x": 0,
+      "y": 1080,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n73",
+      "type": "cluster",
+      "label": "Remember y",
+      "note": "Remembers a voltage: each time the clock rises, out takes the value in has at that moment, and keeps it until the clock rises again.\n\nTwo memories in a row, like a lock on a canal: one gate is always shut, so nothing runs straight through.",
+      "parent": "n103",
+      "x": -120,
+      "y": -609
+    },
+    {
+      "id": "n74",
+      "type": "cluster",
+      "label": "first: follows while the clock is 0",
+      "note": "One memory (the chip LF398 with its capacitor): while \"follow\" is 1 the capacitor is charged to the input, then the switch opens and the charge stays. The op-amps see to it that nobody drains it.",
+      "parent": "n73",
+      "x": 0,
+      "y": 914
+    },
+    {
+      "id": "n75",
+      "type": "opamp",
+      "parent": "n74",
+      "x": -780,
+      "y": 729,
+      "params": {
+        "supply +": 12,
+        "supply -": -12
+      }
+    },
+    {
+      "id": "n76",
+      "type": "opamp",
+      "parent": "n74",
+      "x": -270,
+      "y": 967,
+      "params": {
+        "supply +": 12,
+        "supply -": -12
+      }
+    },
+    {
+      "id": "n77",
+      "type": "analogswitch",
+      "parent": "n74",
+      "x": -510,
+      "y": 810,
+      "params": {
+        "ohms": 200
+      }
+    },
+    {
+      "id": "n78",
+      "type": "capacitor",
+      "parent": "n74",
+      "x": -265,
+      "y": 807,
+      "params": {
+        "farads": 4.7e-09
+      }
+    },
+    {
+      "id": "n79",
+      "type": "cin",
+      "label": "in",
+      "parent": "n74",
+      "x": 0,
+      "y": 600,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n80",
+      "type": "cin",
+      "label": "follow",
+      "parent": "n74",
+      "x": 0,
+      "y": 720,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n81",
+      "type": "ground",
+      "parent": "n74",
+      "x": 0,
+      "y": 840
+    },
+    {
+      "id": "n82",
+      "type": "cout",
+      "label": "out",
+      "parent": "n74",
+      "x": 0,
+      "y": 960,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n83",
+      "type": "cluster",
+      "label": "second: follows while it is 1",
+      "note": "One memory (the chip LF398 with its capacitor): while \"follow\" is 1 the capacitor is charged to the input, then the switch opens and the charge stays. The op-amps see to it that nobody drains it.",
+      "parent": "n73",
+      "x": 421,
+      "y": 968
+    },
+    {
+      "id": "n84",
+      "type": "opamp",
+      "parent": "n83",
+      "x": -780,
+      "y": 729,
+      "params": {
+        "supply +": 12,
+        "supply -": -12
+      }
+    },
+    {
+      "id": "n85",
+      "type": "opamp",
+      "parent": "n83",
+      "x": -270,
+      "y": 967,
+      "params": {
+        "supply +": 12,
+        "supply -": -12
+      }
+    },
+    {
+      "id": "n86",
+      "type": "analogswitch",
+      "parent": "n83",
+      "x": -510,
+      "y": 810,
+      "params": {
+        "ohms": 200
+      }
+    },
+    {
+      "id": "n87",
+      "type": "capacitor",
+      "parent": "n83",
+      "x": -265,
+      "y": 807,
+      "params": {
+        "farads": 4.7e-09
+      }
+    },
+    {
+      "id": "n88",
+      "type": "cin",
+      "label": "in",
+      "parent": "n83",
+      "x": 0,
+      "y": 600,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n89",
+      "type": "cin",
+      "label": "follow",
+      "parent": "n83",
+      "x": 0,
+      "y": 720,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n90",
+      "type": "ground",
+      "parent": "n83",
+      "x": 0,
+      "y": 840
+    },
+    {
+      "id": "n91",
+      "type": "cout",
+      "label": "out",
+      "parent": "n83",
+      "x": 0,
+      "y": 960,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n92",
+      "type": "not",
+      "parent": "n73",
+      "x": -200,
+      "y": 1061,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n93",
+      "type": "not",
+      "parent": "n73",
+      "x": 131,
+      "y": 1219,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n94",
+      "type": "resistor",
+      "parent": "n73",
+      "x": -240,
+      "y": 807,
+      "params": {
+        "ohms": 100000
+      }
+    },
+    {
+      "id": "n95",
+      "type": "cin",
+      "label": "in",
+      "parent": "n73",
+      "x": 0,
+      "y": 720,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n96",
+      "type": "ground",
+      "parent": "n73",
+      "x": 0,
+      "y": 840
+    },
+    {
+      "id": "n97",
+      "type": "cin",
+      "label": "clock",
+      "parent": "n73",
+      "x": 0,
+      "y": 960,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n98",
+      "type": "cout",
+      "label": "out",
+      "parent": "n73",
+      "x": 0,
+      "y": 1080,
+      "settings": {
+        "autokind": "1",
+        "kind": "pin"
+      }
+    },
+    {
+      "id": "n99",
+      "type": "multiplier",
+      "label": "y squared",
+      "parent": "n101",
+      "x": 1183,
+      "y": 786,
+      "params": {
+        "unit": 1
+      }
+    },
+    {
+      "id": "n100",
+      "type": "xyscope",
+      "label": "Point orbit",
+      "note": "Each dot is a successive value of the iteration, not a pixel of the Mandelbrot set. When several iterations land at nearly the same place they look like one dot. Older traces fade.",
+      "parent": "n104",
+      "x": 260,
+      "y": 983,
+      "params": {
+        "draw": 1,
+        "glow": 30
+      }
+    },
+    {
+      "id": "n101",
+      "type": "cluster",
+      "label": "Next orbit step",
+      "note": "Three multipliers make x², y², and xy. The op-amp networks combine these with the two selected coordinates a and b to make the next x = x² − y² + a and the next y = 2xy + b. Both results use the same old x and y. Here 1 volt represents the number 1.",
+      "parent": "n171",
+      "x": -910,
+      "y": -7674
+    },
+    {
+      "id": "n102",
+      "type": "cluster",
+      "label": "Escape and clock",
+      "note": "Halfway through each iteration, after X and Y settle, test whether x² + y² exceeds 4. If so, remember the result, light Escaped, and stop advancing the orbit. Reset clears this result and allows the next clock to load zero into both memories.",
+      "parent": "n171",
+      "x": -504,
+      "y": -7483
+    },
+    {
+      "id": "n103",
+      "type": "cluster",
+      "label": "Orbit memory",
+      "note": "Two sample-and-hold circuits store x and y together on each clock edge. While Reset is 1, the input switches select zero instead of the calculated next values.",
+      "parent": "n171",
+      "x": -122,
+      "y": -7662
+    },
+    {
+      "id": "n104",
+      "type": "cluster",
+      "label": "Mandelbrot Controls",
+      "note": "The screen paints from the top down automatically. Center real and Center imaginary move the view. Slide Zoom width left to zoom in, then press Restart picture to repaint from the top left. For the starting view use 0.40, 0.50, and 0.88.",
+      "x": -2557,
+      "y": -7793
+    },
+    {
+      "id": "n105",
+      "type": "key",
+      "label": "Restart picture",
+      "note": "After changing a slider, press this to start repainting from the top left. The circuit also keeps refreshing on its own.",
+      "parent": "n104",
+      "oncard": true,
+      "x": 950,
+      "y": 2034,
+      "params": {
+        "pressed": 0
+      }
+    },
+    {
+      "id": "n106",
+      "type": "counter",
+      "label": "Pixel timing",
+      "note": "Phase 0 clears the orbit; phases 1–32 test this pixel; phase 33 writes it.",
+      "parent": "n169",
+      "x": -679,
+      "y": -737,
+      "params": {
+        "modulo": 34
+      },
+      "settings": {
+        "bits": "6"
+      }
+    },
+    {
+      "id": "n107",
+      "type": "input",
+      "parent": "n169",
+      "x": -679,
+      "y": -305,
+      "settings": {
+        "bits": "6"
+      }
+    },
+    {
+      "id": "n108",
+      "type": "input",
+      "parent": "n169",
+      "x": -679,
+      "y": -451,
+      "params": {
+        "value": 33
+      },
+      "settings": {
+        "bits": "6"
+      }
+    },
+    {
+      "id": "n109",
+      "type": "compare",
+      "parent": "n169",
+      "x": -429,
+      "y": -330,
+      "settings": {
+        "bits": "6"
+      }
+    },
+    {
+      "id": "n110",
+      "type": "compare",
+      "parent": "n169",
+      "x": -429,
+      "y": -591,
+      "settings": {
+        "bits": "6"
+      }
+    },
+    {
+      "id": "n111",
+      "type": "or",
+      "label": "Clear orbit",
+      "parent": "n169",
+      "x": -176,
+      "y": -311,
+      "settings": {
+        "bits": "1",
+        "inputs": "2"
+      }
+    },
+    {
+      "id": "n112",
+      "type": "and",
+      "label": "Write pixel",
+      "parent": "n169",
+      "x": -176,
+      "y": 424,
+      "settings": {
+        "bits": "1",
+        "inputs": "2"
+      }
+    },
+    {
+      "id": "n113",
+      "type": "counter",
+      "label": "Pixel column",
+      "parent": "n169",
+      "x": -199,
+      "y": -750,
+      "settings": {
+        "bits": "6"
+      }
+    },
+    {
+      "id": "n114",
+      "type": "counter",
+      "label": "Pixel row",
+      "parent": "n169",
+      "x": 301,
+      "y": -582,
+      "settings": {
+        "bits": "6"
+      }
+    },
+    {
+      "id": "n115",
+      "type": "and",
+      "label": "Next row",
+      "parent": "n169",
+      "x": 78,
+      "y": -572,
+      "settings": {
+        "bits": "1",
+        "inputs": "2"
+      }
+    },
+    {
+      "id": "n116",
+      "type": "split",
+      "parent": "n169",
+      "x": 611,
+      "y": -872,
+      "settings": {
+        "bits": "6",
+        "each": "1"
+      }
+    },
+    {
+      "id": "n117",
+      "type": "split",
+      "parent": "n169",
+      "x": 611,
+      "y": -593,
+      "settings": {
+        "bits": "6",
+        "each": "1"
+      }
+    },
+    {
+      "id": "n118",
+      "type": "not",
+      "parent": "n169",
+      "x": 616,
+      "y": 248,
+      "settings": {
+        "bits": "6"
+      }
+    },
+    {
+      "id": "n119",
+      "type": "split",
+      "parent": "n169",
+      "x": 851,
+      "y": 205,
+      "settings": {
+        "bits": "6",
+        "each": "1"
+      }
+    },
+    {
+      "id": "n120",
+      "type": "join",
+      "label": "Pixel address",
+      "parent": "n169",
+      "x": 851,
+      "y": -719,
+      "settings": {
+        "bits": "12",
+        "each": "1"
+      }
+    },
+    {
+      "id": "n121",
+      "type": "video",
+      "label": "Mandelbrot Screen",
+      "note": "Black means no escape was detected in 32 iterations. Colors show how quickly other points escaped. This 64 × 64 picture is an approximation.",
+      "x": -1829,
+      "y": -8198,
+      "settings": {
+        "side": "64"
+      }
+    },
+    {
+      "id": "n122",
+      "type": "counter",
+      "label": "Escape time",
+      "parent": "n169",
+      "x": 51,
+      "y": 796,
+      "settings": {
+        "bits": "3"
+      }
+    },
+    {
+      "id": "n123",
+      "type": "split",
+      "parent": "n169",
+      "x": 324,
+      "y": 853,
+      "settings": {
+        "bits": "3",
+        "each": "1"
+      }
+    },
+    {
+      "id": "n124",
+      "type": "join",
+      "label": "Pixel color",
+      "parent": "n169",
+      "x": 559,
+      "y": 845,
+      "settings": {
+        "bits": "8",
+        "each": "1"
+      }
+    },
+    {
+      "id": "n125",
+      "type": "mux",
+      "label": "Black if bounded",
+      "parent": "n169",
+      "x": 854,
+      "y": 1106,
+      "settings": {
+        "bits": "8",
+        "inputs": "2"
+      }
+    },
+    {
+      "id": "n126",
+      "type": "input",
+      "parent": "n169",
+      "x": 551,
+      "y": 699,
+      "settings": {
+        "bits": "8"
+      }
+    },
+    {
+      "id": "n127",
+      "type": "pulldown",
+      "parent": "n169",
+      "x": -679,
+      "y": 975,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n128",
+      "type": "pullup",
+      "parent": "n169",
+      "x": -679,
+      "y": 595,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n129",
+      "type": "junction",
+      "x": -2319,
+      "y": -8025,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n130",
+      "type": "junction",
+      "x": -2319,
+      "y": -7851,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n131",
+      "type": "junction",
+      "x": -1389,
+      "y": -7810,
+      "settings": {
+        "bits": "8"
+      }
+    },
+    {
+      "id": "n132",
+      "type": "supply",
+      "label": "DAC reference",
+      "parent": "n170",
+      "x": -377,
+      "y": -3427,
+      "params": {
+        "volts": 5
+      }
+    },
+    {
+      "id": "n133",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -4106,
+      "params": {
+        "ohms": 3200000
+      }
+    },
+    {
+      "id": "n134",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -4335,
+      "params": {
+        "ohms": 1600000
+      }
+    },
+    {
+      "id": "n135",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -4564,
+      "params": {
+        "ohms": 800000
+      }
+    },
+    {
+      "id": "n136",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -4793,
+      "params": {
+        "ohms": 400000
+      }
+    },
+    {
+      "id": "n137",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -5022,
+      "params": {
+        "ohms": 200000
+      }
+    },
+    {
+      "id": "n138",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -5251,
+      "params": {
+        "ohms": 100000
+      }
+    },
+    {
+      "id": "n139",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -2486,
+      "params": {
+        "ohms": 3200000
+      }
+    },
+    {
+      "id": "n140",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -2715,
+      "params": {
+        "ohms": 1600000
+      }
+    },
+    {
+      "id": "n141",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -2944,
+      "params": {
+        "ohms": 800000
+      }
+    },
+    {
+      "id": "n142",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -3104,
+      "params": {
+        "ohms": 400000
+      }
+    },
+    {
+      "id": "n143",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -3584,
+      "params": {
+        "ohms": 200000
+      }
+    },
+    {
+      "id": "n144",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -3877,
+      "params": {
+        "ohms": 100000
+      }
+    },
+    {
+      "id": "n145",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 397,
+      "y": -4323,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n146",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -3264,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n147",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 397,
+      "y": -3448,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n148",
+      "type": "resistor",
+      "parent": "n170",
+      "x": -137,
+      "y": -3424,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n149",
+      "type": "opamp",
+      "label": "Horizontal scan",
+      "parent": "n170",
+      "x": 137,
+      "y": -4332
+    },
+    {
+      "id": "n150",
+      "type": "opamp",
+      "label": "Vertical scan",
+      "parent": "n170",
+      "x": 137,
+      "y": -3445
+    },
+    {
+      "id": "n151",
+      "type": "supply",
+      "parent": "n104",
+      "x": 380,
+      "y": 1445,
+      "params": {
+        "volts": 0.016
+      }
+    },
+    {
+      "id": "n152",
+      "type": "supply",
+      "parent": "n104",
+      "x": 910,
+      "y": 2646,
+      "params": {
+        "volts": 0.36
+      }
+    },
+    {
+      "id": "n153",
+      "type": "pot",
+      "label": "Zoom width",
+      "note": "Move left to zoom in, right to zoom out. The full view is about 3.2 units wide at 0.88; the analog arithmetic limits useful deep zoom.",
+      "parent": "n104",
+      "oncard": true,
+      "x": 620,
+      "y": 1433,
+      "params": {
+        "position": 0.88
+      }
+    },
+    {
+      "id": "n154",
+      "type": "multiplier",
+      "label": "Scale column",
+      "parent": "n170",
+      "x": 397,
+      "y": -4163,
+      "params": {
+        "unit": 1
+      }
+    },
+    {
+      "id": "n155",
+      "type": "multiplier",
+      "label": "Scale row",
+      "parent": "n170",
+      "x": 397,
+      "y": -3669,
+      "params": {
+        "unit": 1
+      }
+    },
+    {
+      "id": "n156",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 657,
+      "y": -4154,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n157",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 657,
+      "y": -4474,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n158",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 657,
+      "y": -2097,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n159",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 657,
+      "y": -4314,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n160",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 657,
+      "y": -3660,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n161",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 657,
+      "y": -2257,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n162",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 657,
+      "y": -1937,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n163",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 657,
+      "y": -1777,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n164",
+      "type": "opamp",
+      "label": "Pixel real",
+      "parent": "n170",
+      "x": 897,
+      "y": -4335
+    },
+    {
+      "id": "n165",
+      "type": "opamp",
+      "label": "Pixel imaginary",
+      "parent": "n170",
+      "x": 897,
+      "y": -1958
+    },
+    {
+      "id": "n166",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 1157,
+      "y": -4326,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n167",
+      "type": "resistor",
+      "parent": "n170",
+      "x": 1157,
+      "y": -1949,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n168",
+      "type": "junction",
+      "x": -2187,
+      "y": -7636,
+      "settings": {
+        "bits": "1"
+      }
+    },
+    {
+      "id": "n169",
+      "type": "cluster",
+      "label": "Pixel scan logic",
+      "parent": "n171",
+      "x": -910,
+      "y": -7130
+    },
+    {
+      "id": "n170",
+      "type": "cluster",
+      "label": "Pixel coordinates",
+      "parent": "n171",
+      "x": -504,
+      "y": -7129
+    },
+    {
+      "id": "n171",
+      "type": "cluster",
+      "label": "Mandelbrot Engine",
+      "note": "No processor or stored image. The counters pick a pixel; the resistor networks turn its row and column into voltages. The analog orbit circuit tests that coordinate, then the scan logic writes the escape color to the screen.",
+      "x": -2187,
+      "y": -8012
+    },
+    {
+      "id": "n172",
+      "type": "note",
+      "note": "THE MANDELBROT SET, CALCULATED WITH VOLTAGES\nEach point of the picture is a pair of numbers, a and b. Start with x = 0 and y = 0 and repeat:\n\nnext x = x² − y² + a\nnext y = 2·x·y + b\n\nIf x and y run away, the point gets a colour: the one for how soon. If they stay small for 32 rounds, it stays black: it belongs to the set.\n\nANALOG: x and y are voltages, 1 V stands for 1. Three multipliers make x², y² and x·y, two op-amps add up, four capacitors remember x and y until the next round, and a comparator sees when they run away. The place of the point (a and b) and the zoom are voltages too.\n\nDIGITAL: only the bookkeeping. The clock, which point comes next, counting the rounds, and the screen. No processor and no stored picture.\n\nHAVE PATIENCE: a picture takes 14 s of the circuit's time, but your computer has to work out every voltage in it: that takes one to a few minutes. The points appear one by one, from the top left.\n\nBETTER THAN REALITY: the parts here are nearly perfect. Real multipliers are off by 0.1 to 1 %, op-amps by some millivolts, capacitors leak, everything drifts with the heat, and it all adds up from round to round. By our sums, with 1 % parts the whole set would still be easy to recognise (99 of 100 points right about black or not), at 20 times the size (as far as this zoom goes) about 92, and at 100 times only 64: no better than a smudge. The formula goes on for ever, the voltages don't.\n\nIs it fast? Built from real, fast parts it could do some millions of rounds a second. A single core of a computer does hundreds of millions, and exactly.\n\nTRY: in \"Mandelbrot Controls\" set the knobs (Center real, Center imaginary, Zoom width) and press \"Restart picture\". The whole set: 0.40, 0.50, 0.88. A fine place at its edge: 0.249, 0.442, 0.215.",
+      "x": -3000,
+      "y": -7793
+    },
+    {
+      "id": "n173",
+      "type": "supply",
+      "label": "power",
+      "parent": "n104",
+      "x": 560,
+      "y": 1900,
+      "params": {
+        "volts": 5
+      }
+    },
+    {
+      "id": "n174",
+      "type": "capacitor",
+      "label": "empty at first",
+      "note": "POWER-ON RESET. When the power comes on the capacitor is empty, so its lower end is at 5 V: reset. Through the resistor it fills within a millisecond, and the reset ends. So the counters always begin with the first point.",
+      "parent": "n104",
+      "x": 690,
+      "y": 1900,
+      "params": {
+        "farads": 1e-07
+      }
+    },
+    {
+      "id": "n175",
+      "type": "resistor",
+      "label": "fills it",
+      "parent": "n104",
+      "x": 820,
+      "y": 1900,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "n176",
+      "type": "ground",
+      "parent": "n104",
+      "x": 950,
+      "y": 1900
+    },
+    {
+      "id": "n177",
+      "type": "or",
+      "label": "key or power-on",
+      "parent": "n104",
+      "x": 1100,
+      "y": 2034,
+      "settings": {
+        "bits": "1",
+        "inputs": "2"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": "n2",
+      "out": "+",
+      "to": "n4",
+      "in": "a"
+    },
+    {
+      "from": "n2",
+      "out": "+",
+      "to": "n5",
+      "in": "a"
+    },
+    {
+      "from": "n3",
+      "out": "+",
+      "to": "n44",
+      "in": "a"
+    },
+    {
+      "from": "n4",
+      "out": "b",
+      "to": "n44",
+      "in": "a"
+    },
+    {
+      "from": "n5",
+      "out": "b",
+      "to": "n44",
+      "in": "a"
+    },
+    {
+      "from": "n4",
+      "out": "tap",
+      "to": "n6",
+      "in": "+"
+    },
+    {
+      "from": "n6",
+      "out": "out",
+      "to": "n6",
+      "in": "-"
+    },
+    {
+      "from": "n4",
+      "out": "tap",
+      "to": "n40",
+      "in": "+"
+    },
+    {
+      "from": "n5",
+      "out": "tap",
+      "to": "n7",
+      "in": "+"
+    },
+    {
+      "from": "n7",
+      "out": "out",
+      "to": "n7",
+      "in": "-"
+    },
+    {
+      "from": "n5",
+      "out": "tap",
+      "to": "n41",
+      "in": "+"
+    },
+    {
+      "from": "n8",
+      "out": "out",
+      "to": "n12",
+      "in": "a"
+    },
+    {
+      "from": "n12",
+      "out": "b",
+      "to": "n15",
+      "in": "+"
+    },
+    {
+      "from": "n13",
+      "out": "b",
+      "to": "n15",
+      "in": "-"
+    },
+    {
+      "from": "n15",
+      "out": "out",
+      "to": "n14",
+      "in": "a"
+    },
+    {
+      "from": "n14",
+      "out": "b",
+      "to": "n15",
+      "in": "-"
+    },
+    {
+      "from": "n10",
+      "out": "out",
+      "to": "n16",
+      "in": "a"
+    },
+    {
+      "from": "n16",
+      "out": "b",
+      "to": "n20",
+      "in": "+"
+    },
+    {
+      "from": "n21",
+      "out": "b",
+      "to": "n20",
+      "in": "+"
+    },
+    {
+      "from": "n45",
+      "out": "b",
+      "to": "n20",
+      "in": "-"
+    },
+    {
+      "from": "n45",
+      "out": "b",
+      "to": "n18",
+      "in": "a"
+    },
+    {
+      "from": "n18",
+      "out": "b",
+      "to": "n1",
+      "in": "0V"
+    },
+    {
+      "from": "n20",
+      "out": "out",
+      "to": "n19",
+      "in": "a"
+    },
+    {
+      "from": "n19",
+      "out": "b",
+      "to": "n22",
+      "in": "a"
+    },
+    {
+      "from": "n22",
+      "out": "b",
+      "to": "n20",
+      "in": "-"
+    },
+    {
+      "from": "n15",
+      "out": "out",
+      "to": "n23",
+      "in": "a"
+    },
+    {
+      "from": "n20",
+      "out": "out",
+      "to": "n24",
+      "in": "a"
+    },
+    {
+      "from": "n18",
+      "out": "b",
+      "to": "n25",
+      "in": "a"
+    },
+    {
+      "from": "n18",
+      "out": "b",
+      "to": "n26",
+      "in": "a"
+    },
+    {
+      "from": "n28",
+      "out": "clk",
+      "to": "n29",
+      "in": "a"
+    },
+    {
+      "from": "n28",
+      "out": "clk",
+      "to": "n30",
+      "in": "a"
+    },
+    {
+      "from": "n36",
+      "out": "nq",
+      "to": "n29",
+      "in": "b"
+    },
+    {
+      "from": "n8",
+      "out": "out",
+      "to": "n31",
+      "in": "a"
+    },
+    {
+      "from": "n31",
+      "out": "b",
+      "to": "n34",
+      "in": "+"
+    },
+    {
+      "from": "n32",
+      "out": "b",
+      "to": "n34",
+      "in": "+"
+    },
+    {
+      "from": "n33",
+      "out": "+",
+      "to": "n34",
+      "in": "-"
+    },
+    {
+      "from": "n34",
+      "out": "out",
+      "to": "n35",
+      "in": "a"
+    },
+    {
+      "from": "n36",
+      "out": "q",
+      "to": "n35",
+      "in": "b"
+    },
+    {
+      "from": "n35",
+      "out": "y",
+      "to": "n36",
+      "in": "d"
+    },
+    {
+      "from": "n30",
+      "out": "y",
+      "to": "n36",
+      "in": "clk"
+    },
+    {
+      "from": "n46",
+      "out": "b",
+      "to": "n37",
+      "in": "y"
+    },
+    {
+      "from": "n46",
+      "out": "b",
+      "to": "n36",
+      "in": "set"
+    },
+    {
+      "from": "n36",
+      "out": "q",
+      "to": "n38",
+      "in": "a"
+    },
+    {
+      "from": "n38",
+      "out": "b",
+      "to": "n39",
+      "in": "a"
+    },
+    {
+      "from": "n39",
+      "out": "k",
+      "to": "n1",
+      "in": "0V"
+    },
+    {
+      "from": "n53",
+      "out": "out",
+      "to": "n49",
+      "in": "+"
+    },
+    {
+      "from": "n54",
+      "out": "out",
+      "to": "n51",
+      "in": "on"
+    },
+    {
+      "from": "n49",
+      "out": "out",
+      "to": "n49",
+      "in": "-"
+    },
+    {
+      "from": "n49",
+      "out": "out",
+      "to": "n51",
+      "in": "a"
+    },
+    {
+      "from": "n51",
+      "out": "b",
+      "to": "n52",
+      "in": "a"
+    },
+    {
+      "from": "n51",
+      "out": "b",
+      "to": "n50",
+      "in": "+"
+    },
+    {
+      "from": "n52",
+      "out": "b",
+      "to": "n55",
+      "in": "0V"
+    },
+    {
+      "from": "n50",
+      "out": "out",
+      "to": "n50",
+      "in": "-"
+    },
+    {
+      "from": "n50",
+      "out": "out",
+      "to": "n56",
+      "in": "in"
+    },
+    {
+      "from": "n62",
+      "out": "out",
+      "to": "n58",
+      "in": "+"
+    },
+    {
+      "from": "n63",
+      "out": "out",
+      "to": "n60",
+      "in": "on"
+    },
+    {
+      "from": "n58",
+      "out": "out",
+      "to": "n58",
+      "in": "-"
+    },
+    {
+      "from": "n58",
+      "out": "out",
+      "to": "n60",
+      "in": "a"
+    },
+    {
+      "from": "n60",
+      "out": "b",
+      "to": "n61",
+      "in": "a"
+    },
+    {
+      "from": "n60",
+      "out": "b",
+      "to": "n59",
+      "in": "+"
+    },
+    {
+      "from": "n61",
+      "out": "b",
+      "to": "n64",
+      "in": "0V"
+    },
+    {
+      "from": "n59",
+      "out": "out",
+      "to": "n59",
+      "in": "-"
+    },
+    {
+      "from": "n59",
+      "out": "out",
+      "to": "n65",
+      "in": "in"
+    },
+    {
+      "from": "n69",
+      "out": "out",
+      "to": "n48",
+      "in": "in"
+    },
+    {
+      "from": "n69",
+      "out": "out",
+      "to": "n68",
+      "in": "a"
+    },
+    {
+      "from": "n68",
+      "out": "b",
+      "to": "n70",
+      "in": "0V"
+    },
+    {
+      "from": "n71",
+      "out": "out",
+      "to": "n66",
+      "in": "a"
+    },
+    {
+      "from": "n66",
+      "out": "y",
+      "to": "n48",
+      "in": "follow"
+    },
+    {
+      "from": "n66",
+      "out": "y",
+      "to": "n67",
+      "in": "a"
+    },
+    {
+      "from": "n67",
+      "out": "y",
+      "to": "n57",
+      "in": "follow"
+    },
+    {
+      "from": "n48",
+      "out": "out",
+      "to": "n57",
+      "in": "in"
+    },
+    {
+      "from": "n57",
+      "out": "out",
+      "to": "n72",
+      "in": "in"
+    },
+    {
+      "from": "n79",
+      "out": "out",
+      "to": "n75",
+      "in": "+"
+    },
+    {
+      "from": "n80",
+      "out": "out",
+      "to": "n77",
+      "in": "on"
+    },
+    {
+      "from": "n75",
+      "out": "out",
+      "to": "n75",
+      "in": "-"
+    },
+    {
+      "from": "n75",
+      "out": "out",
+      "to": "n77",
+      "in": "a"
+    },
+    {
+      "from": "n77",
+      "out": "b",
+      "to": "n78",
+      "in": "a"
+    },
+    {
+      "from": "n77",
+      "out": "b",
+      "to": "n76",
+      "in": "+"
+    },
+    {
+      "from": "n78",
+      "out": "b",
+      "to": "n81",
+      "in": "0V"
+    },
+    {
+      "from": "n76",
+      "out": "out",
+      "to": "n76",
+      "in": "-"
+    },
+    {
+      "from": "n76",
+      "out": "out",
+      "to": "n82",
+      "in": "in"
+    },
+    {
+      "from": "n88",
+      "out": "out",
+      "to": "n84",
+      "in": "+"
+    },
+    {
+      "from": "n89",
+      "out": "out",
+      "to": "n86",
+      "in": "on"
+    },
+    {
+      "from": "n84",
+      "out": "out",
+      "to": "n84",
+      "in": "-"
+    },
+    {
+      "from": "n84",
+      "out": "out",
+      "to": "n86",
+      "in": "a"
+    },
+    {
+      "from": "n86",
+      "out": "b",
+      "to": "n87",
+      "in": "a"
+    },
+    {
+      "from": "n86",
+      "out": "b",
+      "to": "n85",
+      "in": "+"
+    },
+    {
+      "from": "n87",
+      "out": "b",
+      "to": "n90",
+      "in": "0V"
+    },
+    {
+      "from": "n85",
+      "out": "out",
+      "to": "n85",
+      "in": "-"
+    },
+    {
+      "from": "n85",
+      "out": "out",
+      "to": "n91",
+      "in": "in"
+    },
+    {
+      "from": "n95",
+      "out": "out",
+      "to": "n74",
+      "in": "in"
+    },
+    {
+      "from": "n95",
+      "out": "out",
+      "to": "n94",
+      "in": "a"
+    },
+    {
+      "from": "n94",
+      "out": "b",
+      "to": "n96",
+      "in": "0V"
+    },
+    {
+      "from": "n97",
+      "out": "out",
+      "to": "n92",
+      "in": "a"
+    },
+    {
+      "from": "n92",
+      "out": "y",
+      "to": "n74",
+      "in": "follow"
+    },
+    {
+      "from": "n92",
+      "out": "y",
+      "to": "n93",
+      "in": "a"
+    },
+    {
+      "from": "n93",
+      "out": "y",
+      "to": "n83",
+      "in": "follow"
+    },
+    {
+      "from": "n74",
+      "out": "out",
+      "to": "n83",
+      "in": "in"
+    },
+    {
+      "from": "n83",
+      "out": "out",
+      "to": "n98",
+      "in": "in"
+    },
+    {
+      "from": "n23",
+      "out": "b",
+      "to": "n47",
+      "in": "in"
+    },
+    {
+      "from": "n24",
+      "out": "b",
+      "to": "n73",
+      "in": "in"
+    },
+    {
+      "from": "n25",
+      "out": "b",
+      "to": "n47",
+      "in": "in"
+    },
+    {
+      "from": "n26",
+      "out": "b",
+      "to": "n73",
+      "in": "in"
+    },
+    {
+      "from": "n29",
+      "out": "y",
+      "to": "n47",
+      "in": "clock"
+    },
+    {
+      "from": "n29",
+      "out": "y",
+      "to": "n73",
+      "in": "clock"
+    },
+    {
+      "from": "n47",
+      "out": "out",
+      "to": "n8",
+      "in": "X"
+    },
+    {
+      "from": "n47",
+      "out": "out",
+      "to": "n8",
+      "in": "Y"
+    },
+    {
+      "from": "n47",
+      "out": "out",
+      "to": "n10",
+      "in": "X"
+    },
+    {
+      "from": "n47",
+      "out": "out",
+      "to": "n42",
+      "in": "+"
+    },
+    {
+      "from": "n73",
+      "out": "out",
+      "to": "n99",
+      "in": "X"
+    },
+    {
+      "from": "n73",
+      "out": "out",
+      "to": "n99",
+      "in": "Y"
+    },
+    {
+      "from": "n73",
+      "out": "out",
+      "to": "n10",
+      "in": "Y"
+    },
+    {
+      "from": "n73",
+      "out": "out",
+      "to": "n43",
+      "in": "+"
+    },
+    {
+      "from": "n99",
+      "out": "out",
+      "to": "n13",
+      "in": "a"
+    },
+    {
+      "from": "n99",
+      "out": "out",
+      "to": "n32",
+      "in": "a"
+    },
+    {
+      "from": "n47",
+      "out": "out",
+      "to": "n100",
+      "in": "X"
+    },
+    {
+      "from": "n73",
+      "out": "out",
+      "to": "n100",
+      "in": "Y"
+    },
+    {
+      "from": "n30",
+      "out": "y",
+      "to": "n100",
+      "in": "Z"
+    },
+    {
+      "from": "n30",
+      "out": "y",
+      "to": "n106",
+      "in": "clk"
+    },
+    {
+      "from": "n30",
+      "out": "y",
+      "to": "n113",
+      "in": "clk"
+    },
+    {
+      "from": "n30",
+      "out": "y",
+      "to": "n114",
+      "in": "clk"
+    },
+    {
+      "from": "n177",
+      "out": "y",
+      "to": "n106",
+      "in": "clr"
+    },
+    {
+      "from": "n177",
+      "out": "y",
+      "to": "n113",
+      "in": "clr"
+    },
+    {
+      "from": "n177",
+      "out": "y",
+      "to": "n114",
+      "in": "clr"
+    },
+    {
+      "from": "n177",
+      "out": "y",
+      "to": "n111",
+      "in": "b"
+    },
+    {
+      "from": "n106",
+      "out": "q",
+      "to": "n109",
+      "in": "a"
+    },
+    {
+      "from": "n107",
+      "out": "y",
+      "to": "n109",
+      "in": "b"
+    },
+    {
+      "from": "n109",
+      "out": "equal",
+      "to": "n111",
+      "in": "a"
+    },
+    {
+      "from": "n111",
+      "out": "y",
+      "to": "n23",
+      "in": "on"
+    },
+    {
+      "from": "n111",
+      "out": "y",
+      "to": "n24",
+      "in": "on"
+    },
+    {
+      "from": "n111",
+      "out": "y",
+      "to": "n25",
+      "in": "on"
+    },
+    {
+      "from": "n111",
+      "out": "y",
+      "to": "n26",
+      "in": "on"
+    },
+    {
+      "from": "n111",
+      "out": "y",
+      "to": "n36",
+      "in": "clr"
+    },
+    {
+      "from": "n111",
+      "out": "y",
+      "to": "n122",
+      "in": "clr"
+    },
+    {
+      "from": "n106",
+      "out": "q",
+      "to": "n110",
+      "in": "a"
+    },
+    {
+      "from": "n108",
+      "out": "y",
+      "to": "n110",
+      "in": "b"
+    },
+    {
+      "from": "n110",
+      "out": "equal",
+      "to": "n112",
+      "in": "a"
+    },
+    {
+      "from": "n28",
+      "out": "clk",
+      "to": "n112",
+      "in": "b"
+    },
+    {
+      "from": "n110",
+      "out": "equal",
+      "to": "n113",
+      "in": "en"
+    },
+    {
+      "from": "n110",
+      "out": "equal",
+      "to": "n115",
+      "in": "a"
+    },
+    {
+      "from": "n113",
+      "out": "carry",
+      "to": "n115",
+      "in": "b"
+    },
+    {
+      "from": "n115",
+      "out": "y",
+      "to": "n114",
+      "in": "en"
+    },
+    {
+      "from": "n113",
+      "out": "q",
+      "to": "n116",
+      "in": "bus"
+    },
+    {
+      "from": "n114",
+      "out": "q",
+      "to": "n117",
+      "in": "bus"
+    },
+    {
+      "from": "n114",
+      "out": "q",
+      "to": "n118",
+      "in": "a"
+    },
+    {
+      "from": "n118",
+      "out": "y",
+      "to": "n119",
+      "in": "bus"
+    },
+    {
+      "from": "n116",
+      "out": "0",
+      "to": "n120",
+      "in": "0"
+    },
+    {
+      "from": "n116",
+      "out": "1",
+      "to": "n120",
+      "in": "1"
+    },
+    {
+      "from": "n116",
+      "out": "2",
+      "to": "n120",
+      "in": "2"
+    },
+    {
+      "from": "n116",
+      "out": "3",
+      "to": "n120",
+      "in": "3"
+    },
+    {
+      "from": "n116",
+      "out": "4",
+      "to": "n120",
+      "in": "4"
+    },
+    {
+      "from": "n116",
+      "out": "5",
+      "to": "n120",
+      "in": "5"
+    },
+    {
+      "from": "n117",
+      "out": "0",
+      "to": "n120",
+      "in": "6"
+    },
+    {
+      "from": "n117",
+      "out": "1",
+      "to": "n120",
+      "in": "7"
+    },
+    {
+      "from": "n117",
+      "out": "2",
+      "to": "n120",
+      "in": "8"
+    },
+    {
+      "from": "n117",
+      "out": "3",
+      "to": "n120",
+      "in": "9"
+    },
+    {
+      "from": "n117",
+      "out": "4",
+      "to": "n120",
+      "in": "10"
+    },
+    {
+      "from": "n117",
+      "out": "5",
+      "to": "n120",
+      "in": "11"
+    },
+    {
+      "from": "n120",
+      "out": "bus",
+      "to": "n121",
+      "in": "addr"
+    },
+    {
+      "from": "n112",
+      "out": "y",
+      "to": "n121",
+      "in": "clk"
+    },
+    {
+      "from": "n129",
+      "out": "b",
+      "to": "n127",
+      "in": "y"
+    },
+    {
+      "from": "n129",
+      "out": "b",
+      "to": "n121",
+      "in": "rw"
+    },
+    {
+      "from": "n29",
+      "out": "y",
+      "to": "n122",
+      "in": "clk"
+    },
+    {
+      "from": "n122",
+      "out": "q",
+      "to": "n123",
+      "in": "bus"
+    },
+    {
+      "from": "n130",
+      "out": "b",
+      "to": "n128",
+      "in": "y"
+    },
+    {
+      "from": "n130",
+      "out": "b",
+      "to": "n124",
+      "in": "0"
+    },
+    {
+      "from": "n123",
+      "out": "0",
+      "to": "n124",
+      "in": "1"
+    },
+    {
+      "from": "n123",
+      "out": "1",
+      "to": "n124",
+      "in": "2"
+    },
+    {
+      "from": "n123",
+      "out": "2",
+      "to": "n124",
+      "in": "3"
+    },
+    {
+      "from": "n129",
+      "out": "b",
+      "to": "n124",
+      "in": "4"
+    },
+    {
+      "from": "n129",
+      "out": "b",
+      "to": "n124",
+      "in": "5"
+    },
+    {
+      "from": "n129",
+      "out": "b",
+      "to": "n124",
+      "in": "6"
+    },
+    {
+      "from": "n129",
+      "out": "b",
+      "to": "n124",
+      "in": "7"
+    },
+    {
+      "from": "n126",
+      "out": "y",
+      "to": "n125",
+      "in": "0"
+    },
+    {
+      "from": "n124",
+      "out": "bus",
+      "to": "n125",
+      "in": "1"
+    },
+    {
+      "from": "n36",
+      "out": "q",
+      "to": "n125",
+      "in": "sel"
+    },
+    {
+      "from": "n125",
+      "out": "y",
+      "to": "n131",
+      "in": "a"
+    },
+    {
+      "from": "n121",
+      "out": "d",
+      "to": "n131",
+      "in": "a"
+    },
+    {
+      "from": "n116",
+      "out": "0",
+      "to": "n133",
+      "in": "a"
+    },
+    {
+      "from": "n116",
+      "out": "1",
+      "to": "n134",
+      "in": "a"
+    },
+    {
+      "from": "n116",
+      "out": "2",
+      "to": "n135",
+      "in": "a"
+    },
+    {
+      "from": "n116",
+      "out": "3",
+      "to": "n136",
+      "in": "a"
+    },
+    {
+      "from": "n116",
+      "out": "4",
+      "to": "n137",
+      "in": "a"
+    },
+    {
+      "from": "n116",
+      "out": "5",
+      "to": "n138",
+      "in": "a"
+    },
+    {
+      "from": "n133",
+      "out": "b",
+      "to": "n149",
+      "in": "+"
+    },
+    {
+      "from": "n134",
+      "out": "b",
+      "to": "n149",
+      "in": "+"
+    },
+    {
+      "from": "n135",
+      "out": "b",
+      "to": "n149",
+      "in": "+"
+    },
+    {
+      "from": "n136",
+      "out": "b",
+      "to": "n149",
+      "in": "+"
+    },
+    {
+      "from": "n137",
+      "out": "b",
+      "to": "n149",
+      "in": "+"
+    },
+    {
+      "from": "n138",
+      "out": "b",
+      "to": "n149",
+      "in": "+"
+    },
+    {
+      "from": "n119",
+      "out": "0",
+      "to": "n139",
+      "in": "a"
+    },
+    {
+      "from": "n119",
+      "out": "1",
+      "to": "n140",
+      "in": "a"
+    },
+    {
+      "from": "n119",
+      "out": "2",
+      "to": "n141",
+      "in": "a"
+    },
+    {
+      "from": "n119",
+      "out": "3",
+      "to": "n142",
+      "in": "a"
+    },
+    {
+      "from": "n119",
+      "out": "4",
+      "to": "n143",
+      "in": "a"
+    },
+    {
+      "from": "n119",
+      "out": "5",
+      "to": "n144",
+      "in": "a"
+    },
+    {
+      "from": "n139",
+      "out": "b",
+      "to": "n150",
+      "in": "+"
+    },
+    {
+      "from": "n140",
+      "out": "b",
+      "to": "n150",
+      "in": "+"
+    },
+    {
+      "from": "n141",
+      "out": "b",
+      "to": "n150",
+      "in": "+"
+    },
+    {
+      "from": "n142",
+      "out": "b",
+      "to": "n150",
+      "in": "+"
+    },
+    {
+      "from": "n143",
+      "out": "b",
+      "to": "n150",
+      "in": "+"
+    },
+    {
+      "from": "n144",
+      "out": "b",
+      "to": "n150",
+      "in": "+"
+    },
+    {
+      "from": "n132",
+      "out": "+",
+      "to": "n146",
+      "in": "a"
+    },
+    {
+      "from": "n146",
+      "out": "b",
+      "to": "n149",
+      "in": "-"
+    },
+    {
+      "from": "n149",
+      "out": "out",
+      "to": "n145",
+      "in": "a"
+    },
+    {
+      "from": "n145",
+      "out": "b",
+      "to": "n149",
+      "in": "-"
+    },
+    {
+      "from": "n132",
+      "out": "+",
+      "to": "n148",
+      "in": "a"
+    },
+    {
+      "from": "n148",
+      "out": "b",
+      "to": "n150",
+      "in": "-"
+    },
+    {
+      "from": "n150",
+      "out": "out",
+      "to": "n147",
+      "in": "a"
+    },
+    {
+      "from": "n147",
+      "out": "b",
+      "to": "n150",
+      "in": "-"
+    },
+    {
+      "from": "n151",
+      "out": "+",
+      "to": "n153",
+      "in": "a"
+    },
+    {
+      "from": "n152",
+      "out": "+",
+      "to": "n168",
+      "in": "a"
+    },
+    {
+      "from": "n153",
+      "out": "b",
+      "to": "n168",
+      "in": "a"
+    },
+    {
+      "from": "n153",
+      "out": "tap",
+      "to": "n154",
+      "in": "Y"
+    },
+    {
+      "from": "n153",
+      "out": "tap",
+      "to": "n155",
+      "in": "Y"
+    },
+    {
+      "from": "n149",
+      "out": "out",
+      "to": "n154",
+      "in": "X"
+    },
+    {
+      "from": "n150",
+      "out": "out",
+      "to": "n155",
+      "in": "X"
+    },
+    {
+      "from": "n154",
+      "out": "out",
+      "to": "n156",
+      "in": "a"
+    },
+    {
+      "from": "n6",
+      "out": "out",
+      "to": "n157",
+      "in": "a"
+    },
+    {
+      "from": "n156",
+      "out": "b",
+      "to": "n164",
+      "in": "+"
+    },
+    {
+      "from": "n157",
+      "out": "b",
+      "to": "n164",
+      "in": "+"
+    },
+    {
+      "from": "n18",
+      "out": "b",
+      "to": "n158",
+      "in": "a"
+    },
+    {
+      "from": "n158",
+      "out": "b",
+      "to": "n164",
+      "in": "-"
+    },
+    {
+      "from": "n164",
+      "out": "out",
+      "to": "n159",
+      "in": "a"
+    },
+    {
+      "from": "n159",
+      "out": "b",
+      "to": "n164",
+      "in": "-"
+    },
+    {
+      "from": "n155",
+      "out": "out",
+      "to": "n160",
+      "in": "a"
+    },
+    {
+      "from": "n7",
+      "out": "out",
+      "to": "n161",
+      "in": "a"
+    },
+    {
+      "from": "n160",
+      "out": "b",
+      "to": "n165",
+      "in": "+"
+    },
+    {
+      "from": "n161",
+      "out": "b",
+      "to": "n165",
+      "in": "+"
+    },
+    {
+      "from": "n18",
+      "out": "b",
+      "to": "n162",
+      "in": "a"
+    },
+    {
+      "from": "n162",
+      "out": "b",
+      "to": "n165",
+      "in": "-"
+    },
+    {
+      "from": "n165",
+      "out": "out",
+      "to": "n163",
+      "in": "a"
+    },
+    {
+      "from": "n163",
+      "out": "b",
+      "to": "n165",
+      "in": "-"
+    },
+    {
+      "from": "n164",
+      "out": "out",
+      "to": "n166",
+      "in": "a"
+    },
+    {
+      "from": "n166",
+      "out": "b",
+      "to": "n15",
+      "in": "+"
+    },
+    {
+      "from": "n165",
+      "out": "out",
+      "to": "n167",
+      "in": "a"
+    },
+    {
+      "from": "n167",
+      "out": "b",
+      "to": "n21",
+      "in": "a"
+    },
+    {
+      "from": "n105",
+      "out": "y",
+      "to": "n177",
+      "in": "a"
+    },
+    {
+      "from": "n173",
+      "out": "+",
+      "to": "n174",
+      "in": "a"
+    },
+    {
+      "from": "n174",
+      "out": "b",
+      "to": "n177",
+      "in": "b"
+    },
+    {
+      "from": "n174",
+      "out": "b",
+      "to": "n175",
+      "in": "a"
+    },
+    {
+      "from": "n175",
+      "out": "b",
+      "to": "n176",
+      "in": "0V"
+    }
+  ]
+}

@@ -149,6 +149,9 @@ func (s *Sim) Load(nl Netlist) {
 	for i := range nl.Parts {
 		np := &nl.Parts[i]
 		p := &part{id: np.ID, el: np.El, pins: np.El.Pins(), nets: np.Nets, values: np.Values, first: true, wake: never, num: int32(i)}
+		if x, ok := p.el.(interface{ named(id string) }); ok {
+			x.named(p.id)
+		}
 		p.set = make([]float64, len(p.values))
 		for k, v := range p.values {
 			p.set[k] = float64(v.Load())

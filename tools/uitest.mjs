@@ -356,6 +356,19 @@ await step('the header fits, whatever the window and the texts', async () => {
   for (const slow of ['', '83 %']) eq(await ev(`($('#simSlow').textContent = '${slow}', fitHeader(), $('.logo').offsetWidth > 0)`), true, `the logo stays, "${slow}"`);
   await cdp('Emulation.clearDeviceMetricsOverride');
 });
+await step('save: any name a file can have, shown as it is; files dropped in appear', async () => {
+  await load('default');
+  for (const name of ['analog Mandelbrot 2.0', 'Apfelmännchen', 'with_underline']) {
+    await ev(`window.prompt = () => ${JSON.stringify(name)}`); await click('#saveBtn');
+    await waitFor(`patchName === ${JSON.stringify(name)} && $('#patchList').selectedOptions[0].text === ${JSON.stringify(name)}`, name + ' in the list');
+    eq(await ev(`$('#toast').innerText.includes(${JSON.stringify(name + '.json')})`), true, 'says where it is');
+  }
+  // A name that can't be: asked again. One that is there: replaced only if you say so.
+  await ev(`window.asked = []; window.prompt = t => (asked.push(t), ['a/b', 'default', null][asked.length - 1]); window.confirm = t => (asked.push(t), false)`);
+  await ev(`prompt = t => { asked.push(t); return ['a/b', 'default', null][asked.filter(x => /Save the/.test(x)).length - 1]; }`);
+  await click('#saveBtn'); await sleep(200);
+  eq(await ev(`[asked.length, /Not saved/.test(asked[1]), /already/.test(asked[2]), patchName].join()`), '4,true,true,with_underline', 'the questions');
+});
 await step('no JavaScript errors', async () => { eq([...errors, ...await ev('window.__viewErrors || []')].slice(0, 3), [], 'errors'); });
 console.log(failed ? failed + ' failed' : 'all passed');
 process.exit(failed ? 1 : 0);
