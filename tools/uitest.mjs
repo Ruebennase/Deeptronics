@@ -15,7 +15,7 @@ const step = async (name, f) => {
   if (only && !only.split('|').some(o => name.includes(o))) return;
   const t = Date.now();
   try { await f(); console.log('ok  ', name, Date.now() - t, 'ms'); }
-  catch (err) { failed++; console.log('FAIL', name, '\n    ', String(err.message || err).split('\n')[0].slice(0, 400)); if (pics) await shot(`${pics}/fail-${failed}.png`);
+  catch (err) { failed++; console.log('FAIL', name, '\n    ', (t => t.length > 500 ? t.slice(0, 150) + ' … ' + t.slice(-330) : t)(String(err.message || err).replace(/\s+/g, ' '))); if (pics) await shot(`${pics}/fail-${failed}.png`);
     if (process.env.STATE) console.log(await ev(`JSON.stringify([graph.nodes.map(n => [n.id, n.type, n.x | 0, n.y | 0]).slice(0, 8), [...built], nodesEl.children.length, nodesEl.innerText.slice(0, 200), view, base, layingOut, __layoutMs.slice(-3)])`)); }
 };
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)}, want ${JSON.stringify(b)}`); };
@@ -24,6 +24,16 @@ const node = id => `.node[data-id="${id}"]`;
 const pin = (id, dir, p) => `${node(id)} .port.${dir}[data-port="${p}"] .dot`;
 const byType = t => ev(`graph.nodes.filter(n => n.type === '${t}').map(n => n.id)`);
 const click = async sel => { const c = await center(sel); await mouse('mouseMoved', c.x, c.y, { buttons: 0 }); await mouse('mousePressed', c.x, c.y); await mouse('mouseReleased', c.x, c.y); };
+// answer types into the page's own question (null: only the button) and presses its button.
+const answer = async (text, button = '.primary') => {
+  await waitFor(`document.querySelector('.ask[open]')`, 'the question');
+  const said = await ev(`document.querySelector('.ask p').innerText`);
+  if (text !== null) { await ev(`document.querySelector('.ask input').select()`); await type(text); }
+  await ev(`document.querySelector('.ask').old = true`);
+  if (button) await click('.ask ' + button); else for (const t of ['keyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type: t, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(t === 'keyDown' ? { text: '\r' } : {}) }); // (a form wants the character)
+  await waitFor(`!document.querySelector('.ask')?.old`, 'the question goes');
+  return said;
+};
 const dbl = async (x, y) => { for (const n of [1, 2]) { await mouse('mousePressed', x, y, { clickCount: n }); await mouse('mouseReleased', x, y, { clickCount: n }); } };
 const add = async (what, t, x, y) => { // through the finder
   const had = await byType(t);
@@ -74,9 +84,12 @@ await step('a junction is one dot; alone it stands out and goes with Tidy up', a
   for (const id of await byType('junction')) await ev(`send({ op: 'remove', node: '${id}' })`); // (left by the step before)
   await waitFor(`!graph.nodes.some(n => n.type === 'junction')`, 'none'); await settled();
   const had = [];
-  await ev(`send({ op: 'add', type: 'junction', x: 500, y: 700 })`);
+  // (below the others, in view: what is far outside isn't drawn)
+  await ev(`(() => { const l = nodeById('${led}'); send({ op: 'add', type: 'junction', x: l.x, y: l.y + 250 }); fitView(); })()`);
+  await sleep(200); await ev('fitView()');
   await waitFor(`graph.nodes.filter(n => n.type === 'junction').length === ${had.length + 1}`, 'a junction');
   const j = (await byType('junction')).find(id => !had.includes(id));
+  await waitFor(`document.querySelector('${pin(j, 'out', 'b')}')`, 'it is drawn'); await settled();
   const at = d => ev(`(() => { const r = document.querySelector('${pin(j, 'DIR', 'PIN')}'.replace('DIR', '${d}').replace('PIN', '${d === 'in' ? 'a' : 'b'}')).getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()`);
   eq(await at('in'), await at('out'), 'both pins in one place');
   eq(await ev(`nodeEl('${j}').classList.contains('lone')`), true, 'it stands out');
@@ -327,10 +340,9 @@ await step('the tutor knows the place, points and offers a circuit', async () =>
   const top = await ev(`graph.nodes.find(n => !n.parent && n.type !== 'cluster' && n.type !== 'note').id`);
   await say('point at ' + top, `pointed.has('${top}')`, 'it points');
   await waitFor(`nodeEl('${top}')?.getBoundingClientRect().width >= 60`, 'the part at the top level in view', 6000);
-  await ev(`window.confirm = () => true`);
   await say('offer a1_first_light', `document.querySelector('.aioffer')`, 'the button');
   eq(await ev('patchName'), 'd2_quartz_watch', 'still open');
-  await ev(`document.querySelector('.aioffer').click()`); await waitFor(`patchName === 'a1_first_light'`, 'it opens');
+  await ev(`document.querySelector('.aioffer').click()`); await answer(null); await waitFor(`patchName === 'a1_first_light'`, 'it opens');
   await settled();
   await say('echo', `/get_patch again/.test(${last})`, 'the change is told');
   await click('#aiBtn');
@@ -342,7 +354,8 @@ await step('the synthesizer keeps up, and can be played', async () => {
   await sleep(2500);
   const loud = () => ev(`wireNow.v[graph.wires.findIndex(w => w.from === graph.nodes.find(n => n.label === 'envelope').id && w.out === 'loudness')]`);
   const before = await loud();
-  await click(node((await byType('keyboard'))[0]) + ' [tabindex]');
+  const keys = node((await byType('keyboard'))[0]) + ' [tabindex]';
+  await waitFor(`document.querySelector('${keys}')`, 'the keyboard is drawn'); await click(keys);
   await key('g', 'KeyG');
   await waitFor(`wireNow.v[graph.wires.findIndex(w => w.from === graph.nodes.find(n => n.label === 'envelope').id && w.out === 'loudness')] > ${before} + 3`, 'a note is struck');
   if (pics) await shot(`${pics}/synth.png`);
@@ -420,16 +433,25 @@ await step('Claude: shows what it does and for how long, and says when it was cu
 });
 await step('save: any name a file can have, shown as it is; files dropped in appear', async () => {
   await load('default');
+  // (A browser may answer its own dialogs with "cancelled", unseen: ours must not need them.)
+  await ev(`window.prompt = () => null; window.confirm = () => false`);
   for (const name of ['analog Mandelbrot 2.0', 'Apfelmännchen', 'with_underline']) {
-    await ev(`window.prompt = () => ${JSON.stringify(name)}`); await click('#saveBtn');
+    await click('#saveBtn'); await answer(name, name === 'with_underline' ? '' : '.primary'); // (that one with Enter)
     await waitFor(`patchName === ${JSON.stringify(name)} && $('#patchList').selectedOptions[0].text === ${JSON.stringify(name)}`, name + ' in the list');
     eq(await ev(`$('#toast').innerText.includes(${JSON.stringify(name + '.json')})`), true, 'says where it is');
   }
   // A name that can't be: asked again. One that is there: replaced only if you say so.
-  await ev(`window.asked = []; window.prompt = t => (asked.push(t), ['a/b', 'default', null][asked.length - 1]); window.confirm = t => (asked.push(t), false)`);
-  await ev(`prompt = t => { asked.push(t); return ['a/b', 'default', null][asked.filter(x => /Save the/.test(x)).length - 1]; }`);
-  await click('#saveBtn'); await sleep(200);
-  eq(await ev(`[asked.length, /Not saved/.test(asked[1]), /already/.test(asked[2]), patchName].join()`), '4,true,true,with_underline', 'the questions');
+  await click('#saveBtn'); await answer('a/b');
+  eq(/Not saved/.test(await answer('default')), true, 'says why not');
+  eq(/already/.test(await answer(null, 'button[type=button]')), true, 'asks before it replaces');
+  await answer(null, 'button[type=button]');
+  eq(await ev(`[patchName, !!document.querySelector('.ask')].join()`), 'with_underline,false', 'cancelled');
+  // The keys of the canvas rest meanwhile: Backspace deletes no part.
+  await ev(`select({ kind: 'node', id: graph.nodes[0].id })`); const parts = await ev('graph.nodes.length');
+  await click('#loadBtn'); await waitFor(`document.querySelector('.ask[open]')`, 'the question'); await key('Backspace', 'Backspace'); await sleep(200);
+  await answer(null, 'button[type=button]'); eq(await ev('graph.nodes.length'), parts, 'parts');
+  // No answer, or a refusal, is said.
+  await ev(`notSaved('the disk is full')`); eq(await answer(null), 'Not saved: the disk is full', 'the reason');
 });
 await step('no JavaScript errors', async () => { eq([...errors, ...await ev('window.__viewErrors || []')].slice(0, 3), [], 'errors'); });
 console.log(failed ? failed + ' failed' : 'all passed');

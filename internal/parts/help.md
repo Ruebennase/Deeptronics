@@ -1239,6 +1239,9 @@ Leave the read-only view: this window shows the live patch again, which you can 
 Save the current patch under a name (in the circuits folder). Blanks and
 umlauts are fine; the file gets exactly this name.
 
+Afterwards it says where the file is. If it could not be saved, it says
+so and why.
+
 It asks before it replaces another circuit. Patches are plain JSON
 files: you can copy them, share them, or keep them in git.
 

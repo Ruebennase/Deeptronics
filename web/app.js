@@ -198,9 +198,10 @@ function handle(m) {
     case 'added': select({ kind: 'node', id: m.node }); break;
     case 'opened': select({ kind: 'node', id: m.node }); goInto(m.node); break; // ("Look inside")
     case 'duplicated': if (m.nodes?.length) select(m.nodes.length === 1 ? { kind: 'node', id: m.nodes[0] } : { kind: 'nodes', ids: m.nodes }); break;
-    case 'saved': patchName = m.name; renderPatchControls(); toast(`Saved: ${m.path}`); break;
+    case 'saved': clearTimeout(saveTimer); patchName = m.name; renderPatchControls(); toast(`Saved: ${m.path}`); break;
     case 'loaded':
       $('#faults')?.remove(); // (they were the other circuit's)
+      goingTo++; handsOn = performance.now(); pointed.clear(); // (so was a part the view was on its way to: here its id is another part's)
       patchName = m.name; renderPatchControls();
       // A patch you load is laid out at once: the engine sent its state
       // before this reply, so it's drawn. Its widgets get their first
@@ -213,6 +214,7 @@ function handle(m) {
     case 'error':
       if (m.op === 'ai_talk') talkState('');
       if (m.op === 'ai_key') { aiKeySay(m.msg, true); break; }
+      if (m.op === 'save') { notSaved(m.msg.replace(/^not saved: /, '')); break; }
       toast(m.msg);
       break;
   }
@@ -3572,8 +3574,8 @@ function openCardMenu(id, at) {
     h('span', {}, label), key ? h('span', { class: 'dim' }, key) : null);
   const card = [
     item(n.note ? 'Edit note…' : 'Note…', '', 'ui:cardnote', () => editNote(id), true),
-    item('Rename…', '', 'ui:rename', () => {
-      const label = prompt(`Name for this ${n.title} node (empty = default):`, n.label || '');
+    item('Rename…', '', 'ui:rename', async () => {
+      const label = await askText(`Name for this ${n.title} node (empty = default):`, n.label || '', 'Rename');
       if (label !== null) send({ op: 'label', node: id, label });
     }, true),
     ...(isPortNode(n) ? [] : [item('Duplicate', '⌘D', 'ui:duplicate', () => duplicate([id]), true)]),
@@ -3607,8 +3609,8 @@ function openCardMenu(id, at) {
   cmenuEl = h('div', { id: 'cmenu', 'data-help-type': 'cluster', style: `left:${Math.round(at.left)}px;top:${Math.round(at.bottom + 2)}px` },
     ...card, h('div', { class: 'cmsep' }),
     ...(n.closed ? [item('Close again', '', 'ui:closeagain', () => { actOn('new'); send({ op: 'closeagain', node: id }); })] : []),
-    item('Save to library…', '', 'ui:save', () => {
-      const name = prompt('Save to your library as (letters, digits, spaces, - and _):', n.label || 'Group');
+    item('Save to library…', '', 'ui:save', async () => {
+      const name = await askText('Save to your library as (letters, digits, spaces, - and _):', n.label || 'Group', 'Save');
       if (name) send({ op: 'savecluster', node: id, name: name.trim() });
     }),
     item('Ungroup', '⇧⌘G', 'ui:ungroup', () => send({ op: 'ungroup', node: id })),
@@ -3957,10 +3959,10 @@ canvas.addEventListener('dblclick', e => {
   nameEdgePort(erow.closest('.node').dataset.id, erow.classList.contains('out') ? 'out' : 'in', erow.dataset.port);
 }, true);
 
-function nameEdgePort(cid, dir, key) {
+async function nameEdgePort(cid, dir, key) {
   const P = edgePortNode(cid, dir, key), p = implicitPorts.get(cid)?.[dir].find(q => q.key === key);
   const suggest = P ? (anon(P) ? portNameOf(P) : key) : dir === 'in' ? (p?.inner.find(x => x.port && !x.port.startsWith(IMPLICIT))?.port || 'in') : (p?.src?.out || 'out');
-  const name = prompt(P && !anon(P) ? 'Rename this port (empty: no name):' : 'Name this port:', suggest);
+  const name = await askText(P && !anon(P) ? 'Rename this port (empty: no name):' : 'Name this port:', suggest);
   if (name === null) return;
   const nm = name.trim();
   actOn(cid);
@@ -4267,11 +4269,11 @@ canvas.addEventListener('wheel', e => {
   applyView();
 }, { passive: false });
 
-canvas.addEventListener('dblclick', e => {
+canvas.addEventListener('dblclick', async e => {
   const title = e.target.closest('.title');
   if (title) {
     const n = nodeById(title.closest('.node').dataset.id);
-    const label = prompt(`Name for this ${n.title} node (empty = default):`, n.label || '');
+    const label = await askText(`Name for this ${n.title} node (empty = default):`, n.label || '', 'Rename');
     if (label !== null) send({ op: 'label', node: n.id, label });
     return;
   }
@@ -4407,6 +4409,29 @@ finderInput.addEventListener('keydown', e => {
 });
 finderInput.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== finderInput) closeFinder(); }, 100)); // (not one opened again meanwhile)
 
+// ------------------------------------------------------ questions
+//
+// Our own, not the browser's prompt and confirm: a browser can suppress
+// those, and then answers "cancelled" without showing anything.
+
+// ask shows a question with a text field or without; only: nothing to cancel.
+function ask(text, field, yes, only) {
+  return new Promise(done => {
+    let answer = null;
+    const box = h('dialog', { class: 'ask' }, h('form', { method: 'dialog', onsubmit: () => { answer = field ? field.value : true; } },
+      h('p', {}, text), field,
+      h('div', { class: 'askrow' }, only ? null : h('button', { type: 'button', onclick: () => box.close() }, 'Cancel'), h('button', { class: 'primary' }, yes))));
+    box.addEventListener('keydown', e => e.stopPropagation()); // (not the canvas' keys)
+    box.addEventListener('close', () => { box.remove(); done(answer); });
+    document.body.append(box);
+    box.showModal();
+    if (field) { field.focus(); field.select(); } else box.querySelector('.primary').focus();
+  });
+}
+// askText gives what was typed, or null if cancelled; askYes true or null.
+const askText = (text, value, yes = 'OK') => ask(text, h('input', { type: 'text', value, spellcheck: 'false', autocomplete: 'off' }), yes);
+const askYes = (text, yes = 'OK', only = false) => ask(text, null, yes, only);
+
 // ------------------------------------------------------ patch controls
 
 let listShown = null; // the circuit the list was last drawn for
@@ -4435,27 +4460,31 @@ if (BROWSE) {
   for (const id of ['#loadBtn', '#saveBtn', '#clearBtn', '#aiBtn']) $(id).hidden = true;
 }
 
-$('#loadBtn').onclick = () => {
+$('#loadBtn').onclick = async () => {
   const name = $('#patchList').value;
-  if (name && confirm(`Load "${name}"? The current patch is replaced; save it first to keep it.`)) {
+  if (name && await askYes(`Load "${name}"? The current patch is replaced; save it first to keep it.`, 'Load')) {
     send({ op: 'load', name });
   }
 };
-$('#saveBtn').onclick = () => {
+let saveTimer; // runs while a save has not been answered
+const notSaved = why => { clearTimeout(saveTimer); askYes('Not saved: ' + why, 'OK', true); };
+$('#saveBtn').onclick = async () => {
   // Asks again, with what you typed, until it can be saved or you cancel.
   for (let name = patchName || 'my circuit', why = ''; ;) {
-    name = prompt(why + 'Save the circuit under this name:', name)?.trim();
+    name = (await askText(why + 'Save the circuit under this name:', name, 'Save'))?.trim();
     if (!name) return;
     if (/^[.]|[/\\:*?"<>|]/.test(name) || name.length > 100 || name === '_autosave') { why = 'Not saved yet: a file name can\'t start with a dot, contain / \\ : * ? " < > | or be longer than 100 letters.\n\n'; continue; }
-    if (ws?.readyState !== WebSocket.OPEN) { alert('Not saved: there is no connection to Deeptronics. Is it still running?'); return; }
     const there = patches.find(p => p.normalize().toLowerCase() === name.normalize().toLowerCase()); // (a Mac's files don't tell A from a)
-    if (there && there !== patchName && !confirm(`There is already a circuit "${there}". Replace it?`)) { why = ''; continue; }
+    if (there && there !== patchName && !await askYes(`There is already a circuit "${there}". Replace it?`, 'Replace')) { why = ''; continue; }
+    if (ws?.readyState !== WebSocket.OPEN) { notSaved('there is no connection to Deeptronics. Is it still running?'); return; }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => notSaved('Deeptronics did not answer. Is it still running?'), 5000);
     send({ op: 'save', name });
     return;
   }
 };
-$('#clearBtn').onclick = () => {
-  if (confirm('Start an empty patch? The current one is replaced; save it first to keep it.')) send({ op: 'clear' });
+$('#clearBtn').onclick = async () => {
+  if (await askYes('Start an empty patch? The current one is replaced; save it first to keep it.', 'Start empty')) send({ op: 'clear' });
 };
 
 // --------------------------------------------------------------- misc
@@ -4762,8 +4791,8 @@ function aiMessage(m, old) { // (old: from the log, shown again after a reload)
       if (!old) pointAt(m.nodes);
       return;
     case 'offer':
-      add(h('button', { class: 'aioffer', 'data-help': 'ui:offer', onclick: () => {
-        if (confirm(`Open "${m.name}"? It takes the place of the circuit on the canvas; save that first to keep it.`)) send({ op: 'load', name: m.name });
+      add(h('button', { class: 'aioffer', 'data-help': 'ui:offer', onclick: async () => {
+        if (await askYes(`Open "${m.name}"? It takes the place of the circuit on the canvas; save that first to keep it.`, 'Open')) send({ op: 'load', name: m.name });
       } }, '▸ Open ' + m.name));
       return;
     case 'shortened': add(h('div', { class: 'aitool' }, '✂ The conversation got long: its older part is now a summary.')); return;
