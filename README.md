@@ -9,7 +9,7 @@ An electronics studio in your browser. Build a circuit, watch the volts and the 
 - **You can measure.** Voltmeter, ammeter, oscilloscope, X-Y scope. Slow time down until you see single gates switch.
 - **It explains.** Every part, pin and value has a text: point at it. An optional AI tutor explains, measures, finds faults and builds with you.
 
-**[The guide](docs/guide.md)** shows all of it, with many pictures: your first circuit, measuring, looking inside, a tour of the 28 circuits, the tutor, and every shortcut.
+**[The guide](docs/guide.md)** shows all of it, with many pictures: your first circuit, measuring, looking inside, a tour of the 28 circuits, the tutor, and every shortcut. **[How it simulates](docs/simulation.md)** is for those who want to know the physics and the maths behind it, and how exact it is.
 
 ## Start
 

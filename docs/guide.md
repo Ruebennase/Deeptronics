@@ -502,6 +502,8 @@ Rest the mouse on any of them for an explanation.
 
 **So** Deeptronics is good for understanding, and for trying an idea before you pick up the soldering iron. It doesn't replace the test on the bench. Above all, never use it to judge whether something is safe, least of all with mains voltage.
 
+**If you want to know exactly**, read [How Deeptronics simulates](simulation.md): the equations of every part, how they are solved, how far the results are from the exact formulas, and what is left out.
+
 ---
 
 ## When something goes wrong
