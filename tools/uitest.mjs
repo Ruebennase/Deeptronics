@@ -379,7 +379,10 @@ await step('an API key: entered in the panel, checked, kept nowhere', async () =
   const enter = async k => { await click('[data-key=openai]'); await type(k); await key('Enter', 'Enter'); };
   await enter('sk-wrong-1'); await waitFor(`/doesn't accept/.test($('#aiKeySays').innerText)`, 'a wrong key is refused');
   eq(await ev(`$('[data-key=openai]').value`), '', 'the field is empty');
+  await click('[data-key=anthropic]'); await type('sk-ant-browsertest-half');
+  await ev(`aiLog.append(h('div', { class: 'aimsg user', id: 'stays' }, 'a question'))`);
   await enter('sk-browsertest-1'); await waitFor(`/works/.test($('#aiKeySays').innerText)`, 'a good key is taken');
+  eq(await ev(`[$('[data-key=anthropic]').value, !!$('#stays')]`), ['sk-ant-browsertest-half', true], 'the other field and the chat stay');
   if (pics) await shot(`${pics}/keys.png`);
   await cdp('Page.reload'); await sleep(1500); await waitFor(`typeof ai !== 'undefined' && ai.keys?.list.find(k => k.id === 'openai').from === 'typed'`, 'known after a reload', 6000);
   eq(await ev(`[JSON.stringify({ ...localStorage }), JSON.stringify({ ...sessionStorage }), document.cookie, document.documentElement.outerHTML, JSON.stringify(ai), JSON.stringify(window.__msgs || [])].some(s => s.includes('browsertest') || s.includes('sk-wrong'))`), false, 'a key in the browser');

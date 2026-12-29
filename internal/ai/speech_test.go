@@ -154,7 +154,7 @@ func TestSpeechReportsAPIErrors(t *testing.T) {
 	}))
 	defer srv.Close()
 	mic := &fakeMic{}
-	s := &Speech{src: mic, key: "bad", baseURL: srv.URL}
+	s := &Speech{src: mic, Key: "bad", baseURL: srv.URL}
 	s.Start()
 	time.Sleep(400 * time.Millisecond)
 	if _, err := s.Stop(context.Background(), ""); err == nil || !strings.Contains(err.Error(), "Incorrect API key") {

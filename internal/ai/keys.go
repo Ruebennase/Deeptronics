@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -31,6 +33,9 @@ var KeyKinds = []struct{ ID, Title, Env string }{
 func NewKeys(getenv func(string) string) *Keys {
 	return &Keys{getenv: getenv, typed: map[string]string{}}
 }
+
+// Format: printed, the keys say nothing.
+func (*Keys) Format(f fmt.State, _ rune) { io.WriteString(f, "Keys{…}") }
 
 // Getenv is os.Getenv with the entered keys in front.
 func (k *Keys) Getenv(name string) string {
@@ -61,9 +66,8 @@ func (k *Keys) Info() map[string]any {
 }
 
 // Set checks a key with its provider (listing the models costs nothing) and
-// remembers it; "" forgets it. note says what is worth knowing even
-// though it worked.
-func (k *Keys) Set(ctx context.Context, id, key string) (note string, err error) {
+// remembers it; "" forgets it. A key that couldn't be checked isn't taken.
+func (k *Keys) Set(ctx context.Context, id, key string) error {
 	env := ""
 	for _, kind := range KeyKinds {
 		if kind.ID == id {
@@ -71,36 +75,12 @@ func (k *Keys) Set(ctx context.Context, id, key string) (note string, err error)
 		}
 	}
 	if env == "" {
-		return "", fmt.Errorf("no provider %q", id)
+		return fmt.Errorf("no provider %q", id)
 	}
 	key = strings.TrimSpace(key)
 	if key != "" {
-		if strings.ContainsFunc(key, func(r rune) bool { return r <= ' ' || r > '~' }) {
-			return "", errors.New("not taken: this isn't a key (it has blanks or special characters in it)")
-		}
-		if claude := strings.HasPrefix(key, "sk-ant-"); claude && id == "openai" {
-			return "", errors.New("not taken: this is a key for Claude, not for OpenAI")
-		}
-		for _, p := range ProvidersFromEnv(func(name string) string {
-			switch {
-			case name == env:
-				return key
-			case strings.HasSuffix(name, "_API_KEY"):
-				return ""
-			}
-			return k.getenv(name)
-		}) {
-			ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
-			_, err := p.Models(ctx)
-			cancel()
-			var refused *refusal
-			if errors.As(err, &refused) && refused.status == http.StatusUnauthorized {
-				return "", fmt.Errorf("not taken: %s doesn't accept this key", p.Title())
-			}
-			if err != nil {
-				// (No network, or a key that may chat but not list models.)
-				note = "Taken, but it couldn't be checked: " + strings.ReplaceAll(err.Error(), key, "…")
-			}
+		if err := k.check(ctx, id, env, key); err != nil {
+			return err
 		}
 	}
 	k.mu.Lock()
@@ -110,5 +90,61 @@ func (k *Keys) Set(ctx context.Context, id, key string) (note string, err error)
 	} else {
 		k.typed[env] = key
 	}
-	return note, nil
+	return nil
+}
+
+func (k *Keys) check(ctx context.Context, id, env, key string) error {
+	if strings.ContainsFunc(key, func(r rune) bool { return r <= ' ' || r > '~' }) {
+		return errors.New("not taken: this isn't a key (it has blanks or special characters in it)")
+	}
+	if claude := strings.HasPrefix(key, "sk-ant-"); claude && id == "openai" {
+		return errors.New("not taken: this is a key for Claude, not for OpenAI")
+	}
+	for _, p := range ProvidersFromEnv(func(name string) string {
+		switch {
+		case name == env:
+			return key
+		case strings.HasSuffix(name, "_API_KEY"):
+			return ""
+		}
+		return k.getenv(name)
+	}) {
+		ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+		_, err := p.Models(ctx)
+		cancel()
+		var refused *refusal
+		switch {
+		case err == nil:
+		case errors.As(err, &refused) && refused.status == http.StatusUnauthorized:
+			return fmt.Errorf("not taken: %s doesn't accept this key", p.Title())
+		case errors.As(err, &refused) && refused.status == http.StatusForbidden:
+			return fmt.Errorf("not taken: this key isn't allowed to list the models of %s, so it can't be checked: give it that permission, or use another", p.Title())
+		default:
+			return fmt.Errorf("not taken, because it couldn't be checked: %s", hideKeys(err.Error(), Secret(key)))
+		}
+	}
+	return nil
+}
+
+// Secret is a key that can't be printed by accident: whatever writes it
+// (a log, an error, JSON) gets dots.
+type Secret string
+
+func (Secret) String() string               { return "…" }
+func (Secret) GoString() string             { return "…" }
+func (Secret) Format(f fmt.State, _ rune)   { io.WriteString(f, "…") }
+func (Secret) MarshalText() ([]byte, error) { return []byte("…"), nil }
+
+// quotedKey: what a company quotes of a key in its error messages, partly
+// starred out.
+var quotedKey = regexp.MustCompile(`\bsk-[^\s"'<>,;:()]+`)
+
+// hideKeys takes keys out of a message.
+func hideKeys(msg string, keys ...Secret) string {
+	for _, k := range keys {
+		if k != "" {
+			msg = strings.ReplaceAll(msg, string(k), "…")
+		}
+	}
+	return quotedKey.ReplaceAllString(msg, "…")
 }

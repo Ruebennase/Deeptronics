@@ -40,7 +40,7 @@ const (
 // Speech records and transcribes.
 type Speech struct {
 	src     TalkSource
-	key     string
+	Key     Secret // (exported: fmt prints private fields without asking their type)
 	baseURL string
 	model   string // the model to use; "" = find one (see candidates)
 	fixed   bool   // model was set by DEEPTRONICS_TRANSCRIBE_MODEL: never replaced
@@ -60,7 +60,7 @@ func SpeechFromEnv(getenv func(string) string, src TalkSource) *Speech {
 		return nil
 	}
 	m := getenv("DEEPTRONICS_TRANSCRIBE_MODEL")
-	return &Speech{src: src, key: k, baseURL: getenv("DEEPTRONICS_OPENAI_BASE_URL"), model: m, fixed: m != ""}
+	return &Speech{src: src, Key: Secret(k), baseURL: getenv("DEEPTRONICS_OPENAI_BASE_URL"), model: m, fixed: m != ""}
 }
 
 func (s *Speech) url(path string) string {
@@ -207,7 +207,7 @@ func (s *Speech) candidates(ctx context.Context) ([]string, error) {
 	var r struct {
 		Data []model `json:"data"`
 	}
-	if err := postJSON(ctx, "GET", s.url("/v1/models"), map[string]string{"Authorization": "Bearer " + s.key}, nil, &r); err != nil {
+	if err := postJSON(ctx, "GET", s.url("/v1/models"), map[string]string{"Authorization": "Bearer " + string(s.Key)}, nil, &r); err != nil {
 		return nil, fmt.Errorf("model list: %w", err)
 	}
 	has := map[string]bool{}
@@ -253,7 +253,7 @@ func (s *Speech) transcribe(ctx context.Context, model string, wav []byte, promp
 		return "", 0, err
 	}
 	req.Header.Set("Content-Type", mw.FormDataContentType())
-	req.Header.Set("Authorization", "Bearer "+s.key)
+	req.Header.Set("Authorization", "Bearer "+string(s.Key))
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		return "", 0, err
@@ -270,9 +270,9 @@ func (s *Speech) transcribe(ctx context.Context, model string, wav []byte, promp
 			} `json:"error"`
 		}
 		if json.Unmarshal(data, &e) == nil && e.Error.Message != "" {
-			return "", resp.StatusCode, fmt.Errorf("transcription with %s: %s (HTTP %d)", model, e.Error.Message, resp.StatusCode)
+			return "", resp.StatusCode, fmt.Errorf("transcription with %s: %s (HTTP %d)", model, hideKeys(e.Error.Message, s.Key), resp.StatusCode)
 		}
-		return "", resp.StatusCode, fmt.Errorf("transcription with %s: HTTP %d: %.200s", model, resp.StatusCode, data)
+		return "", resp.StatusCode, fmt.Errorf("transcription with %s: HTTP %d: %.200s", model, resp.StatusCode, hideKeys(string(data), s.Key))
 	}
 	var r struct {
 		Text string `json:"text"`

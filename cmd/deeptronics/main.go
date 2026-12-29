@@ -80,6 +80,9 @@ func main() {
 		log.Fatalf("clusters folder: %v", err)
 	}
 	srv.SetClusterDir(*clusterDir)
+	if host, _, err := net.SplitHostPort(*addr); err == nil {
+		srv.SetHost(host)
+	}
 	if eng != nil {
 		srv.SetUnmute(eng.Unmute)
 	}

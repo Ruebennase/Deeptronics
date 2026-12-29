@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -97,15 +98,18 @@ func postJSON(ctx context.Context, method, url string, headers map[string]string
 		return err
 	}
 	if resp.StatusCode/100 != 2 {
+		hide := func(s string) string {
+			return hideKeys(s, Secret(headers["x-api-key"]), Secret(strings.TrimPrefix(headers["Authorization"], "Bearer ")))
+		}
 		var e struct {
 			Error struct {
 				Message string `json:"message"`
 			} `json:"error"`
 		}
 		if json.Unmarshal(data, &e) == nil && e.Error.Message != "" {
-			return &refusal{resp.StatusCode, fmt.Sprintf("%s (HTTP %d)", e.Error.Message, resp.StatusCode)}
+			return &refusal{resp.StatusCode, fmt.Sprintf("%s (HTTP %d)", hide(e.Error.Message), resp.StatusCode)}
 		}
-		return &refusal{resp.StatusCode, fmt.Sprintf("HTTP %d: %.300s", resp.StatusCode, data)}
+		return &refusal{resp.StatusCode, fmt.Sprintf("HTTP %d: %.300s", resp.StatusCode, hide(string(data)))}
 	}
 	return json.Unmarshal(data, out)
 }

@@ -68,6 +68,7 @@ type Server struct {
 
 	keys        *ai.Keys // the API keys (nil in tests)
 	keysChanged func()
+	host        string // the name from -addr
 }
 
 // SetSpeech enables spoken commands (push-to-talk → text in the AI box).
@@ -162,7 +163,13 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/", http.FileServerFS(s.web))
 	mux.HandleFunc("/ws", s.serveWS)
-	return mux
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !s.ownName(r.Host) {
+			http.Error(w, "Open Deeptronics as http://localhost, by this computer's IP number, or by the name you gave with -addr.", http.StatusForbidden)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
 }
 
 // Run sends live views to browsers and autosaves until ctx ends.
@@ -295,25 +302,27 @@ func loopback(addr string) bool {
 	return err == nil && a.Addr().Unmap().IsLoopback()
 }
 
-// ownName says whether the page was opened under a name of this computer.
-// (Another website can have its own name lead here; then "the same
-// origin" proves nothing.)
-func ownName(host string) bool {
+// SetHost: the name from -addr, under which the page opens too.
+func (s *Server) SetHost(name string) { s.host = strings.ToLower(name) }
+
+// ownName says whether the page was opened under an address of this
+// computer: localhost, an IP number, or the name given with -addr.
+// (Another website can have its own name lead here, on the local network
+// also one ending in .local; then "the same origin" proves nothing. An IP
+// number can't be made to lead elsewhere.)
+func (s *Server) ownName(host string) bool {
 	if h, _, err := net.SplitHostPort(host); err == nil {
 		host = h
 	}
 	host = strings.ToLower(strings.Trim(host, "[]"))
 	_, err := netip.ParseAddr(host)
-	return err == nil || host == "localhost" || strings.HasSuffix(host, ".localhost") || strings.HasSuffix(host, ".local") || !strings.Contains(host, ".")
+	return err == nil || host == "localhost" || (s.host != "" && host == s.host)
 }
 
 func (s *Server) serveWS(w http.ResponseWriter, r *http.Request) {
 	// Accept checks that the page asking is our own page (same origin),
-	// so another website open in your browser can't drive the engine.
-	if !ownName(r.Host) {
-		http.Error(w, "open Deeptronics as http://localhost", http.StatusForbidden)
-		return
-	}
+	// so another website open in your browser can't drive the engine
+	// (Handler has checked the name it was opened under).
 	conn, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		return
@@ -621,13 +630,12 @@ func (s *Server) applyAI(ctx context.Context, from *client, c command) (map[stri
 		if !from.here {
 			return nil, errors.New("not taken: a key would travel unencrypted; enter it on the computer Deeptronics runs on")
 		}
-		note, err := s.keys.Set(ctx, c.Provider, c.Text)
-		if err != nil {
+		if err := s.keys.Set(ctx, c.Provider, c.Text); err != nil {
 			return nil, err
 		}
 		s.keysChanged()
 		s.broadcast(map[string]any{"type": "ai_info", "ai": s.aiInfo(), "speech": s.spoken() != nil})
-		return map[string]any{"type": "ai_key", "provider": c.Provider, "removed": c.Text == "", "note": note}, nil
+		return map[string]any{"type": "ai_key", "provider": c.Provider, "removed": c.Text == ""}, nil
 	case "ai_models":
 		ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 		defer cancel()

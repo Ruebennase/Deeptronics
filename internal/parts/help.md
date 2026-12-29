@@ -1280,6 +1280,7 @@ Only providers with an API key appear here: enter one with 🔑.
 Enter, replace or forget the API keys for the tutor.
 
 A key is checked with its company (that costs nothing) and works at once.
+One that is refused or can't be checked isn't taken; the one before stays.
 It is stored nowhere, neither on disk nor in the browser: it lives in the
 memory of the program until you quit it, so you enter it again after the
 next start. If you'd rather not, set OPENAI_API_KEY or ANTHROPIC_API_KEY

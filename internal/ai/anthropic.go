@@ -8,7 +8,7 @@ import (
 
 // Anthropic talks to Claude through the Messages API.
 type Anthropic struct {
-	Key     string
+	Key     Secret
 	BaseURL string // default https://api.anthropic.com
 	Model   string // default model; "" means DefaultModel()
 }
@@ -31,7 +31,7 @@ func (a *Anthropic) url(path string) string {
 }
 
 func (a *Anthropic) headers() map[string]string {
-	return map[string]string{"x-api-key": a.Key, "anthropic-version": "2023-06-01"}
+	return map[string]string{"x-api-key": string(a.Key), "anthropic-version": "2023-06-01"}
 }
 
 func (a *Anthropic) Models(ctx context.Context) ([]string, error) {

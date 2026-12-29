@@ -183,7 +183,7 @@ function handle(m) {
     case 'ai_heard': talkHeard(m.text); break;
     case 'ai': aiMessage(m); break;
     case 'ai_models': aiModels(m); break;
-    case 'ai_info': aiHello(m.ai); talkHello(!!m.speech); break;
+    case 'ai_info': aiKeysChanged(m.ai); talkHello(!!m.speech); break;
     case 'ai_key': aiKeySaved(m); break;
     case 'state': setGraph(m.state); break;
     case 'faults': showFaults(m.faults || []); break;
@@ -4474,7 +4474,12 @@ function aiTogglePanel(open) {
 }
 $('#aiBtn').addEventListener('click', () => aiTogglePanel($('#ai').hidden));
 
-function aiHello(info) {
+// aiKeysChanged: a key came or went: only what depends on it is drawn
+// anew, the chat stays as it is.
+function aiKeysChanged(info) {
+  if (aiLog.querySelector('.aimsg:not(.info)')) aiSetProviders(info); else aiHello(info);
+}
+function aiSetProviders(info) {
   ai.providers = info?.providers || [];
   ai.keys = info?.keys || null;
   $('#aiKeysBtn').hidden = !ai.keys;
@@ -4484,6 +4489,9 @@ function aiHello(info) {
   const saved = localStorage.getItem('deeptronics.aiProvider');
   if (ai.providers.some(p => p.id === saved)) sel.value = saved;
   aiShowModel();
+}
+function aiHello(info) {
+  aiSetProviders(info);
   aiLog.replaceChildren();
   if (!ai.providers.length) {
     aiLog.append(h('div', { class: 'aimsg info' },
@@ -4510,6 +4518,8 @@ function aiKeysShow(open) {
   open = open && !!ai.keys;
   box.hidden = !open;
   $('#aiKeysBtn').classList.toggle('on', open);
+  // (what is half typed in a field stays)
+  const typed = new Map([...box.querySelectorAll('.secret')].map(f => [f.dataset.key, { text: f.value, at: f === document.activeElement ? [f.selectionStart, f.selectionEnd] : null }]));
   box.replaceChildren();
   if (!open) return;
   for (const k of ai.keys.list) {
@@ -4530,6 +4540,10 @@ function aiKeysShow(open) {
     h('div', { class: 'keyrow' }, field, h('button', { onclick: save }, 'Use'),
       ...(k.from === 'typed' ? [h('button', { onclick: () => send({ op: 'ai_key', provider: k.id, text: '' }) }, 'Forget')] : [])));
   }
+  for (const f of box.querySelectorAll('.secret')) {
+    const was = typed.get(f.dataset.key);
+    if (was) { f.value = was.text; if (was.at) { f.focus(); f.setSelectionRange(...was.at); } }
+  }
   box.append(h('div', { id: 'aiKeySays' }), h('div', { class: 'dim' }, 'A key is stored nowhere, neither on disk nor in the browser: it lives in the memory of the program until you quit it. Or set OPENAI_API_KEY or ANTHROPIC_API_KEY before you start Deeptronics: then you needn\'t enter anything here. You pay the company for what the tutor uses.'));
 }
 function aiKeySay(text, bad) {
@@ -4539,7 +4553,7 @@ function aiKeySay(text, bad) {
 }
 function aiKeySaved(m) {
   aiKeysShow(true);
-  aiKeySay(m.removed ? 'Forgotten.' : m.note || 'The key works.');
+  aiKeySay(`${ai.keys?.list.find(k => k.id === m.provider)?.title || m.provider}: ${m.removed ? 'the key is forgotten.' : 'the key works.'}`);
   if (!m.removed && ai.providers.some(p => p.id === m.provider)) {
     $('#aiProvider').value = m.provider; localStorage.setItem('deeptronics.aiProvider', m.provider);
     aiShowModel(); aiRequestModels();

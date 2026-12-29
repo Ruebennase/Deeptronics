@@ -11,7 +11,7 @@ import (
 // (POST /v1/responses). Current reasoning models only accept function
 // tools there, not in the older Chat Completions API.
 type OpenAI struct {
-	Key     string
+	Key     Secret
 	BaseURL string // default https://api.openai.com
 	Model   string // default model; "" means DefaultModel()
 }
@@ -34,7 +34,7 @@ func (o *OpenAI) url(path string) string {
 }
 
 func (o *OpenAI) headers() map[string]string {
-	return map[string]string{"Authorization": "Bearer " + o.Key}
+	return map[string]string{"Authorization": "Bearer " + string(o.Key)}
 }
 
 // Models lists the key's chat models. The list also holds embedding,

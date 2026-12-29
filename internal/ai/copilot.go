@@ -91,10 +91,10 @@ func (c *Copilot) available() []Provider {
 func ProvidersFromEnv(getenv func(string) string) []Provider {
 	var ps []Provider
 	if k := getenv("ANTHROPIC_API_KEY"); k != "" {
-		ps = append(ps, &Anthropic{Key: k, Model: getenv("DEEPTRONICS_CLAUDE_MODEL"), BaseURL: getenv("DEEPTRONICS_ANTHROPIC_BASE_URL")})
+		ps = append(ps, &Anthropic{Key: Secret(k), Model: getenv("DEEPTRONICS_CLAUDE_MODEL"), BaseURL: getenv("DEEPTRONICS_ANTHROPIC_BASE_URL")})
 	}
 	if k := getenv("OPENAI_API_KEY"); k != "" {
-		ps = append(ps, &OpenAI{Key: k, Model: getenv("DEEPTRONICS_OPENAI_MODEL"), BaseURL: getenv("DEEPTRONICS_OPENAI_BASE_URL")})
+		ps = append(ps, &OpenAI{Key: Secret(k), Model: getenv("DEEPTRONICS_OPENAI_MODEL"), BaseURL: getenv("DEEPTRONICS_OPENAI_BASE_URL")})
 	}
 	return ps
 }
