@@ -33,6 +33,7 @@ type Copilot struct {
 	history []Message
 	log     []map[string]any // what browsers have been shown, replayed to new ones
 	busy    bool
+	warned  bool      // that the conversation is long
 	since   time.Time // when the running request was asked
 	cancel  context.CancelFunc
 	types   string    // cached list_node_types result
@@ -183,7 +184,7 @@ func (c *Copilot) Ask(providerID, model, text string, at Place) error {
 	text = c.placeText(at) + text
 	go func() {
 		defer cancel()
-		err := c.run(ctx, p, model, text)
+		used, steps, err := c.run(ctx, p, model, text)
 		c.remember()
 		c.mu.Lock()
 		c.busy, c.cancel = false, nil
@@ -195,6 +196,7 @@ func (c *Copilot) Ask(providerID, model, text string, at Place) error {
 			}
 			c.show(map[string]any{"kind": "error", "text": msg})
 		}
+		c.showUsage(used, steps)
 		c.emit(map[string]any{"type": "ai", "kind": "busy", "busy": false})
 	}()
 	return nil
@@ -213,12 +215,12 @@ func (c *Copilot) Stop() {
 func (c *Copilot) Reset() {
 	c.Stop()
 	c.mu.Lock()
-	c.history, c.log, c.last = nil, nil, nil
+	c.history, c.log, c.last, c.warned = nil, nil, nil, false
 	c.mu.Unlock()
 	c.emit(map[string]any{"type": "ai", "kind": "reset"})
 }
 
-func (c *Copilot) run(ctx context.Context, p Provider, model, text string) error {
+func (c *Copilot) run(ctx context.Context, p Provider, model, text string) (used Usage, steps int, err error) {
 	c.mu.Lock()
 	hist := append([]Message(nil), c.history...)
 	c.mu.Unlock()
@@ -233,6 +235,13 @@ func (c *Copilot) run(ctx context.Context, p Provider, model, text string) error
 
 	for range maxRounds {
 		reply, err := p.Chat(ctx, model, systemPrompt, hist, tools, c.teller())
+		if reply.Usage.In > 0 {
+			used.add(reply.Usage)
+			steps++
+		}
+		if reply.Usage.Short {
+			c.show(map[string]any{"kind": "shortened"})
+		}
 		if err != nil {
 			// Close the turn (after the user's text or the last tool
 			// results), so the next request starts from a valid history.
@@ -241,14 +250,14 @@ func (c *Copilot) run(ctx context.Context, p Provider, model, text string) error
 				reply.Text += "\n"
 			}
 			hist = append(hist, Message{Role: "assistant", Text: reply.Text + "(failed: " + err.Error() + ")"})
-			return err
+			return used, steps, err
 		}
 		hist = append(hist, reply)
 		if reply.Text != "" {
 			c.show(map[string]any{"kind": "assistant", "text": reply.Text})
 		}
 		if len(reply.Calls) == 0 {
-			return nil
+			return used, steps, nil
 		}
 		for _, call := range reply.Calls {
 			c.mu.Lock()
@@ -266,11 +275,29 @@ func (c *Copilot) run(ctx context.Context, p Provider, model, text string) error
 		}
 		if ctx.Err() != nil {
 			hist = append(hist, Message{Role: "assistant", Text: "(stopped by the user)"})
-			return ctx.Err()
+			return used, steps, ctx.Err()
 		}
 	}
 	hist = append(hist, Message{Role: "assistant", Text: "(stopped: too many steps)"})
-	return fmt.Errorf("stopped after %d steps", maxRounds)
+	return used, steps, fmt.Errorf("stopped after %d steps", maxRounds)
+}
+
+// longTalk: from this size on (in tokens) a new conversation is suggested.
+// The instructions and tools alone are some 8,000.
+const longTalk = 30000
+
+// showUsage tells what a request took, and warns once when the
+// conversation has become long.
+func (c *Copilot) showUsage(u Usage, steps int) {
+	if steps == 0 {
+		return // (the API doesn't say)
+	}
+	c.mu.Lock()
+	long := u.Size >= longTalk
+	warn := long && !c.warned
+	c.warned = long
+	c.mu.Unlock()
+	c.show(map[string]any{"kind": "usage", "steps": steps, "in": u.In, "cached": u.Cached, "out": u.Out, "size": u.Size, "long": warn})
 }
 
 // teller passes the model's progress on to the browsers: when it turns to

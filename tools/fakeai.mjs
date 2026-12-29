@@ -12,7 +12,7 @@ async function claude(req, res, body) {
   res.setHeader('Content-Type', 'text/event-stream');
   const ev = o => res.write(`event: ${o.type}\ndata: ${JSON.stringify(o)}\n\n`);
   const said = JSON.parse(body).messages.at(-1).content.at(-1).text || '';
-  ev({ type: 'message_start', message: { content: [] } });
+  ev({ type: 'message_start', message: { content: [], usage: { input_tokens: 1000, cache_read_input_tokens: 30000, output_tokens: 1 } } });
   ev({ type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } });
   await sleep(4000);
   ev({ type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'sig' } });
@@ -24,7 +24,7 @@ async function claude(req, res, body) {
     await sleep(600);
   }
   if (!long) ev({ type: 'content_block_stop', index: 1 });
-  ev({ type: 'message_delta', delta: { stop_reason: long ? 'max_tokens' : 'end_turn' } });
+  ev({ type: 'message_delta', delta: { stop_reason: long ? 'max_tokens' : 'end_turn' }, usage: { output_tokens: 200 } });
   ev({ type: 'message_stop' });
   res.end();
 }
@@ -48,6 +48,6 @@ createServer((req, res) => {
       : [{ type: 'reasoning', id: 'rs_' + (++n), summary: [] }, { type: 'function_call', id: 'fc_' + (++n), call_id: 'call_' + n, name: 'build', arguments: JSON.stringify({
         parts: [{ name: 'bat', type: 'battery', values: { volts: 5 } }, { name: 'r', type: 'resistor', values: { ohms: 330 }, note: 'Limits the current.' }, { name: 'led', type: 'led' }, { name: 'g', type: 'ground' }],
         wires: [['bat.+', 'r.a'], ['r.b', 'led.a'], ['led.k', 'bat.-'], ['bat.-', 'g.0V']] }) }];
-    res.end(JSON.stringify({ output }));
+    res.end(JSON.stringify({ output, usage: { input_tokens: 9000, input_tokens_details: { cached_tokens: 8000 }, output_tokens: 100 } }));
   });
 }).listen(port, () => console.log('fake AI on', port));

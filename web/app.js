@@ -4754,7 +4754,7 @@ function aiMessage(m, old) { // (old: from the log, shown again after a reload)
     case 'busy': aiSetBusy(m.busy); return;
     case 'progress': ai.progress = m; aiShowProgress(); return;
     case 'reset': aiLog.replaceChildren(); return;
-    case 'user': aiLog.querySelector('.aimsg.info')?.remove(); add(h('div', { class: 'aimsg user' }, m.text)); return;
+    case 'user': aiLog.querySelectorAll('.aimsg.info').forEach(e => e.remove()); add(h('div', { class: 'aimsg user' }, m.text)); return;
     case 'assistant': add(h('div', { class: 'aimsg assistant' }, ...aiFormat(m.text))); return;
     case 'error': add(h('div', { class: 'aimsg error' }, m.text)); return;
     case 'point':
@@ -4766,6 +4766,14 @@ function aiMessage(m, old) { // (old: from the log, shown again after a reload)
         if (confirm(`Open "${m.name}"? It takes the place of the circuit on the canvas; save that first to keep it.`)) send({ op: 'load', name: m.name });
       } }, '▸ Open ' + m.name));
       return;
+    case 'shortened': add(h('div', { class: 'aitool' }, '✂ The conversation got long: its older part is now a summary.')); return;
+    case 'usage': {
+      const n = x => x.toLocaleString('en');
+      add(h('div', { class: 'aiusage', 'data-help': 'ui:usage' }, `${m.steps} ${m.steps === 1 ? 'step' : 'steps'} · ${n(m.in)} tokens read, ${Math.round(100 * m.cached / m.in)} % of them cached · ${n(m.out)} written`));
+      if (m.long) add(h('div', { class: 'aimsg info' }, `This conversation has become long: every further step reads about ${n(Math.round(m.size / 1000) * 1000)} tokens again. For something new, start a `,
+        h('button', { onclick: () => send({ op: 'ai_reset' }) }, 'New chat'), '; the circuit stays.'));
+      return;
+    }
     case 'tool':
       ai.progress = null; aiShowProgress();
       if (m.name === 'point_at' && !m.error || m.name === 'offer_circuit' && !m.error) return; // (its button says it)

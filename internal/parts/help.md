@@ -1297,6 +1297,18 @@ request. Claude comes as Haiku (cheapest), Sonnet and Opus.
 Start a new conversation. The patch stays as it is; the AI just forgets
 what was said.
 
+Do this whenever you turn to something new: the AI reads the whole
+conversation again with every step, so a long one costs more.
+
+### ui usage
+What this answer took. Tokens are pieces of words, about four letters
+each; the company bills by them.
+
+With every step the AI reads the whole conversation again. What it still
+knows from the step before is "cached" and costs only a small part of the
+normal price. What it writes, its thinking included, costs most per token.
+When a conversation gets long, its older part is replaced by a summary.
+
 ### ui prompt
 What you want, in your own words: "how does this work?", "build me a blinker with a 555", "why doesn't the LED light?", "give me an exercise about transistors".
 

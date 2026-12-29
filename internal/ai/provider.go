@@ -11,10 +11,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -32,6 +34,43 @@ type Message struct {
 	// other providers use Text and Calls instead.
 	Raw     json.RawMessage
 	RawFrom string
+	Usage   Usage // for a reply: what it took
+}
+
+// Usage counts the tokens of an answer, the unit the companies bill by.
+type Usage struct {
+	In     int  // read: the whole conversation, again with every step
+	Cached int  // of these, still known from the step before (much cheaper)
+	Out    int  // written, thinking included
+	Size   int  // how long the conversation is now
+	Short  bool // its older part was replaced by a summary
+}
+
+func (u *Usage) add(v Usage) {
+	u.In, u.Cached, u.Out = u.In+v.In, u.Cached+v.Cached, u.Out+v.Out
+	u.Size, u.Short = v.Size, u.Short || v.Short
+}
+
+// A conversation is sent again with every step, so a long one gets dear.
+// Beyond this many tokens the company's own service replaces the older part by
+// a summary (the least Claude allows is 50,000).
+const shortenAt = 50000
+
+// The models that turned out not to know how to do that.
+var cantShorten sync.Map
+
+// noShortening reports whether err says so, and remembers it.
+func noShortening(model string, err error) bool {
+	var no *refusal
+	if !errors.As(err, &no) || no.status != 400 {
+		return false
+	}
+	msg := strings.ToLower(no.msg)
+	if !strings.Contains(msg, "context_management") && !strings.Contains(msg, "compact") {
+		return false
+	}
+	_, known := cantShorten.LoadOrStore(model, true)
+	return !known
 }
 
 // ToolCall is the model asking to run a tool.
@@ -44,7 +83,7 @@ type ToolCall struct {
 
 // Progress is a sign of life while an answer is being made.
 type Progress struct {
-	Doing string // "thinking", "writing" or "preparing"
+	Doing string // "thinking", "writing", "preparing" or "summing up"
 	Tool  string // for "preparing": the tool it writes a call for
 	Chars int    // how much of the text or call there is
 }
@@ -80,7 +119,7 @@ var (
 	// A streamed answer may take as long as it likes, but not be silent
 	// for longer than this.
 	streamClient = &http.Client{}
-	maxSilence   = 3 * time.Minute
+	maxSilence   = 5 * time.Minute // (a summary comes in one piece)
 )
 
 // What can go wrong with an answer although the API said OK.

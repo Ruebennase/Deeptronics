@@ -407,9 +407,13 @@ await step('Claude: shows what it does and for how long, and says when it was cu
   await waitFor(`/^preparing the circuit… \\d[\\d,]+ characters · \\d s$/.test($('.aithinking')?.textContent)`, 'what it prepares', 6000);
   if (pics) await shot(`${pics}/claude.png`);
   await waitFor(`!ai.busy && /cut off/.test([...document.querySelectorAll('.aimsg.error')].at(-1)?.innerText)`, 'the reason', 6000);
+  eq(await ev(`[...document.querySelectorAll('.aiusage')].at(-1).innerText`), '1 step · 31,000 tokens read, 97 % of them cached · 200 written', 'what it took');
+  eq(await ev(`/become long/.test([...document.querySelectorAll('.aimsg.info')].at(-1)?.innerText)`), true, 'the warning');
+  if (pics) await shot(`${pics}/usage.png`);
   eq(await ev('graph.nodes.length'), before, 'nothing half built');
   await click('#aiText'); await type('go on'); await click('#aiSend');
   await waitFor(`!ai.busy && /Yes\\. Yes/.test([...document.querySelectorAll('.aimsg.assistant')].at(-1)?.innerText)`, 'it goes on', 9000);
+  eq(await ev(`document.querySelectorAll('.aimsg.info').length`), 0, 'warned once');
   await ev(`$('#aiKeys').hidden && $('#aiKeysBtn').click()`);
   await ev(`[...document.querySelectorAll('#aiKeys button')].find(b => b.innerText === 'Forget').click()`);
   await waitFor(`aiProvider() === 'openai'`, 'back to the other'); await click('#aiBtn');

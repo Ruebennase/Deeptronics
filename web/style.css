@@ -189,6 +189,7 @@ button:hover { background: var(--node-hi); }
 .aimsg.info { color: var(--dim); font-size: 12px; white-space: normal; }
 .aimsg code { background: #1b1e25; padding: 0 3px; border-radius: 3px; }
 .aitool { font-size: 11px; color: var(--dim); padding: 0 4px; }
+.aiusage { font-size: 11px; color: var(--dim); padding: 0 4px; align-self: flex-end; }
 .aitool.bad { color: var(--error); }
 #aiAbout { padding: 5px 10px 0; font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #000; }
 #aiAbout b { color: var(--text); font-weight: 600; }

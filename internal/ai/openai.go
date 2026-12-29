@@ -80,6 +80,42 @@ type oItem struct {
 }
 
 func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message, tools []Tool, progress func(Progress)) (Message, error) {
+	if model == "" {
+		model = o.DefaultModel()
+	}
+	_, cant := cantShorten.Load(model)
+	m, err := o.chat(ctx, model, system, msgs, tools, progress, !cant)
+	if err != nil && !cant && noShortening(model, err) {
+		return o.chat(ctx, model, system, msgs, tools, progress, false)
+	}
+	return m, err
+}
+
+// afterSummary leaves out what the last summary among the items replaces.
+func afterSummary(input []any) []any {
+	calls := map[string]bool{} // answers seen that still lack their call
+	for i := len(input) - 1; i >= 0; i-- {
+		var it struct {
+			Type string `json:"type"`
+			ID   string `json:"call_id"`
+		}
+		b, _ := json.Marshal(input[i])
+		json.Unmarshal(b, &it)
+		switch it.Type {
+		case "function_call_output":
+			calls[it.ID] = true
+		case "function_call":
+			delete(calls, it.ID)
+		case "compaction":
+			if len(calls) == 0 {
+				return input[i:]
+			}
+		}
+	}
+	return input
+}
+
+func (o *OpenAI) chat(ctx context.Context, model, system string, msgs []Message, tools []Tool, progress func(Progress), short bool) (Message, error) {
 	// The conversation is a flat list of items: messages, the model's
 	// function calls (with the reasoning that led to them) and our
 	// function results.
@@ -96,6 +132,9 @@ func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message,
 				// The model's own items, verbatim: reasoning items must
 				// come back together with the calls they produced.
 				for _, it := range raw {
+					if !short && blockType(it) == "compaction" {
+						continue // this model doesn't know summaries
+					}
 					input = append(input, it)
 				}
 				continue
@@ -117,12 +156,13 @@ func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message,
 	for _, t := range tools {
 		ts = append(ts, map[string]any{"type": "function", "name": t.Name, "description": t.Description, "parameters": t.Schema})
 	}
-	if model == "" {
-		model = o.DefaultModel()
-	}
 	// No temperature or token limit: reasoning models reject settings
 	// they don't support, and the defaults are fine.
 	body := map[string]any{"model": model, "instructions": system, "input": input, "tools": ts}
+	if short {
+		body["input"] = afterSummary(input)
+		body["context_management"] = []any{map[string]any{"type": "compaction", "compact_threshold": shortenAt}}
+	}
 	if progress != nil {
 		progress(Progress{Doing: "thinking"}) // it comes in one piece: no more to tell
 	}
@@ -132,12 +172,20 @@ func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message,
 			Reason string `json:"reason"`
 		} `json:"incomplete_details"`
 		Output []json.RawMessage `json:"output"`
+		Usage  struct {
+			In      int `json:"input_tokens"`
+			Details struct {
+				Cached int `json:"cached_tokens"`
+			} `json:"input_tokens_details"`
+			Out int `json:"output_tokens"`
+		} `json:"usage"`
 	}
 	if err := exchange(ctx, chatClient, "POST", o.url("/v1/responses"), o.headers(), body, &r); err != nil {
 		return Message{}, err
 	}
+	used := Usage{In: r.Usage.In, Cached: r.Usage.Details.Cached, Out: r.Usage.Out, Size: r.Usage.In + r.Usage.Out}
 	if len(r.Output) == 0 && r.Status != "incomplete" {
-		return Message{}, errEmpty
+		return Message{Usage: used}, errEmpty
 	}
 	reply := Message{Role: "assistant", RawFrom: o.ID()}
 	reply.Raw, _ = json.Marshal(r.Output)
@@ -148,6 +196,8 @@ func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message,
 			return Message{}, err
 		}
 		switch it.Type {
+		case "compaction":
+			used.Short = true
 		case "message":
 			for _, c := range it.Content {
 				if c.Text != "" {
@@ -164,7 +214,8 @@ func (o *OpenAI) Chat(ctx context.Context, model, system string, msgs []Message,
 		if r.Incomplete != nil && r.Incomplete.Reason == "content_filter" {
 			err = &apiError{"the model declined to answer this"}
 		}
-		return Message{Role: "assistant", Text: reply.Text}, err
+		return Message{Role: "assistant", Text: reply.Text, Usage: used}, err
 	}
+	reply.Usage = used
 	return reply, nil
 }

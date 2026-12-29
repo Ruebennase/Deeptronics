@@ -3,6 +3,7 @@ package ai
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"strings"
 )
 
@@ -71,7 +72,24 @@ type aMessage struct {
 // It is a limit, not a wish: only what is written costs.
 const maxAnswer = 64000
 
+// What a summary must keep. (Without the last sentence the model sometimes
+// calls a tool instead of writing one.)
+const sumUp = `Summarize the transcript inside <summary></summary> tags, in at most 800 words, so that you can go on without it. Keep: what the user wants and has decided, how much they know about electronics and how they like things explained, what was built (ids and names of parts and groups), what was measured, what is still open and the next step. Leave out listings of parts and of the circuit: they can be read again with list_parts and get_patch, and must be before relying on them. Do not call any tools while writing this summary; respond with text only.`
+
 func (a *Anthropic) Chat(ctx context.Context, model, system string, msgs []Message, tools []Tool, progress func(Progress)) (Message, error) {
+	if model == "" {
+		model = a.DefaultModel()
+	}
+	_, cant := cantShorten.Load(model)
+	short := !cant && !strings.Contains(model, "-4-5") // (these can't)
+	m, err := a.chat(ctx, model, system, msgs, tools, progress, short)
+	if err != nil && short && noShortening(model, err) {
+		return a.chat(ctx, model, system, msgs, tools, progress, false)
+	}
+	return m, err
+}
+
+func (a *Anthropic) chat(ctx context.Context, model, system string, msgs []Message, tools []Tool, progress func(Progress), short bool) (Message, error) {
 	// Claude wants tool results inside a user turn, and consecutive
 	// results for one assistant turn in the same user message.
 	var out []aMessage
@@ -95,6 +113,11 @@ func (a *Anthropic) Chat(ctx context.Context, model, system string, msgs []Messa
 				// goes on where it was instead of starting again. (A
 				// model that can't read another's thinking ignores it.)
 				for _, b := range raw {
+					// (The API leaves out what a summary replaces. For a
+					// model without them, leave out the summary.)
+					if !short && blockType(b) == "compaction" {
+						continue
+					}
 					add("assistant", b)
 				}
 				continue
@@ -118,9 +141,6 @@ func (a *Anthropic) Chat(ctx context.Context, model, system string, msgs []Messa
 		// minutes of silence; in return its JSON is not checked for us.
 		ts = append(ts, map[string]any{"name": t.Name, "description": t.Description, "input_schema": t.Schema, "eager_input_streaming": true})
 	}
-	if model == "" {
-		model = a.DefaultModel()
-	}
 	body := map[string]any{"model": model, "max_tokens": maxAnswer, "stream": true, "messages": out, "tools": ts}
 	// Every step sends the whole conversation again. Claude keeps what is
 	// marked for 5 minutes (longer with each use), and what it still knows
@@ -131,11 +151,69 @@ func (a *Anthropic) Chat(ctx context.Context, model, system string, msgs []Messa
 	if system != "" {
 		body["system"] = []any{map[string]any{"type": "text", "text": system, "cache_control": keep}}
 	}
-	r := aReader{progress: progress}
-	if err := postStream(ctx, a.url("/v1/messages"), a.headers(), body, r.event); err != nil {
-		return Message{Role: "assistant", Text: r.text()}, err
+	hd := a.headers()
+	if short {
+		hd["anthropic-beta"] = "compact-2026-01-12"
+		body["context_management"] = map[string]any{"edits": []any{map[string]any{"type": "compact_20260112",
+			"trigger": map[string]any{"type": "input_tokens", "value": shortenAt}, "instructions": sumUp}}}
 	}
-	return r.message(a.ID())
+	r := aReader{progress: progress}
+	if err := postStream(ctx, a.url("/v1/messages"), hd, body, r.event); err != nil {
+		return Message{Role: "assistant", Text: r.text(), Usage: r.used()}, err
+	}
+	m, err := r.message(a.ID())
+	m.Usage = r.used()
+	return m, err
+}
+
+func blockType(b json.RawMessage) string {
+	var t struct {
+		Type string `json:"type"`
+	}
+	json.Unmarshal(b, &t)
+	return t.Type
+}
+
+// aUsage: the counts so far; a later event has the newer ones.
+type aUsage struct {
+	In         *int `json:"input_tokens"` // without the two below
+	CacheRead  *int `json:"cache_read_input_tokens"`
+	CacheWrite *int `json:"cache_creation_input_tokens"`
+	Out        *int `json:"output_tokens"`
+	// The parts of the work, when a summary was written too: then only
+	// their sum is all of it.
+	Parts []struct {
+		Type       string `json:"type"`
+		In         int    `json:"input_tokens"`
+		CacheRead  int    `json:"cache_read_input_tokens"`
+		CacheWrite int    `json:"cache_creation_input_tokens"`
+		Out        int    `json:"output_tokens"`
+	} `json:"iterations"`
+}
+
+func (r *aReader) used() Usage {
+	n := func(p *int) int {
+		if p == nil {
+			return 0
+		}
+		return *p
+	}
+	u := r.usage
+	in := n(u.In) + n(u.CacheRead) + n(u.CacheWrite)
+	s := Usage{In: in, Cached: n(u.CacheRead), Out: n(u.Out), Size: in + n(u.Out)}
+	if len(u.Parts) > 0 {
+		s = Usage{}
+		for _, p := range u.Parts {
+			in := p.In + p.CacheRead + p.CacheWrite
+			s.add(Usage{In: in, Cached: p.CacheRead, Out: p.Out, Size: in + p.Out})
+		}
+	}
+	for _, p := range r.blocks {
+		if c := p.fields["content"]; p.kind == "compaction" && len(c) > 0 && string(c) != "null" {
+			s.Short = true
+		}
+	}
+	return s
 }
 
 // aReader puts an answer together from the events of its stream.
@@ -144,6 +222,7 @@ type aReader struct {
 	blocks   []*aPart
 	stop     string // why it ended
 	why      string // for a refusal
+	usage    aUsage
 }
 
 type aPart struct {
@@ -169,6 +248,10 @@ func (r *aReader) event(data []byte) (last bool, err error) {
 				Explanation string `json:"explanation"`
 			} `json:"stop_details"`
 		} `json:"delta"`
+		Message struct {
+			Usage json.RawMessage `json:"usage"`
+		} `json:"message"`
+		Usage json.RawMessage `json:"usage"`
 		Error struct {
 			Message string `json:"message"`
 		} `json:"error"`
@@ -177,6 +260,10 @@ func (r *aReader) event(data []byte) (last bool, err error) {
 		return false, err
 	}
 	switch e.Type {
+	case "message_start":
+		if e.Message.Usage != nil {
+			json.Unmarshal(e.Message.Usage, &r.usage)
+		}
 	case "content_block_start":
 		if e.Index != len(r.blocks) || e.Block == nil {
 			return false, errBroke
@@ -197,8 +284,19 @@ func (r *aReader) event(data []byte) (last bool, err error) {
 		p.thinking.WriteString(e.Delta.Thinking)
 		p.signature.WriteString(e.Delta.Signature)
 		p.input.WriteString(e.Delta.JSON)
+		if p.kind == "compaction" { // the summary, whole; goes back as it came
+			var d struct {
+				Delta map[string]json.RawMessage `json:"delta"`
+			}
+			json.Unmarshal(data, &d)
+			delete(d.Delta, "type")
+			maps.Copy(p.fields, d.Delta)
+		}
 		r.tell(p)
 	case "message_delta":
+		if e.Usage != nil {
+			json.Unmarshal(e.Usage, &r.usage)
+		}
 		if e.Delta.Stop != "" {
 			r.stop = e.Delta.Stop
 		}
@@ -223,6 +321,8 @@ func (r *aReader) tell(p *aPart) {
 		return
 	}
 	switch p.kind {
+	case "compaction":
+		r.progress(Progress{Doing: "summing up"})
 	case "thinking", "redacted_thinking":
 		r.progress(Progress{Doing: "thinking"})
 	case "text":
