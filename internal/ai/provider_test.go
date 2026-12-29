@@ -45,7 +45,7 @@ func TestAnthropicRequestAndReply(t *testing.T) {
 		if r.URL.Path != "/v1/messages" || r.Header.Get("x-api-key") != "k" || r.Header.Get("anthropic-version") == "" {
 			t.Errorf("bad request: %s %v", r.URL.Path, r.Header)
 		}
-		if body["model"] != "claude-test" || body["system"] != "sys" || body["max_tokens"] == nil {
+		if body["model"] != "claude-test" || body["system"].([]any)[0].(map[string]any)["text"] != "sys" || body["max_tokens"] == nil {
 			t.Errorf("body: model %v system %v", body["model"], body["system"])
 		}
 		msgs := body["messages"].([]any)

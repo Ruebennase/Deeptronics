@@ -196,3 +196,69 @@ func TestCutOffIsShown(t *testing.T) {
 		t.Errorf("history %v", roles)
 	}
 }
+
+// What Claude keeps of a conversation is only found again if each request
+// begins exactly as the one before: byte for byte, tools included.
+func TestAnthropicRequestsOnlyGrow(t *testing.T) {
+	type request struct {
+		Cache    map[string]string `json:"cache_control"`
+		System   json.RawMessage   `json:"system"`
+		Tools    json.RawMessage   `json:"tools"`
+		Messages []json.RawMessage `json:"messages"`
+	}
+	var seen []request
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var q request
+		if err := json.NewDecoder(r.Body).Decode(&q); err != nil {
+			t.Error(err)
+		}
+		seen = append(seen, q)
+		if len(seen)%3 != 0 { // two steps with a tool, then an answer
+			io.WriteString(w, stream(thought, block("tool_use", fmt.Sprintf(`"id":"t%d","name":"get_patch","input":{}`, len(seen)), "", ""), end("tool_use")))
+			return
+		}
+		io.WriteString(w, stream(block("text", "", "text_delta", "text", "Done."), end("end_turn")))
+	}))
+	defer srv.Close()
+	rt := graph.NewRuntime(48000)
+	defer rt.Close()
+	idle := make(chan bool, 4)
+	c := New(rt, []Provider{&Anthropic{Key: "k", BaseURL: srv.URL}}, func(m map[string]any) {
+		if m["kind"] == "busy" && m["busy"] == false {
+			idle <- true
+		}
+	})
+	for range 2 {
+		if err := c.Ask("anthropic", "", "look", Place{}); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case <-idle:
+		case <-time.After(5 * time.Second):
+			t.Fatal("still busy")
+		}
+	}
+	if len(seen) != 6 {
+		t.Fatalf("%d requests, want 6", len(seen))
+	}
+	for i, q := range seen {
+		if q.Cache["type"] != "ephemeral" || !strings.Contains(string(q.System), `"cache_control":{"type":"ephemeral"}`) {
+			t.Errorf("request %d isn't marked to be kept", i)
+		}
+		if i == 0 {
+			continue
+		}
+		was := seen[i-1]
+		if string(q.System) != string(was.System) || string(q.Tools) != string(was.Tools) {
+			t.Errorf("request %d: other instructions or tools", i)
+		}
+		if len(q.Messages) <= len(was.Messages) {
+			t.Fatalf("request %d didn't grow", i)
+		}
+		for j, m := range was.Messages {
+			if string(q.Messages[j]) != string(m) {
+				t.Errorf("request %d: message %d changed\n%s\n%s", i, j, m, q.Messages[j])
+			}
+		}
+	}
+}

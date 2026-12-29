@@ -121,7 +121,16 @@ func (a *Anthropic) Chat(ctx context.Context, model, system string, msgs []Messa
 	if model == "" {
 		model = a.DefaultModel()
 	}
-	body := map[string]any{"model": model, "max_tokens": maxAnswer, "stream": true, "system": system, "messages": out, "tools": ts}
+	body := map[string]any{"model": model, "max_tokens": maxAnswer, "stream": true, "messages": out, "tools": ts}
+	// Every step sends the whole conversation again. Claude keeps what is
+	// marked for 5 minutes (longer with each use), and what it still knows
+	// costs a fraction: the tools and instructions, which never change, and
+	// the conversation up to its last block, which only ever grows.
+	keep := map[string]any{"type": "ephemeral"}
+	body["cache_control"] = keep
+	if system != "" {
+		body["system"] = []any{map[string]any{"type": "text", "text": system, "cache_control": keep}}
+	}
 	r := aReader{progress: progress}
 	if err := postStream(ctx, a.url("/v1/messages"), a.headers(), body, r.event); err != nil {
 		return Message{Role: "assistant", Text: r.text()}, err
