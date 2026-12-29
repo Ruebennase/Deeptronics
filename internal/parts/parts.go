@@ -184,27 +184,32 @@ func one(f func() circuit.Element) func(settings) (circuit.Element, error) {
 	return func(settings) (circuit.Element, error) { return f(), nil }
 }
 
+// maxVolts is the most any source gives: what a lab supply has. The
+// highest a shipped circuit needs is 12 V. (Several in a row, or a coil
+// switched off, can still give more.)
+const maxVolts = 30
+
 func catalogue() []def {
 	return []def{
 		// ---- power
 		{name: "battery", title: "Battery", cat: "Power & signals", doc: "A steady voltage between its two ends.",
-			vals: []graph.Port{v("volts", "V", 9, 0, 1000), v("inner", "Ω", 0.5, 0.001, 1000)}, make: one(func() circuit.Element { return circuit.NewBattery() })},
+			vals: []graph.Port{v("volts", "V", 9, 0, maxVolts), v("inner", "Ω", 0.5, 0.001, 1000)}, make: one(func() circuit.Element { return circuit.NewBattery() })},
 		{name: "supply", title: "Supply", cat: "Power & signals", doc: "A steady voltage against ground, with one pin.",
-			vals: []graph.Port{v("volts", "V", 5, -100, 100)}, make: one(func() circuit.Element { return circuit.NewSupply() })},
+			vals: []graph.Port{v("volts", "V", 5, -maxVolts, maxVolts)}, make: one(func() circuit.Element { return circuit.NewSupply() })},
 		{name: "ground", title: "Ground", cat: "Power & signals", doc: "0 volts: what all other voltages are measured against.",
 			make: one(func() circuit.Element { return circuit.NewGround() })},
 		{name: "generator", title: "Signal generator", cat: "Power & signals", doc: "Sine, square, triangle, saw or pulses.",
-			vals: []graph.Port{pick("wave", "sine", "square", "triangle", "saw", "pulse"), v("hertz", "Hz", 1000, 0.001, 1e9), v("volts", "V", 1, 0, 1000),
-				v("offset", "V", 0, -100, 100), v("duty", "", 0.5, 0.01, 0.99), v("inner", "Ω", 50, 0.001, 1e6)}, make: one(func() circuit.Element { return circuit.NewGenerator() })},
+			vals: []graph.Port{pick("wave", "sine", "square", "triangle", "saw", "pulse"), v("hertz", "Hz", 1000, 0.001, 1e9), v("volts", "V", 1, 0, maxVolts),
+				v("offset", "V", 0, -maxVolts, maxVolts), v("duty", "", 0.5, 0.01, 0.99), v("inner", "Ω", 50, 0.001, 1e6)}, make: one(func() circuit.Element { return circuit.NewGenerator() })},
 		{name: "current", title: "Current source", cat: "Power & signals", doc: "Pushes a steady current, whatever the voltage.",
-			vals: []graph.Port{v("amps", "A", 0.01, -10, 10)}, make: one(func() circuit.Element { return circuit.NewCurrentSource() })},
+			vals: []graph.Port{v("amps", "A", 0.01, -1, 1)}, make: one(func() circuit.Element { return circuit.NewCurrentSource() })},
 		// ---- passive
 		{name: "resistor", title: "Resistor", cat: "Basic parts", doc: "Slows the current: volts = ohms × amperes.",
 			vals: []graph.Port{v("ohms", "Ω", 1000, 0.1, 1e9), v("watts", "W", 0.25, 0.05, 100)}, make: one(func() circuit.Element { return circuit.NewResistor() })},
 		{name: "pot", title: "Potentiometer", cat: "Basic parts", doc: "A resistor with a sliding tap: a volume knob.", ui: "pot",
 			vals: []graph.Port{v("ohms", "Ω", 10000, 10, 1e7), play(v("position", "", 0.5, 0, 1))}, make: one(func() circuit.Element { return circuit.NewPot() })},
 		{name: "capacitor", title: "Capacitor", cat: "Basic parts", doc: "Stores charge: the electrical spring.",
-			vals: []graph.Port{v("farads", "F", 1e-6, 1e-15, 1), v("start", "V", 0, -1000, 1000)}, make: one(func() circuit.Element { return circuit.NewCapacitor() })},
+			vals: []graph.Port{v("farads", "F", 1e-6, 1e-15, 1), v("start", "V", 0, -maxVolts, maxVolts)}, make: one(func() circuit.Element { return circuit.NewCapacitor() })},
 		{name: "inductor", title: "Coil", cat: "Basic parts", doc: "Keeps its current going: the electrical mass.",
 			vals: []graph.Port{v("henries", "H", 1e-3, 1e-9, 1e5), v("ohms", "Ω", 0.1, 0, 1e5)}, make: one(func() circuit.Element { return circuit.NewInductor() })},
 		{name: "transformer", title: "Transformer", cat: "Basic parts", doc: "Two coils that share their magnetic field: changes AC voltages.",
@@ -213,7 +218,7 @@ func catalogue() []def {
 			vals: []graph.Port{v("hertz", "Hz", 32768, 1000, 1e8), v("quality", "", 20000, 10, 1e6), v("motion", "F", 3e-15, 1e-17, 1e-12), v("plates", "F", 1.5e-12, 1e-15, 1e-10)},
 			make: one(func() circuit.Element { return circuit.NewCrystal() })},
 		{name: "lamp", title: "Light bulb", cat: "Basic parts", doc: "A filament that glows by its heat.", ui: "lamp",
-			vals: []graph.Port{v("volts", "V", 6, 0.5, 400), v("watts", "W", 0.6, 0.01, 1000)}, make: one(func() circuit.Element { return circuit.NewLamp() })},
+			vals: []graph.Port{v("volts", "V", 6, 0.5, maxVolts), v("watts", "W", 0.6, 0.01, 1000)}, make: one(func() circuit.Element { return circuit.NewLamp() })},
 		// ---- switches
 		{name: "switch", title: "Switch", cat: "Switches", doc: "Joins two wires or parts them. Click it.", ui: "switch",
 			vals: []graph.Port{play(pick("closed", "open", "closed"))}, make: one(func() circuit.Element { return circuit.NewSwitch() })},
@@ -228,7 +233,7 @@ func catalogue() []def {
 		{name: "led", title: "LED", cat: "Semiconductors", doc: "A diode that shines.", ui: "led",
 			vals: []graph.Port{pick("colour", "red", "yellow", "green", "blue", "white")}, make: one(func() circuit.Element { return circuit.NewLED() })},
 		{name: "zener", title: "Zener diode", cat: "Semiconductors", doc: "Conducts backwards at an exact voltage: a simple reference.",
-			vals: []graph.Port{v("volts", "V", 5.1, 1.8, 200)}, make: one(func() circuit.Element { return circuit.NewZener() })},
+			vals: []graph.Port{v("volts", "V", 5.1, 1.8, maxVolts)}, make: one(func() circuit.Element { return circuit.NewZener() })},
 		{name: "npn", title: "Transistor NPN", cat: "Semiconductors", doc: "A small base current controls a large one: amplifier and switch.",
 			vals: []graph.Port{v("beta", "", 200, 5, 1000)}, make: one(func() circuit.Element { return circuit.NewBJT(false) })},
 		{name: "pnp", title: "Transistor PNP", cat: "Semiconductors", doc: "The NPN's mirror image, for the plus side.",
@@ -239,11 +244,11 @@ func catalogue() []def {
 			vals: mos(), make: one(func() circuit.Element { return circuit.NewMOSFET(true) })},
 		// ---- analog chips
 		{name: "opamp", title: "Op-amp", cat: "Analog chips", doc: "Amplifies the difference of two voltages enormously.",
-			vals: []graph.Port{v("supply +", "V", 9, 1, 50), v("supply -", "V", -9, -50, 0), v("bandwidth", "Hz", 3e6, 1000, 1e9), v("slew", "V/µs", 13, 0.01, 10000)}, make: one(func() circuit.Element { return circuit.NewOpAmp() })},
+			vals: []graph.Port{v("supply +", "V", 9, 1, maxVolts), v("supply -", "V", -9, -maxVolts, 0), v("bandwidth", "Hz", 3e6, 1000, 1e9), v("slew", "V/µs", 13, 0.01, 10000)}, make: one(func() circuit.Element { return circuit.NewOpAmp() })},
 		{name: "comparator", title: "Comparator", cat: "Analog chips", doc: "Says which of two voltages is higher.",
-			vals: []graph.Port{v("volts", "V", 5, 1, 50), v("dead band", "V", 0.01, 0.0001, 10)}, make: one(func() circuit.Element { return circuit.NewComparator() })},
+			vals: []graph.Port{v("volts", "V", 5, 1, maxVolts), v("dead band", "V", 0.01, 0.0001, 10)}, make: one(func() circuit.Element { return circuit.NewComparator() })},
 		{name: "multiplier", title: "Multiplier", cat: "Analog chips", doc: "Multiplies two voltages: X × Y / 10 V (AD633).",
-			vals: []graph.Port{v("unit", "V", 10, 0.001, 1000), v("limit", "V", 11, 0.1, 1000), v("bandwidth", "Hz", 1e6, 10, 1e9)}, make: one(func() circuit.Element { return circuit.NewMultiplier() })},
+			vals: []graph.Port{v("unit", "V", 10, 0.001, 1000), v("limit", "V", 11, 0.1, maxVolts), v("bandwidth", "Hz", 1e6, 10, 1e9)}, make: one(func() circuit.Element { return circuit.NewMultiplier() })},
 		{name: "analogswitch", title: "Electronic switch", cat: "Analog chips", doc: "A switch that a voltage closes instead of a finger (DG212, 4066).",
 			vals: []graph.Port{v("ohms", "Ω", 85, 0.01, 1e6), v("threshold", "V", 2, -100, 100), pick("closed", "when 1", "when 0")}, make: one(func() circuit.Element { return circuit.NewAnalogSwitch() })},
 		{name: "timer555", title: "Timer 555", cat: "Analog chips", doc: "Blinks, beeps and times: the most made chip ever.", make: one(func() circuit.Element { return circuit.NewTimer555() })},

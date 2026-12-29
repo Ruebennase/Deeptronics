@@ -753,7 +753,10 @@ func (s *Server) apply(c command) (map[string]any, error) {
 		return nil, s.rt.Configure(c.Node, c.Settings)
 	case "move":
 		return nil, s.rt.Move(c.Node, c.X, c.Y)
-	case "movemany": // a layout: {op, moves: [{node, x, y}, …]}
+	case "movemany": // a layout: {op, moves: [{node, x, y}, …], nodes: junctions without a wire, which go}
+		if err := s.rt.RemoveLone(c.Nodes); err != nil {
+			return nil, err
+		}
 		pos := map[string][2]float64{}
 		for _, m := range c.Moves {
 			pos[m.Node] = [2]float64{m.X, m.Y}

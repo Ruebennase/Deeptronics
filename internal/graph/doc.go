@@ -35,7 +35,7 @@ func (s SimDoc) vdd() float64 {
 	if s.Vdd <= 0 {
 		return 5
 	}
-	return s.Vdd
+	return min(s.Vdd, 30)
 }
 
 // NodeDoc is one node in a patch.

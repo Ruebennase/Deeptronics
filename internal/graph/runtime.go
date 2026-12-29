@@ -198,6 +198,12 @@ func (r *Runtime) newInstance(nd *NodeDoc) (*instance, error) {
 		// itself; the node still gets created so the patch stays intact.
 		_ = c.Configure(nd.Settings)
 	}
+	for k, v := range nd.Params {
+		if w := withinVolts(node, k, v); w != v {
+			nd.Params[k] = w
+			params.Get(k, w).Store(w)
+		}
+	}
 	return &instance{info: info, node: node, params: params}, nil
 }
 
@@ -347,8 +353,18 @@ func (r *Runtime) joinLocked(a, b PortEnd) error {
 		}
 		return r.connectLocked(Wire{From: a.Node, Out: an, To: b.Node, In: bn})
 	}
-	if a == b {
+	if a.Node == b.Node && (a == b || r.isJunction(a.Node)) {
 		return fmt.Errorf("that is the same pin")
+	}
+	// A junction is one point: a wire may leave it on either side.
+	for _, e := range []*PortEnd{&a, &b} {
+		if !r.isJunction(e.Node) {
+			continue
+		}
+		if e.Port = "out:b"; ar {
+			e.Port = "a"
+		}
+		return r.joinLocked(a, b)
 	}
 	pin := func(e PortEnd, name string) (Port, error) {
 		in := r.insts[e.Node]
@@ -423,6 +439,39 @@ func (r *Runtime) joinLocked(a, b PortEnd) error {
 // JunctionType is the registry name of the junction dot.
 const JunctionType = "junction"
 
+func (r *Runtime) isJunction(id string) bool {
+	nd, _ := r.doc.node(id)
+	return nd != nil && nd.Type == JunctionType
+}
+
+// RemoveLone removes those of the nodes that are junctions without a
+// wire: a layout would move them to where nobody finds them.
+func (r *Runtime) RemoveLone(ids []string) error {
+	for _, id := range ids {
+		r.mu.Lock()
+		lone := r.isJunction(id) && !slices.ContainsFunc(r.doc.Wires, func(w Wire) bool { return w.From == id || w.To == id })
+		r.mu.Unlock()
+		if !lone {
+			continue
+		}
+		if err := r.RemoveNode(id); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// withinVolts keeps a voltage in its range, whoever sets it (the page, the
+// tutor, a file): Deeptronics is for low voltages. (Other values may go
+// beyond their useful range.)
+func withinVolts(n Node, name string, v float32) float32 {
+	in, _ := n.Ports()
+	if i, ok := portRef(in, name); ok && in[i].Unit == "V" && in[i].Max > in[i].Min {
+		return min(max(v, in[i].Min), in[i].Max)
+	}
+	return v
+}
+
 // Event passes a press that is no lasting value (a key typed on a
 // terminal) to a part.
 func (r *Runtime) Event(id, name string, args map[string]float64) error {
@@ -466,7 +515,7 @@ func (r *Runtime) setParam(id, name string, v float32, own bool) error {
 		r.mu.Unlock()
 		return fmt.Errorf("node %s has no parameter %q", id, name)
 	}
-	v = Finite(v)
+	v = withinVolts(inst.node, name, Finite(v))
 	nd, _ := r.doc.node(id)
 	if _, had := nd.Params[name]; !had {
 		r.hist.fillParam(id, name, a.Load()) // (undo puts the old value back)

@@ -99,9 +99,18 @@
 
 <div id="toast" hidden></div>
 
+<dialog id="disclaimer">
+  <h2>For learning only. Not for planning or building anything dangerous.</h2>
+  <p>Deeptronics is an educational simulation of harmless, low-power electronics. Its results, and the AI tutor's answers, can be wrong or incomplete. They never show that a real circuit is safe.</p>
+  <p><b>Do not use it to plan, build, repair or operate</b> anything that involves mains voltage or other dangerous voltages, high currents or energies, large batteries, or a risk of fire or burns, nor any medical, vehicle, aviation or other safety-related equipment. Leave such work to qualified professionals.</p>
+  <p>Deeptronics is provided "as is", without warranty of any kind. You use it, and everything you build after it, at your own risk. To the extent permitted by law, the authors accept no liability for any damage, loss or injury resulting from its use.</p>
+  <button id="disclaimerOk" class="primary">I understand</button>
+</dialog>
+
 <footer>
   <b>Double-click</b> the canvas: add a part · Drag from a <b>pin</b> to a pin: wire · Point at a wire: its volts and amperes · Drag a value up or down, or click it and type <b>4k7</b>, <b>100n</b> ·
   <b>P</b>: pause, <b>.</b>: step · <b>Space</b>: tidy up · ⌘G: make a group, double-click it to dive in · Delete: remove · ⌘Z: undo · Hover: what is it? <b>Shift</b>: all about it
+  <button id="disclaimerBtn" data-help="ui:disclaimer" data-help-type="app">⚠ For learning only: disclaimer</button>
 </footer>
 
 <script src="vendor/elk.bundled.js"></script>

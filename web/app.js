@@ -340,12 +340,12 @@ function renderNodes() {
   drawWires();
   renderCrumbs();
   noteStructure();
-  // (a junction's unused end is drawn faintly)
-  for (const el of nodesEl.querySelectorAll('.node[data-type=junction]')) for (const row of el.querySelectorAll('.port')) {
-    const id = el.dataset.id, p = row.dataset.port, out = row.classList.contains('out');
-    row.classList.toggle('free', !graph.wires.some(w => out ? w.from === id && w.out === p : w.to === id && w.in === p));
-  }
+  // (a junction without a wire stands out)
+  for (const el of nodesEl.querySelectorAll('.node[data-type=junction]')) el.classList.toggle('lone', isLone(nodeById(el.dataset.id)));
 }
+
+// isLone: a junction nothing is wired to.
+const isLone = n => n?.type === 'junction' && !graph.wires.some(w => w.from === n.id || w.to === n.id);
 
 // The bar at the top left: the Group button while nodes are selected.
 // (No path, no way "up": which level you are at is a matter of zoom.)
@@ -817,6 +817,8 @@ function geometry(n0) {
     list.forEach((p, i) => map.set(p.name, sym?.pins[p.name] ? my + sym.pins[p.name][1] : top + i * (CARD.row + CARD.gap) + CARD.row / 2));
   }
   const valsH = vals.length * VAL.row + (more ? 15 : 0) + (vals.length || more ? VAL.pad : 0);
+  // (a junction is one point: both pins in the middle of a card of 1 px)
+  if (n.type === 'junction') for (const m of [ins, outs]) for (const k of m.keys()) m.set(k, 0.5 - CARD.border);
   g = { ins, outs, L, R, names, lw, rw, mw, mh, my, H: H + 2 * pad, title, vals, more, valsW, valsH, sym, leads: [], mx: 0 };
   geoCache.set(n0, g);
   return g;
@@ -825,6 +827,7 @@ function geometry(n0) {
 // nodeSize: a card's size from its data; geo: a part's inside.
 function nodeSize(n) {
   const g = geometry(n), group = n.type === 'cluster';
+  if (n.type === 'junction') return { w: 1, h: 1, body: 0, portsH: 0, note: null, noteH: 0, geo: g };
   const portsH = n.type === 'note' ? 0 : g.H;
   let titleW = 16 + textW(n.label || n.title || n.type, '600 12px');
   if (n.label && group) titleW += 4 + textW(n.title || '', '12px');
@@ -1173,7 +1176,7 @@ $('#flowBtn').onclick = e => { flowOn = !flowOn; localStorage.setItem('deeptroni
 // same styles as the real wires; the scale shows the volts of now.
 const LEGEND = [
   ['bus', 'Thick, turquoise', 'a bus: several wires that carry a number'],
-  ['flow', 'Moving dots', 'current, from plus to minus. One step faster is ten times as much'],
+  ['flow', 'Moving dots', 'current, from plus to minus, as in every schematic. (The electrons move the other way.) One step faster is ten times as much'],
   ['floating', 'Dashed', 'nothing drives this wire'],
   ['fight', 'Red, flashing', 'two outputs fight: really a short circuit'],
   ['off', 'Faint, dotted', 'a pin is cut off, so it carries nothing'],
@@ -2020,7 +2023,9 @@ async function elkFrameAt(fid, sizes, anchor, hint, scale) {
   });
   // (freeSides: the edge's rows in any order ELK likes, first pass)
   const childrenOf = freeSides => all.map(id => {
-    const sz1 = sz.get(id), opts = { 'elk.portConstraints': 'FIXED_POS' };
+    // (a junction is a point: its wires leave on whichever side is best)
+    const sz1 = sz.get(id), point = nodeById(id)?.type === 'junction', opts = { 'elk.portConstraints': point ? 'FREE' : 'FIXED_POS' };
+    if (point) return { id, width: sz1.w, height: sz1.h, ports: ports.get(id).map(p => ({ id: p.id, width: 0, height: 0 })), layoutOptions: opts };
     if (sz1.border) {
       opts['elk.layered.layering.layerConstraint'] = sz1.border === 'in' ? 'FIRST_SEPARATE' : 'LAST_SEPARATE';
       // (rows as close as their heights: no spacing between them)
@@ -2111,6 +2116,20 @@ async function elkFrameAt(fid, sizes, anchor, hint, scale) {
   // (the bend next to the end follows its height). A border crossing
   // has no dot: its end moves with the pseudo node's rounding.
   const dotAt = (id, key) => { const p = pos.get(id), d = here.has(id) && sizes.get(id)?.ports.get(key); return p && d ? { x: p.x + d.x, y: p.y + d.y } : null; };
+  // A junction on a straight run stands exactly level with its partner
+  // (rounded, it may be a pixel off: a kink in the wire).
+  const levelled = new Set();
+  res.edges.forEach((e, i) => {
+    const sec = e.sections?.[0], w = wires[i];
+    if (!sec || sec.bendPoints?.length) return;
+    for (const [j, id, key] of [[w.from, w.to, 'in|' + w.in], [w.to, w.from, 'out|' + w.out]]) {
+      const d = dotAt(id, key), p = pos.get(j);
+      if (!p || !d || levelled.has(j) || nodeById(j)?.type !== 'junction') continue;
+      levelled.add(j);
+      p.y = d.y - 0.5;
+      break;
+    }
+  });
   const shift = new Map(res.children.map(c => [c.id, pos.get(c.id) ? { x: pos.get(c.id).x - (ox + c.x), y: pos.get(c.id).y - (oy + c.y) } : { x: 0, y: 0 }]));
   const rts = new Map();
   res.edges.forEach((e, i) => {
@@ -2123,8 +2142,25 @@ async function elkFrameAt(fid, sizes, anchor, hint, scale) {
     end(0, w.from, 'out|' + w.out);
     end(z, w.to, 'in|' + w.in);
     if (pts.length > 2) { pts[1].y = pts[0].y; pts[z - 1].y = pts[z].y; }
+    else if (Math.abs(pts[0].y - pts[1].y) >= 0.5 && [w.from, w.to].some(id => nodeById(id)?.type === 'junction')) {
+      const x = (pts[0].x + pts[1].x) / 2; // (a straight run to a point: rounded, it may be a pixel off)
+      pts.splice(1, 0, { x, y: pts[0].y }, { x, y: pts[1].y });
+    }
     rts.set(w.key, pts);
   });
+  // A junction all of whose wires come from one side stands where the first
+  // of them turns off: else they share the last stretch to it, and the
+  // currents there seem to run over each other.
+  for (const [j, p] of pos) {
+    if (nodeById(j)?.type !== 'junction') continue;
+    const ends = wires.flatMap(w => { const r = rts.get(w.key); return !r ? [] : [...(w.from === j ? [{ r, e: 0, d: 1 }] : []), ...(w.to === j ? [{ r, e: r.length - 1, d: -1 }] : [])]; });
+    const runs = ends.map(({ r, e, d }) => r[e + d].x - r[e].x), bent = runs.filter((_, i) => ends[i].r.length > 2);
+    if (ends.length < 2 || !bent.length || !(runs.every(x => x > 0) || runs.every(x => x < 0))) continue;
+    const by = bent.reduce((a, b) => Math.abs(b) < Math.abs(a) ? b : a);
+    if (runs.some((x, i) => ends[i].r.length === 2 && Math.abs(x) < Math.abs(by) + 12)) continue; // (it would sit on a pin)
+    p.x += by;
+    for (const { r, e } of ends) r[e].x += by;
+  }
   // A row ELK laid level with its partner (a straight run) stays level
   // after the nodes' rounding to whole pixels: it takes the dot's height,
   // and every route from it starts there.
@@ -2222,9 +2258,18 @@ function tidy() {
   const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   let fid = canvas.contains(t) ? frameAt(t).fid : base;
   while (fid !== cur() && !frameNodes(fid).length) fid = frameOf(nodeById(fid));
+  // Junctions without a wire go: moved, nobody would find them again.
+  const inLevels = new Set(levelsUp(fid, null, true).map(l => l.fid));
+  const drop = BROWSE ? [] : graph.nodes.filter(n => isLone(n) && inLevels.has(frameOf(n))).map(n => n.id);
+  if (drop.length && !anim && !layingOut) {
+    graph.nodes = graph.nodes.filter(n => !drop.includes(n.id));
+    indexGraph();
+    if (selIds().some(id => drop.includes(id))) selected = null;
+    renderNodes();
+  }
   const anchor = nearestCentre(fid);
-  if (!anchor) return;
-  arrange({ levels: levelsUp(fid, anchor, true), keep: anchor, manual: true, step: 'tidy up' });
+  if (anchor) arrange({ levels: levelsUp(fid, anchor, true), keep: anchor, manual: true, step: 'tidy up', drop });
+  else if (drop.length) send({ op: 'movemany', moves: [], nodes: drop, step: 'tidy up' });
 }
 
 // Structure, per frame: which nodes (and their sizes), which wires. A
@@ -2373,7 +2418,7 @@ const wiredOut = n => graph.wires.some(w => within(n.id, w.from) !== within(n.id
 let knownFrames = new Map();
 async function arrange(req) {
   if (anim || layingOut) { arrangeQueue.push(req); return; }
-  const { fold = null, hint = null, motion = true, manual = false, step = '' } = req;
+  const { fold = null, hint = null, motion = true, manual = false, step = '', drop = [] } = req;
   let { keep = null } = req;
   let { levels } = req;
   if (!window.ELK) return;
@@ -2591,7 +2636,7 @@ async function arrange(req) {
     holdAnchor();
     const moves = [...newPos].map(([node, p]) => ({ node, ...p }));
     if (fold) send({ op: 'fold', node: fold, value: unfolding ? 1 : 0, moves });
-    else if (moves.length) send({ op: 'movemany', moves, ...(step ? { step } : {}) }); // (step: a layout you asked for is an undo step of its own)
+    else if (moves.length) send({ op: 'movemany', moves, ...(step ? { step } : {}), ...(drop.length ? { nodes: drop } : {}) }); // (step: a layout you asked for is an undo step of its own)
     window.__layoutMs.push(performance.now() - t0 - (motion ? FOLD_MS : 0));
     if (fadeIn) {
       const step = now => {
@@ -2619,6 +2664,8 @@ async function arrange(req) {
 }
 
 $('#unmuteBtn').onclick = e => { e.currentTarget.blur(); send({ op: 'unmute' }); };
+// (A list you chose from lets the keyboard go: else Space opens it again.)
+$('#patchList').addEventListener('change', e => e.target.blur());
 $('#tidyBtn').onclick = e => { e.currentTarget.blur(); tidy(); };
 $('#fitBtn').onclick = e => { e.currentTarget.blur(); fitView(); };
 $('#undoBtn').onclick = e => { e.currentTarget.blur(); undoRedo(false); };
@@ -4880,4 +4927,16 @@ function fitHeader() {
 }
 { const seen = new ResizeObserver(fitHeader); for (const el of [header, ...header.children]) seen.observe(el); }
 if (localStorage.getItem('deeptronics.legend') === '1') showLegend(true);
+
+// The disclaimer: shown until it has been accepted once in this browser,
+// then from the footer. (A new number when its text changes: asked again.)
+const DISCLAIMER = '1';
+{
+  const box = $('#disclaimer'), accepted = () => localStorage.getItem('deeptronics.disclaimer') === DISCLAIMER;
+  box.addEventListener('cancel', e => { if (!accepted()) e.preventDefault(); });
+  box.addEventListener('keydown', e => { if (e.key === 'Escape' && !accepted()) e.preventDefault(); e.stopPropagation(); }); // (not the canvas' keys)
+  $('#disclaimerOk').onclick = () => { localStorage.setItem('deeptronics.disclaimer', DISCLAIMER); box.close(); };
+  $('#disclaimerBtn').onclick = e => { e.currentTarget.blur(); box.showModal(); };
+  if (!accepted()) box.showModal();
+}
 connect();

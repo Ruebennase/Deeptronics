@@ -70,6 +70,23 @@ await step('two pins on the same side join', async () => {
   await click(node(sw) + ' .title'); await key('Delete', 'Delete');
   await waitFor(`!nodeById('${sw}')`, 'the switch gone');
 });
+await step('a junction is one dot; alone it stands out and goes with Tidy up', async () => {
+  for (const id of await byType('junction')) await ev(`send({ op: 'remove', node: '${id}' })`); // (left by the step before)
+  await waitFor(`!graph.nodes.some(n => n.type === 'junction')`, 'none'); await settled();
+  const had = [];
+  await ev(`send({ op: 'add', type: 'junction', x: 500, y: 700 })`);
+  await waitFor(`graph.nodes.filter(n => n.type === 'junction').length === ${had.length + 1}`, 'a junction');
+  const j = (await byType('junction')).find(id => !had.includes(id));
+  const at = d => ev(`(() => { const r = document.querySelector('${pin(j, 'DIR', 'PIN')}'.replace('DIR', '${d}').replace('PIN', '${d === 'in' ? 'a' : 'b'}')).getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()`);
+  eq(await at('in'), await at('out'), 'both pins in one place');
+  eq(await ev(`nodeEl('${j}').classList.contains('lone')`), true, 'it stands out');
+  const n = await ev('graph.nodes.length');
+  await ev(`document.activeElement.blur()`); await key(' ', 'Space'); await settled();
+  await waitFor(`!nodeById('${j}') && graph.nodes.length === ${n - 1}`, 'gone after Space');
+  await sleep(200); await ev('undoRedo(false)');
+  await waitFor(`!!nodeById('${j}')`, 'back with undo');
+  await settled(); await ev(`send({ op: 'remove', node: '${j}' })`); await waitFor(`!nodeById('${j}')`, 'removed');
+});
 await step('live values: the LED takes its current', async () => {
   await waitFor(`(() => { const t = nodeEl('${r}').innerText; return /mA/.test(t); })()`, 'mA under the resistor');
 });

@@ -136,6 +136,48 @@ func TestJoinMakesAJunction(t *testing.T) {
 	}
 }
 
+// A junction is one point: a wire from its right dot to another right pin
+// needs no second junction. Without wires it goes with a layout.
+func TestJunctionIsOnePoint(t *testing.T) {
+	k := newKit(t)
+	j, a, b := k.add(graph.JunctionType, nil, nil), k.add("resistor", nil, nil), k.add("resistor", nil, nil)
+	k.ok(k.Join(graph.PortEnd{Node: j, Port: "out:b"}, graph.PortEnd{Node: a, Port: "out:b"}))
+	k.ok(k.Join(graph.PortEnd{Node: b, Port: "a"}, graph.PortEnd{Node: j, Port: "a"}))
+	st := k.State()
+	if len(st.Nodes) != 3 || len(st.Wires) != 2 {
+		t.Fatalf("%d parts, %d wires, want 3 and 2: %v", len(st.Nodes), len(st.Wires), st.Wires)
+	}
+	if k.Join(graph.PortEnd{Node: j, Port: "a"}, graph.PortEnd{Node: j, Port: "a"}) == nil {
+		t.Error("a junction can't be joined with itself")
+	}
+	lone := k.add(graph.JunctionType, nil, nil)
+	k.ok(k.RemoveLone([]string{lone, j, a}))
+	if n := len(k.State().Nodes); n != 3 {
+		t.Errorf("%d parts, want 3: only the lone junction goes", n)
+	}
+}
+
+// Voltages stay harmless, whoever sets them.
+func TestVoltsHaveALimit(t *testing.T) {
+	k := newKit(t)
+	volts := func(id string) float32 {
+		for _, nd := range k.Doc().Nodes {
+			if nd.ID == id {
+				return nd.Params["volts"]
+			}
+		}
+		return -1
+	}
+	b := k.add("battery", map[string]float32{"volts": 230}, nil)
+	if v := volts(b); v != 30 {
+		t.Errorf("set: %g V", v)
+	}
+	k.ok(k.Load(graph.Doc{Nodes: []graph.NodeDoc{{ID: "n1", Type: "supply", Params: map[string]float32{"volts": -325}}}}))
+	if v := volts("n1"); v != -30 {
+		t.Errorf("loaded: %g V", v)
+	}
+}
+
 // A group pin that joins several parts keeps joining them when the group
 // is unpacked.
 func TestUngroupKeepsTheNet(t *testing.T) {

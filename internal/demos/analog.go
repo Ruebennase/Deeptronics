@@ -79,12 +79,11 @@ A quartz crystal does the same 32 768 times a second.`)
 }
 
 func rectifier(b *B) {
-	b.note(`FROM THE WALL TO A STEADY VOLTAGE
-The transformer turns mains (230 V, 325 V at the peak) into a tenth of it. Four diodes send both halves of every wave the same way. The capacitor carries the load over the gaps.
+	b.note(`FROM AC TO A STEADY VOLTAGE
+An adapter gives 12 V AC, 17 V at the peak: a transformer in its closed case has made that from the mains. (Never open one.) Four diodes send both halves of every wave the same way. The capacitor carries the load over the gaps.
 
 Try: a smaller capacitor, or a smaller load resistor, and watch the ripple grow.`)
-	g := b.part("generator", "mains", V{"hertz": 50, "volts": 325, "inner": 5}, nil)
-	tr := b.part("transformer", "", V{"henries": 10, "ratio": 0.05}, nil)
+	g := b.part("generator", "12 V AC adapter", V{"hertz": 50, "volts": 17, "inner": 1}, nil)
 	d := [4]string{}
 	for i := range d {
 		d[i] = b.part("diode", "", nil, nil)
@@ -92,10 +91,8 @@ Try: a smaller capacitor, or a smaller load resistor, and watch the ripple grow.
 	c := b.c("", 470e-6)
 	r := b.r("load", 330)
 	sc := b.scope("", 5e-3, 5)
-	b.net(g+".+", tr+".p1")
-	b.net(g+".-", tr+".p2")
-	b.net(tr+".s1", d[0]+".a", d[1]+".k")
-	b.net(tr+".s2", d[2]+".a", d[3]+".k")
+	b.net(g+".+", d[0]+".a", d[1]+".k")
+	b.net(g+".-", d[2]+".a", d[3]+".k")
 	b.net(d[0]+".k", d[2]+".k", c+".a", r+".a", sc+".A")
 	b.ground(d[1]+".a", d[3]+".a", c+".b", r+".b")
 }

@@ -92,6 +92,8 @@ export const key = async (k, code) => {
 // open loads the page and waits until the circuit is drawn.
 export const open = async url => {
   await cdp('Runtime.enable'); await cdp('Page.enable');
+  // (the disclaimer is accepted; its own test asks for it: ?ask)
+  if (!url.includes('?ask')) await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('deeptronics.disclaimer', '1')` });
   await cdp('Page.navigate', { url });
   try { await waitFor(`typeof send === 'function' && ws?.readyState === 1 && !!structKeys`, 'the page ready', 20000); }
   catch (err) { for (const e of errors) console.log('ERROR', e); throw err; }

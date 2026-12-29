@@ -5,31 +5,27 @@
   {
    "id": "n1",
    "type": "note",
-   "note": "FROM THE WALL TO A STEADY VOLTAGE\nThe transformer turns mains (230 V, 325 V at the peak) into a tenth of it. Four diodes send both halves of every wave the same way. The capacitor carries the load over the gaps.\n\nTry: a smaller capacitor, or a smaller load resistor, and watch the ripple grow.",
+   "note": "FROM AC TO A STEADY VOLTAGE\nAn adapter gives 12 V AC, 17 V at the peak: a transformer in its closed case has made that from the mains. (Never open one.) Four diodes send both halves of every wave the same way. The capacitor carries the load over the gaps.\n\nTry: a smaller capacitor, or a smaller load resistor, and watch the ripple grow.",
    "x": 0,
    "y": 120
   },
   {
    "id": "n2",
    "type": "generator",
-   "label": "mains",
+   "label": "12 V AC adapter",
    "x": 0,
    "y": 240,
    "params": {
     "hertz": 50,
-    "inner": 5,
-    "volts": 325
+    "inner": 1,
+    "volts": 17
    }
   },
   {
    "id": "n3",
-   "type": "transformer",
+   "type": "diode",
    "x": 0,
-   "y": 360,
-   "params": {
-    "henries": 10,
-    "ratio": 0.05
-   }
+   "y": 360
   },
   {
    "id": "n4",
@@ -51,59 +47,44 @@
   },
   {
    "id": "n7",
-   "type": "diode",
-   "x": 0,
-   "y": 840
-  },
-  {
-   "id": "n8",
    "type": "capacitor",
    "x": 0,
-   "y": 960,
+   "y": 840,
    "params": {
     "farads": 0.00047
    }
   },
   {
-   "id": "n9",
+   "id": "n8",
    "type": "resistor",
    "label": "load",
    "x": 0,
-   "y": 1080,
+   "y": 960,
    "params": {
     "ohms": 330
    }
   },
   {
-   "id": "n10",
+   "id": "n9",
    "type": "scope",
    "x": 0,
-   "y": 1200,
+   "y": 1080,
    "params": {
     "level": 5,
     "time/div": 0.005
    }
   },
   {
-   "id": "n11",
-   "type": "junction",
-   "x": -120,
-   "y": 300,
-   "settings": {
-    "bits": "1"
-   }
+   "id": "n10",
+   "type": "ground",
+   "x": 0,
+   "y": 1200
   },
   {
-   "id": "n12",
+   "id": "n11",
    "type": "ground",
    "x": 0,
    "y": 1320
-  },
-  {
-   "id": "n13",
-   "type": "ground",
-   "x": 0,
-   "y": 1440
   }
  ],
  "wires": [
@@ -111,90 +92,72 @@
    "from": "n2",
    "out": "+",
    "to": "n3",
-   "in": "p1"
+   "in": "a"
   },
   {
-   "from": "n11",
-   "out": "b",
-   "to": "n2",
-   "in": "-"
-  },
-  {
-   "from": "n11",
-   "out": "b",
+   "from": "n4",
+   "out": "k",
    "to": "n3",
-   "in": "p2"
-  },
-  {
-   "from": "n3",
-   "out": "s1",
-   "to": "n4",
    "in": "a"
-  },
-  {
-   "from": "n5",
-   "out": "k",
-   "to": "n4",
-   "in": "a"
-  },
-  {
-   "from": "n3",
-   "out": "s2",
-   "to": "n6",
-   "in": "a"
-  },
-  {
-   "from": "n7",
-   "out": "k",
-   "to": "n6",
-   "in": "a"
-  },
-  {
-   "from": "n4",
-   "out": "k",
-   "to": "n8",
-   "in": "a"
-  },
-  {
-   "from": "n4",
-   "out": "k",
-   "to": "n9",
-   "in": "a"
-  },
-  {
-   "from": "n4",
-   "out": "k",
-   "to": "n10",
-   "in": "A"
   },
   {
    "from": "n6",
    "out": "k",
-   "to": "n8",
-   "in": "a"
+   "to": "n2",
+   "in": "-"
   },
   {
-   "from": "n8",
-   "out": "b",
-   "to": "n12",
-   "in": "0V"
-  },
-  {
-   "from": "n9",
-   "out": "b",
-   "to": "n13",
-   "in": "0V"
-  },
-  {
-   "from": "n8",
-   "out": "b",
+   "from": "n6",
+   "out": "k",
    "to": "n5",
    "in": "a"
   },
   {
+   "from": "n3",
+   "out": "k",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "k",
+   "to": "n8",
+   "in": "a"
+  },
+  {
+   "from": "n3",
+   "out": "k",
+   "to": "n9",
+   "in": "A"
+  },
+  {
+   "from": "n5",
+   "out": "k",
+   "to": "n7",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n10",
+   "in": "0V"
+  },
+  {
    "from": "n8",
    "out": "b",
-   "to": "n7",
+   "to": "n11",
+   "in": "0V"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n4",
+   "in": "a"
+  },
+  {
+   "from": "n7",
+   "out": "b",
+   "to": "n6",
    "in": "a"
   }
  ]

@@ -462,7 +462,7 @@ const widgets = {
       const c = h('canvas', { class: 'xyscope', 'data-help': 'node', style: `width:${XY.w}px;height:${XY.w}px` });
       el.append(c, h('div', { class: 'scinfo' }, h('span', { class: 'r0' }), h('span', { class: 'r1' })));
     },
-    view(el, x, v, n) { const s = xyTake(n, x); xyDraw(el, s, n, x); },
+    view(el, x, v, n) { if (!x.p) return; const s = xyTake(n, x); /* (just loaded: a view of the part that had this id before) */ xyDraw(el, s, n, x); },
   },
   clock: {
     size: () => [96, 44],

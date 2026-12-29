@@ -11,6 +11,8 @@ An electronics studio in your browser. Build a circuit, watch the volts and the 
 
 **[The guide](docs/guide.md)** shows all of it, with many pictures: your first circuit, measuring, looking inside, a tour of the 28 circuits, the tutor, and every shortcut. **[How it simulates](docs/simulation.md)** is for those who want to know the physics and the maths behind it, and how exact it is.
 
+> **⚠ For learning only. Not for planning or building anything dangerous.** Deeptronics simulates harmless, low-power electronics. Its results, and the tutor's answers, can be wrong and never show that a real circuit is safe. Do not use it for anything that involves mains voltage, high currents or energies, large batteries, or safety-related equipment. No warranty, no liability: read the **[disclaimer](DISCLAIMER.md)**.
+
 ## Start
 
 You need [Go](https://go.dev/dl/) 1.27 or later and a C compiler, for the sound (on a Mac: `xcode-select --install`).
@@ -76,7 +78,7 @@ Your questions and the circuit then go to that company, and you pay it for the u
 
 ## Good to know
 
-This is for learning. Real parts vary, get hot and break; a circuit that works here can still fail or be dangerous on the bench. Don't use it to judge whether something is safe, least of all with mains voltage.
+This is for learning, within the limits of the [disclaimer](DISCLAIMER.md). Real parts vary, get hot and break; a circuit that works here can still fail or be dangerous on the bench. Voltages end at 30 V.
 
 Deeptronics was created with the help of [Claude Code](https://claude.com/claude-code).
 

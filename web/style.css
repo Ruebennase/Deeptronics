@@ -594,5 +594,25 @@ header .right { flex: 1 0 auto !important; justify-content: flex-end; }
 .node[data-type="ground"] > .title, .node[data-type="junction"] > .title { color: transparent !important; font-size: 0; }
 .node[data-type="label"] > .title { font-size: 0; }
 header .right { position: sticky; right: 0; background: var(--panel); padding-left: 8px; }
-.node[data-type=junction] .port.free .dot { opacity: 0.15; } /* (the end nothing is wired to) */
-.node[data-type=junction]:hover .port .dot { opacity: 1; }
+/* A junction is one dot: its two pins lie on each other, in the middle of
+   a card of 1 px. The ring around it is what you grab to move it; it shows
+   while you point at it, and always as long as nothing is wired to it. */
+.node[data-type=junction] { border: 0; }
+.node[data-type=junction] .ports { top: 1px; }
+.node[data-type=junction] .port.in { left: 1px; }
+.node[data-type=junction] .port.out { right: 1px; }
+.node[data-type=junction] .port .dot { border-color: transparent; background: #7f919d; transform: scale(.85); }
+.node[data-type=junction] .port.bus .dot { background: var(--bus); border-radius: 50%; }
+.node[data-type=junction]::before { content: ''; position: absolute; left: -12.5px; top: -12.5px; width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 2px solid transparent; }
+.node[data-type=junction]:hover::before { border-color: #93a5b1; }
+.node[data-type=junction].lone::before { border-color: var(--warm); background: color-mix(in srgb, var(--warm) 18%, transparent); }
+.node[data-type=junction].lone .port .dot { background: var(--warm); transform: none; }
+.node[data-type=junction].selected { outline: none; }
+.node[data-type=junction].selected::before { border-color: var(--select); }
+.node[data-type=junction] > .title > .cmenu { display: none; } /* (its menu: right click) */
+
+#disclaimer { max-width: 560px; padding: 22px 26px; color: var(--text); background: var(--panel); border: 2px solid var(--warm); border-radius: 12px; font-size: 14px; line-height: 1.5; }
+#disclaimer::backdrop { background: #000b; }
+#disclaimer h2 { margin: 0 0 10px; font-size: 18px; color: var(--warm); }
+#disclaimer button { font-size: 14px; padding: 7px 18px; }
+#disclaimerBtn { margin: 0 0 0 8px; padding: 0 6px; font-size: 11px; }

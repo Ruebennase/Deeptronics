@@ -73,3 +73,25 @@ func links(t *testing.T, name string) (text string, used map[string]bool) {
 	}
 	return text, used
 }
+
+// The disclaimer says the same in the program as in DISCLAIMER.md.
+func TestDisclaimer(t *testing.T) {
+	read := func(name string) string {
+		b, err := os.ReadFile("../../" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	page := regexp.MustCompile(`<[^>]*>`).ReplaceAllString(read("web/index.html"), "")
+	for _, p := range strings.Split(strings.ReplaceAll(read("DISCLAIMER.md"), "**", ""), "\n\n") {
+		if p = strings.TrimSpace(p); !strings.HasPrefix(p, "#") && !strings.Contains(page, p) {
+			t.Errorf("web/index.html lacks: %s", p)
+		}
+	}
+	for _, name := range []string{"README.md", "docs/guide.md"} {
+		if !strings.Contains(read(name), "DISCLAIMER.md") {
+			t.Errorf("%s doesn't point to the disclaimer", name)
+		}
+	}
+}

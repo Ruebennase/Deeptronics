@@ -337,7 +337,7 @@ Three remarks:
 - Anything beyond some megahertz.
 
 **Don't use it for:**
-- Heat, breakdown, or anything to do with safety.
+- Anything dangerous, or anything to do with safety: see the [disclaimer](../DISCLAIMER.md). Heat and breakdown aren't even simulated.
 - Choosing between two real types of transistor or op-amp.
 - Final timing of a fast digital design.
 

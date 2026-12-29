@@ -255,7 +255,7 @@ Secondary coil, second end.
 ### in henries
 Inductance of the primary coil.
 ### in ratio
-Turns of the secondary divided by turns of the primary: 0.1 makes 230 V into 23 V.
+Turns of the secondary divided by turns of the primary: 0.1 makes 12 V into 1.2 V.
 ### in coupling
 How much of the field reaches the other coil: 1 = all of it.
 
@@ -1099,6 +1099,9 @@ A pulse of 20 µs for each key.
 ## junction
 A solder dot: every wire that ends here is joined. Drop a wire from one
 pin on another pin of the same side, and one appears by itself.
+
+Draw wires from its dot; move it by the ring around it. As long as nothing
+is wired to it, it is large and bright. Tidy up removes it then.
 ### in a
 Joined with b.
 ### out b
@@ -1343,12 +1346,13 @@ Redo the last change you undid (⇧⌘Z or ⌘Y); the tip names it. A new
 change after an undo drops what there was to redo.
 
 ### ui tidy
-Arrange the level you are at, then every level around it (shortcut: Space).
+Arrange the level you are at, then every level around it. The button and the Space key do the same.
 
-The patch arranges itself: after every change to what's in it (a node
-added or removed, a wire, a port, a group opened, a card resized, a
-group folded or unfolded, a patch loaded) the nodes are laid out again
-and glide to their places. The node you acted on stays exactly where it
+The patch also arranges itself when its wiring changes, a wired part goes
+or changes its size, or a group is opened: the wired parts glide to their
+places. Parts without a wire stay where you put them. Only Tidy up, or
+loading a circuit, places those too, and Tidy up removes junctions without
+a wire. The node you acted on stays exactly where it
 is on screen; the others make room around it. Parts are placed in
 columns from left pins to right pins, with as few crossing
 wires as possible, and wires are routed around nodes in straight runs.
@@ -1423,8 +1427,15 @@ Switch the power off and on again: all capacitors empty, all memories cleared, t
 ### ui flow
 Show the current as moving dots. They move with the current's direction (plus to minus); more current, faster.
 
+Plus to minus is how every schematic counts. It was agreed on before
+anyone knew of electrons. Those are negative and move the other way, very
+slowly: less than a millimetre a second in an ordinary wire.
+
 ### ui legend
 What the wires' colours, dashes and dots mean, with the volts of this circuit. Click again to close it.
+
+### ui disclaimer
+Deeptronics is for learning with harmless, low-power electronics only. Read what it must not be used for.
 
 ### ui rings
 Show the resistors with their colour rings, as on real ones, or as plain symbols. Point at a resistor to read its rings.

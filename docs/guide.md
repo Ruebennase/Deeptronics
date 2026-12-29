@@ -4,6 +4,8 @@ Deeptronics is a workbench for electronics on your screen. You put parts on a ca
 
 You don't need to know anything about electronics to start. If you do know it, skip to [the tour](#a-tour-of-the-circuits).
 
+> **⚠ For learning only. Not for planning or building anything dangerous.** Never use Deeptronics for anything with mains voltage, high currents or energies, large batteries, or safety-related equipment. Please read the **[disclaimer](../DISCLAIMER.md)**.
+
 ![The window with the first circuit: battery, switch, resistor, LED, voltmeter and ammeter](guide/window.webp)
 
 **Learn to use it**
@@ -81,7 +83,7 @@ It shines. The moving dots are the current, and you see the most important thing
 
 **Undo.** ⌘Z, up to 200 steps. The circuit keeps running meanwhile. What you undo is what you built, not what happened: switches stay as they are.
 
-**You don't have to tidy up.** Parts arrange themselves after every change. If you drag one somewhere, it stays there and the others make room. Space arranges everything anew.
+**You don't have to tidy up.** Wired parts arrange themselves whenever the wiring changes; parts without a wire stay where you put them. If you drag one somewhere, it stays there and the others make room. Space (or **Tidy up**, it's the same) arranges everything anew.
 
 **Ask anything.** Rest the mouse on a part, a pin, a value or a button, and a short explanation appears. Hold **Shift** and you get all of it. There is one for every single thing in the program.
 
@@ -234,7 +236,7 @@ Deeptronics comes with 28 circuits. They build on each other from **a** to **g**
 | `a1_first_light` | An LED with its resistor and two meters |
 | `a2_capacitor` | How a capacitor fills and empties |
 | `a3_swing` | Coil and capacitor: an electric pendulum |
-| `a4_rectifier` | From mains to a steady voltage |
+| `a4_rectifier` | From AC to a steady voltage |
 | `a5_amplifier` | One transistor makes a wave larger |
 | `a6_blinker_555` | The most famous timer chip there is |
 | `a7_quartz_crystal` | A crystal that starts to swing by itself |
@@ -500,7 +502,7 @@ Rest the mouse on any of them for an explanation.
 
 **What is simplified.** Real parts vary from one to the next, drift as they warm up, and pick up noise. Here they mostly don't. A resistor here is exact; from the shop it is off by up to 5 %. Nothing really breaks here; **Check** only tells you that it would.
 
-**So** Deeptronics is good for understanding, and for trying an idea before you pick up the soldering iron. It doesn't replace the test on the bench. Above all, never use it to judge whether something is safe, least of all with mains voltage.
+**So** Deeptronics is good for understanding, and for trying an idea before you pick up the soldering iron. It doesn't replace the test on the bench. Above all, never use it to judge whether something is safe: see the [disclaimer](../DISCLAIMER.md). Sources end at 30 V, as no circuit here needs more than 12.
 
 **If you want to know exactly**, read [How Deeptronics simulates](simulation.md): the equations of every part, how they are solved, how far the results are from the exact formulas, and what is left out.
 
