@@ -9,7 +9,7 @@ An electronics studio in your browser. Build a circuit, watch the volts and the 
 - **You can measure.** Voltmeter, ammeter, oscilloscope, X-Y scope. Slow time down until you see single gates switch.
 - **It explains.** Every part, pin and value has a text: point at it. An optional AI tutor explains, measures, finds faults and builds with you.
 
-**[The guide](docs/guide.md)** shows all of it, with many pictures: your first circuit, measuring, looking inside, a tour of the 29 circuits, the tutor, and every shortcut (and here is an overview **[Youtube video](https://youtu.be/Sw_5LbnqJSw)**). **[How it simulates](docs/simulation.md)** is for those who want to know the physics and the maths behind it, and how exact it is.
+**[The guide](docs/guide.md)** shows all of it, with many pictures: your first circuit, measuring, looking inside, a tour of the 29 circuits, the tutor, and every shortcut (and here is an overview **[YouTube video](https://youtu.be/Sw_5LbnqJSw)**). **[How it simulates](docs/simulation.md)** is for those who want to know the physics and the maths behind it, and how exact it is.
 
 > **⚠ For learning only. Not for planning or building anything dangerous.** Deeptronics simulates harmless, low-power electronics. Its results, and the tutor's answers, can be wrong and never show that a real circuit is safe. Do not use it for anything that involves mains voltage, high currents or energies, large batteries, or safety-related equipment. No warranty, no liability: read the **[disclaimer](DISCLAIMER.md)**.
 
